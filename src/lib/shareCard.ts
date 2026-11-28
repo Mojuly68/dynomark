@@ -92,6 +92,11 @@ export async function renderCard(spec: CardSpec): Promise<HTMLCanvasElement> {
     g.font = `500 24px ${FONT_SANS}`;
     g.fillText('Sample data from the DYNOMARK demo account', pad, H - 70);
   }
+  // Where the card came from: every shared card points friends to the app's site.
+  g.fillStyle = '#C6F432';
+  g.font = `700 28px ${FONT_MONO}`;
+  const site = 'dynomark-app.com';
+  g.fillText(site, W - pad - g.measureText(site).width, H - 72);
   return c;
 }
 

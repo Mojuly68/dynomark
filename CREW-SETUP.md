@@ -14,7 +14,7 @@ Store and web builds show **no Crew tab** until a Crew server is configured, so 
   or posts by itself (mode "auto"). Sample data is never posted to the real server.
 - Code: `src/crew/` (types, local settings, demo + Supabase backends, provider, UI), `src/screens/Crew*.tsx`.
 - Server: `supabase/migrations/20261127000000_crew.sql` (tables, row-level security, accept/delete functions).
-- Invite page: `public/c/index.html` → `studio-vektor.com/dynomark/c/?u=<username>`.
+- Invite page: `public/c/index.html` (app bundle and /dynomark/ web copy) and `dynomark-site/c/index.html` → links go to `dynomark-app.com/c/?u=<username>` (upload that page to dynomark-app.com before 1.3 is released).
 
 ## 1. Supabase project: DONE 27 Nov 2026
 

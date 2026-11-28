@@ -10,7 +10,7 @@ import { navigate } from '../lib/router';
 import { isNative } from '../lib/native';
 
 /** Public page that tells a friend how to get the app and add you. Universal links (open straight in the app) come later. */
-export const inviteUrl = (username: string) => 'https://studio-vektor.com/dynomark/c/?u=' + encodeURIComponent(username);
+export const inviteUrl = (username: string) => 'https://dynomark-app.com/c/?u=' + encodeURIComponent(username);
 
 function Qr({ text, size = 132 }: { text: string; size?: number }) {
   const cells = useMemo(() => {
