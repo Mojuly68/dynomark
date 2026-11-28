@@ -1,7 +1,7 @@
 # DYNOMARK 1.2: App Store text
 
 1.1 went live on 26 Nov 2026 (earlier than planned), so submit 1.2 now. It must be out before people stop downloading for the founder deal.
-Build 1.2 (10) or later: it adds the founder date cutoff (first download before 16 Dec 2026 08:00 UTC = end of Tue 15 Dec Pacific; was 2 Dec in build 10). Build 9 lacks it.
+Build 1.2 (14) (submitted 28 Nov; build 10 had the old 2 Dec cutoff): it adds the founder date cutoff (first download before 16 Dec 2026 08:00 UTC = end of Tue 15 Dec Pacific; was 2 Dec in build 10). Build 9 lacks it.
 Build: Codemagic build from commit with MARKETING_VERSION 1.2. Release: manual or automatic, the user's choice.
 
 ## What's New in This Version
