@@ -53,7 +53,7 @@ Apple provider enabled with client ID com.studiovektor.dynomark (step 2.3 done).
   accepted friends; there's block, report and account deletion).
 - Review notes: add two demo Crew accounts that are already friends, with posts, so App Review can see the feed.
   Describe: no comments, block + report in a friend's profile, delete account in Crew › Sharing & privacy.
-- Merge `crew-1.3` into `main` only after 1.2 is live and the founder deadline (Tue 2 Dec) has passed.
+- Merge `crew-1.3` into `main` only after 1.2 is live (1.3 must ship before the founder deadline, Tue 15 Dec, so the founder email can go out with it).
 
 ## Later (1.4+)
 
