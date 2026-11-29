@@ -139,6 +139,13 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
         path = [.grade]
     }
 
+    /// Move the grade one step (tap on the grade above or below).
+    func step(_ d: Int) {
+        let n = Double(max(0, min(grades.count - 1, gradeIndex + d)))
+        if kind == .boulder { boulderIdx = n } else { routeIdx = n }
+        WKInterfaceDevice.current().play(.click)
+    }
+
     func choose(_ o: OutcomeChoice) {
         pickedGradeOnce = true
         if o.askTries {
