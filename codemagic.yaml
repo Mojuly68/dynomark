@@ -11,8 +11,12 @@ workflows:
       app_store_connect: DYNOMARK
     environment:
       ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.studiovektor.dynomark
+        # iPhone app + Apple Watch app (1.3+). Reference names from Codemagic → Code signing identities.
+        provisioning_profiles:
+          - DYNOMARK App Store            # com.studiovektor.dynomark
+          - dynomark_watch_app_store      # com.studiovektor.dynomark.watchkitapp
+        certificates:
+          - dynomark_distribution
       vars:
         # The app's Apple ID: App Store Connect → DYNOMARK → App Information → Apple ID.
         APP_STORE_APPLE_ID: 6838461384

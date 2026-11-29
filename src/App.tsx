@@ -6,6 +6,7 @@ import { useRoute } from './lib/router';
 import { hideLaunch } from './lib/pwa';
 import { ALL_FREE, UpsellProvider, useProSync } from './lib/pro';
 import { CREW_ON, CrewProvider } from './crew/CrewProvider';
+import { useWatchSync } from './lib/watch';
 
 // Each screen is its own chunk, so the first launch only downloads what it shows.
 const Dashboard = lazy(() => import('./screens/Dashboard').then((m) => ({ default: m.Dashboard })));
@@ -42,6 +43,12 @@ function ProSync() {
   return null;
 }
 
+/** Saves climbs logged on the Apple Watch and keeps the watch up to date (iPhone only). */
+function WatchSync() {
+  useWatchSync();
+  return null;
+}
+
 function Screens() {
   const { path, query } = useRoute();
   const [a, b] = path;
@@ -66,7 +73,7 @@ function Screens() {
     else if (b === 'settings') el = <CrewSettings />;
     else el = <Crew />;
   }
-  return <Layout section={section}><ProSync /><Suspense fallback={<Loading />}><Ready />{el}</Suspense></Layout>;
+  return <Layout section={section}><ProSync /><WatchSync /><Suspense fallback={<Loading />}><Ready />{el}</Suspense></Layout>;
 }
 
 export function App() {

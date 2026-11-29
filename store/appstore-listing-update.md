@@ -81,12 +81,13 @@ TRAIN WITH PURPOSE
 • Hangboard load calculator: added weight to % of body weight, and back
 
 PRIVATE BY DESIGN
-• No account needed. Crew sign-in is optional
+• No ads, no tracking. No account needed; Crew sign-in is optional
 • Your climbing log stays on your phone; export it as CSV any time
 • Share cards for sessions, records and monthly recaps
 
 DYNOMARK PRO
-Long-range progress (3 months to all time), monthly reports and Year in climbing, gym comparisons, hangboard history, every share-card style and year-long friend comparisons. Yearly with a 1-month free trial, monthly, or once for life. Logging, warm-ups, projects, training, Crew and CSV export stay free.
+Long-range progress (3 months to all time), monthly reports and Year in climbing, gym comparisons, hangboard history, every share-card style and year-long friend comparisons. Logging, warm-ups, projects, training, Crew and CSV export stay free.
+Optional auto-renewing subscription (yearly with a 1-month free trial, or monthly) or a one-time lifetime purchase. Payment is charged to your Apple ID. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the period; manage or cancel in your App Store account settings.
 
 New installs start with an empty log. Want to look around first? Profile → Load the demo account.
 

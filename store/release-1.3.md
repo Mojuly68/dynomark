@@ -6,11 +6,11 @@ Goal: live before 15 Dec so the founder email (store/founder-email.md) can go ou
 
 ## Steps
 
-1. Codemagic `ios-testflight` from `main` → TestFlight build 1.3 (15+). Builds 11–13 predate the 15 Dec cutoff: don't submit those.
-2. Supabase SQL editor: run `supabase/migrations/20261129000000_crew_auto_accept.sql` (studio account accepts requests automatically).
+1. DONE 29 Nov: Codemagic `ios-testflight` from `main` → 1.3 (14), attached to version 1.3 in App Store Connect (text saved, automatic release). Builds 11–13 predate the 15 Dec cutoff: don't submit those.
+2. DONE 29 Nov: ran `supabase/migrations/20261129000000_crew_auto_accept.sql` (studio account accepts requests automatically).
 3. Two-person test in TestFlight (you + one friend), plus the studio account:
-   - Studio account: sign in with Apple on your phone, username e.g. `dynomark_crew`, log and post 2–3 real sessions.
-     Then in Supabase: `insert into public.auto_accept (id) select id from public.profiles where username = 'dynomark_crew';`
+   - Studio account: DONE 29 Nov. The user's own account (@moroccan) renamed to @dynomark_crew and added to `auto_accept`
+     (user's choice). Post 2–3 real sessions from it before submitting.
    - Friend: signs in, adds you by link, QR or username; you accept; both post a session; react; open You vs friend;
      block and unblock; report a post (check it lands in Supabase → `reports`); delete one test account in Crew settings.
 4. Upload to studio-vektor.com/dynomark/: `privacy.html`, `support.html` (Crew sections) and `c/index.html` (invite page).
@@ -52,12 +52,12 @@ Climb with your crew, and find your gym faster.
 
 ## Subtitle (30) and keywords (100)
 
-Subtitle: `Log sends. Climb with friends.`
+Subtitle: kept as `Log sends. Track every grade.` (option: `Log sends. Climb with friends.`)
 Keywords: `climbing,bouldering,boulder,logbook,tracker,grades,hangboard,training,routes,sends,crew,friends,gym`
 
 ## Description
 
-See store/appstore-listing-update.md, section 2 (full 1.3 description).
+See store/appstore-listing-update.md, section 2 (full 1.3 description, with the subscription terms Apple requires). Entered in App Store Connect 29 Nov.
 
 ## App Review notes (replace the 1.2 notes)
 
