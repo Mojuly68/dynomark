@@ -1,5 +1,7 @@
 import { useEffect, type CSSProperties } from 'react';
 import { href } from '../lib/router';
+import { maybeAskForReview } from '../lib/review';
+import { useStore } from '../store/Store';
 
 const COLORS = ['#C6F432', '#FF8A3D', '#F2F1EC'];
 const PARTICLES = Array.from({ length: 30 }, (_, i) => {
@@ -9,6 +11,9 @@ const PARTICLES = Array.from({ length: 30 }, (_, i) => {
 });
 
 export function Celebration({ grade, name, detail, accent, onClose, shareTo }: { grade: string; name: string; detail: string; accent: string; onClose: () => void; shareTo?: string }) {
+  const { data } = useStore();
+  // After a send is the moment to ask for a rating (iPhone app only, rate-limited in lib/review.ts).
+  const close = () => { onClose(); maybeAskForReview(data); };
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
     document.addEventListener('keydown', k);
@@ -27,8 +32,8 @@ export function Celebration({ grade, name, detail, accent, onClose, shareTo }: {
       <span className="font-display text-2xl font-extrabold"><span style={{ color: accent }}>{grade}</span> {name}</span>
       <span className="text-[15px] text-[#9A9CA3]">{detail}</span>
       <div className="mt-5 flex w-full max-w-sm gap-2.5">
-        <button autoFocus onClick={onClose} className="min-h-14 flex-1 rounded-2xl border border-[#3A3D43] font-bold">Done</button>
-        {shareTo && <a href={href(shareTo)} onClick={onClose} className="flex min-h-14 flex-1 items-center justify-center rounded-2xl font-extrabold text-[#111214] no-underline" style={{ background: accent }}>Share card</a>}
+        <button autoFocus onClick={close} className="min-h-14 flex-1 rounded-2xl border border-[#3A3D43] font-bold">Done</button>
+        {shareTo && <a href={href(shareTo)} onClick={close} className="flex min-h-14 flex-1 items-center justify-center rounded-2xl font-extrabold text-[#111214] no-underline" style={{ background: accent }}>Share card</a>}
       </div>
     </div>
   );

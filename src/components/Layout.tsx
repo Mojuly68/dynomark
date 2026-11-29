@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { BarChart3, Dumbbell, Flag, Home, MapPin, Plus, User } from 'lucide-react';
+import { BarChart3, Dumbbell, Flag, Home, MapPin, Plus, User, Users } from 'lucide-react';
+import { CREW_ON } from '../crew/CrewProvider';
 import { useStore } from '../store/Store';
 import { href } from '../lib/router';
 import { fmtClock } from '../lib/dates';
@@ -13,8 +14,10 @@ const NAV = [
   { id: 'progress', to: '/progress', label: 'Progress', short: 'Progress', icon: BarChart3 },
   { id: 'projects', to: '/projects', label: 'Projects', short: 'Projects', icon: Flag },
   { id: 'training', to: '/training', label: 'Training', short: 'Train', icon: Dumbbell },
+  ...(CREW_ON ? [{ id: 'crew', to: '/crew', label: 'Crew', short: 'Crew', icon: Users }] : []),
   { id: 'profile', to: '/profile', label: 'Profile', short: 'Profile', icon: User },
 ];
+// Projects keeps its tab; Crew opens from the button at the top of Home (and the sidebar on wide screens).
 const MOBILE = ['home', 'progress', 'log', 'projects', 'training'];
 
 export function useNow(ms = 1000) {
@@ -63,6 +66,9 @@ export function Layout({ section, children }: { section: string; children: React
           {children}
         </main>
       </div>
+
+      {/* Solid strip behind the phone's status bar, so content scrolling up doesn't show through the clock and battery. */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[var(--sa-top)] bg-bg lg:hidden" />
 
       <ActiveSessionPill section={section} />
 
