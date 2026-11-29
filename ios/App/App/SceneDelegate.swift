@@ -24,10 +24,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-/// The Capacitor bridge plus the app's own small plugins (kept in this file so the Xcode project needs no changes).
+/// The Capacitor bridge plus the app's own plugins. This is the root view controller (set here, not by Main.storyboard),
+/// so every app-local plugin must be registered here: Review (rating prompt) and WatchBridge (Apple Watch, WatchBridge.swift).
 class AppBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(ReviewPlugin())
+        bridge?.registerPluginInstance(WatchBridgePlugin())
     }
 }
 
