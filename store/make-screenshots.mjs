@@ -21,7 +21,12 @@ const SHOTS = [
   { name: 'projects', route: '#/projects', title: ['Chase every', 'project'], sub: 'High points by session and an honest outlook' },
   { name: 'report', route: '#/report', title: ['Your month', 'in climbing'], sub: 'Monthly reports and your year in review' },
   { name: 'training', route: '#/training', title: ['Train fingers', 'with purpose'], sub: 'Hangboard load as % of body weight, rest timer' },
+  // 1.3: Crew (demo crew in the dev build, labelled on screen) and gyms by state.
+  { name: 'crew', route: '#/crew', title: ['Climb with', 'your crew'], sub: 'Friends only. Cheers, no comments', prep: 'crew' },
+  { name: 'gyms', route: '#/gyms', title: ['Your gyms,', 'your state'], sub: '168 gyms in 23 states. Star your favorites' },
 ];
+// ONLY=crew,gyms renders just those shots (numbered as in the full set).
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 
 // set: final canvas (CSS px × scale), and the app viewport photographed inside it.
 const SETS = [
@@ -65,7 +70,22 @@ try {
     await app.setViewport({ width: set.app[0], height: set.app[1], deviceScaleFactor: set.app[2], isMobile: set.mobile, hasTouch: set.mobile });
     const comp = await browser.newPage();
     await comp.setViewport({ width: set.canvas[0], height: set.canvas[1], deviceScaleFactor: set.canvas[2] });
+    // New installs start empty (1.2+): load the demo account first.
+    await app.goto(BASE + '#/profile', { waitUntil: 'networkidle0' });
+    await app.waitForFunction(() => !document.getElementById('launch'), { timeout: 10000 });
+    const clickText = (t) => app.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim().split('\u000a')[0].trim() === t); if (b) b.click(); return !!b; }, t);
+    const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+    if (await clickText('Load the demo account')) { await pause(400); await clickText('Replace'); await pause(800); }
     for (const [i, shot] of SHOTS.entries()) {
+      if (ONLY && !ONLY.includes(shot.name)) continue;
+      if (shot.prep === 'crew') {
+        await app.goto(BASE + '#/crew', { waitUntil: 'networkidle0' });
+        await pause(700);
+        await clickText('Try the demo crew'); await pause(900);
+        const typed = await app.$('#crew-user');
+        if (typed) { await typed.type('alex_climbs'); await app.type('#crew-first', 'Alex'); await clickText('Continue'); await pause(900); }
+        await clickText('Open my Crew'); await pause(900);
+      }
       await app.goto(BASE + shot.route, { waitUntil: 'networkidle0' });
       await app.waitForFunction(() => !document.getElementById('launch'), { timeout: 10000 });
       await new Promise((r) => setTimeout(r, 900));
