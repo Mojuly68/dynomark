@@ -12,6 +12,9 @@ final class WatchLink: NSObject, WCSessionDelegate {
     private let inboxKey = "dynomark.watch.inbox"
     private let lock = NSLock()
     var onInbox: (() -> Void)?
+    /// Last context from the web app; sent again once the session is active or the watch app appears.
+    private var lastJSON: String?
+    private var lastError: String?
 
     func start() {
         guard WCSession.isSupported() else { return }
@@ -53,21 +56,45 @@ final class WatchLink: NSObject, WCSessionDelegate {
 
     /// Context for the watch, as a JSON string (the watch decodes it).
     func send(json: String) {
-        guard WCSession.isSupported() else { return }
+        lastJSON = json
+        push()
+    }
+
+    private func push() {
+        guard WCSession.isSupported(), let json = lastJSON else { return }
         let s = WCSession.default
-        guard s.activationState == .activated, s.isPaired, s.isWatchAppInstalled else { return }
-        try? s.updateApplicationContext(["json": json])
+        guard s.activationState == .activated else { return }
+        do {
+            try s.updateApplicationContext(["json": json])
+            lastError = nil
+        } catch {
+            lastError = error.localizedDescription
+        }
     }
 
     var watchStatus: [String: Any] {
         guard WCSession.isSupported() else { return ["supported": false] }
         let s = WCSession.default
-        return ["supported": true, "paired": s.isPaired, "installed": s.isWatchAppInstalled]
+        var out: [String: Any] = [
+            "supported": true,
+            "activated": s.activationState == .activated,
+            "paired": s.isPaired,
+            "installed": s.isWatchAppInstalled,
+            "reachable": s.isReachable,
+            "waiting": pending().count,
+        ]
+        if let e = lastError { out["error"] = e }
+        return out
     }
 
     // MARK: WCSessionDelegate
 
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {}
+    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
+        if let error { lastError = error.localizedDescription }
+        DispatchQueue.main.async { self.push(); self.onInbox?() }
+    }
+    func sessionWatchStateDidChange(_ session: WCSession) { DispatchQueue.main.async { self.push() } }
+    func sessionReachabilityDidChange(_ session: WCSession) { DispatchQueue.main.async { self.push() } }
     func sessionDidBecomeInactive(_ session: WCSession) {}
     func sessionDidDeactivate(_ session: WCSession) { session.activate() }
 

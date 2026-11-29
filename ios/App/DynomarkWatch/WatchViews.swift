@@ -54,6 +54,11 @@ struct SessionPage: View {
                         .multilineTextAlignment(.center)
                 }
 
+                if !m.unsynced.isEmpty {
+                    Label(m.unsynced.count == 1 ? "1 climb waiting for iPhone" : "\(m.unsynced.count) climbs waiting for iPhone", systemImage: "iphone.radiowaves.left.and.right")
+                        .font(.system(size: 12)).foregroundStyle(Theme.muted)
+                }
+
                 if m.canLog {
                     Button {
                         m.startLog()

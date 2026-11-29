@@ -90,11 +90,14 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
 
     private var pickedGradeOnce = false
     private let defaults = UserDefaults.standard
+    /// Items not handed to WatchConnectivity yet (the session wasn't active). Sent on activation.
+    private var outbox: [[String: String]] = []
 
     override init() {
         super.init()
         if let data = defaults.data(forKey: "unsynced"), let list = try? JSONDecoder().decode([WatchClimb].self, from: data) { unsynced = list }
         if let t = defaults.object(forKey: "localStart") as? Date, Date().timeIntervalSince(t) < 12 * 3600 { localStart = t }
+        if let o = defaults.array(forKey: "outbox") as? [[String: String]] { outbox = o }
         if WCSession.isSupported() {
             WCSession.default.delegate = self
             WCSession.default.activate()
@@ -163,7 +166,7 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
         if sessionStart == nil { localStart = c.at; defaults.set(c.at, forKey: "localStart") }
         save()
         send(["kind": "climb", "id": c.id, "type": c.kind, "grade": c.grade, "outcome": c.outcome,
-              "attempts": c.attempts, "at": ISO8601DateFormatter().string(from: c.at)])
+              "attempts": String(c.attempts), "at": ISO8601DateFormatter().string(from: c.at)])
         last = c
         WKInterfaceDevice.current().play(o.isSend ? .success : .click)
         path = [.logged]
@@ -173,7 +176,8 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
         guard let c = last else { return }
         // If the climb is still waiting to be sent, cancel it; otherwise ask the phone to delete it.
         var cancelled = false
-        if WCSession.isSupported() {
+        if let i = outbox.firstIndex(where: { $0["id"] == c.id }) { outbox.remove(at: i); cancelled = true }
+        if !cancelled, WCSession.isSupported() {
             for t in WCSession.default.outstandingUserInfoTransfers where (t.userInfo["id"] as? String) == c.id {
                 t.cancel(); cancelled = true
             }
@@ -193,13 +197,35 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
         WKInterfaceDevice.current().play(.stop)
     }
 
-    private func send(_ item: [String: Any]) {
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
-        WCSession.default.transferUserInfo(item)
+    /// Queue an item for the iPhone. transferUserInfo is reliable (it survives either app being closed),
+    /// but only once the session is active, so anything earlier waits in the outbox.
+    private func send(_ item: [String: String]) {
+        outbox.append(item)
+        flush()
+    }
+
+    /// Climbs the phone hasn't confirmed and that aren't on their way: queue them again (the phone ignores duplicates).
+    private func requeueUnsynced() {
+        guard WCSession.isSupported() else { return }
+        let inFlight = Set(WCSession.default.outstandingUserInfoTransfers.compactMap { $0.userInfo["id"] as? String })
+        let queued = Set(outbox.compactMap { $0["id"] })
+        let f = ISO8601DateFormatter()
+        for c in unsynced where !inFlight.contains(c.id) && !queued.contains(c.id) {
+            outbox.append(["kind": "climb", "id": c.id, "type": c.kind, "grade": c.grade, "outcome": c.outcome,
+                           "attempts": String(c.attempts), "at": f.string(from: c.at)])
+        }
+    }
+
+    private func flush() {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated, !outbox.isEmpty else { save(); return }
+        for item in outbox { WCSession.default.transferUserInfo(item) }
+        outbox.removeAll()
+        save()
     }
 
     private func save() {
         if let data = try? JSONEncoder().encode(unsynced) { defaults.set(data, forKey: "unsynced") }
+        defaults.set(outbox, forKey: "outbox")
     }
 
     private func apply(_ ctx: PhoneContext) {
@@ -214,7 +240,11 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) {
         let json = session.receivedApplicationContext["json"] as? String
-        Task { @MainActor in self.receive(json) }
+        Task { @MainActor in
+            self.receive(json)
+            self.requeueUnsynced()
+            self.flush()
+        }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {

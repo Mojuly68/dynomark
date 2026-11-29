@@ -15,10 +15,18 @@ interface WatchBridgePlugin {
   pending(): Promise<{ items: WatchItem[] }>;
   ack(o: { ids: string[] }): Promise<void>;
   sendContext(o: { json: string }): Promise<void>;
+  status(): Promise<WatchStatus>;
   addListener(e: 'inbox', fn: () => void): Promise<PluginListenerHandle>;
 }
 
+export interface WatchStatus { supported: boolean; activated?: boolean; paired?: boolean; installed?: boolean; reachable?: boolean; waiting?: number; error?: string }
+
 const WatchBridge = registerPlugin<WatchBridgePlugin>('WatchBridge');
+
+export async function getWatchStatus(): Promise<WatchStatus | null> {
+  if (!WATCH_ON) return null;
+  try { return await WatchBridge.status(); } catch { return null; }
+}
 export const WATCH_ON = Capacitor.getPlatform() === 'ios';
 
 const MAP_KEY = 'dynomark.watch.map'; // watch climb id -> phone climb id (for undo), last 200
@@ -93,6 +101,10 @@ export function useWatchSync() {
   const { data, replace, gymById } = useStore();
   const ref = useRef(data);
   ref.current = data;
+  const gymName = gymById(data.settings.currentGymId ?? data.sessions[data.sessions.length - 1]?.gymId)?.name;
+  const json = WATCH_ON ? JSON.stringify(watchContext(data, gymName)) : '';
+  const jsonRef = useRef(json);
+  jsonRef.current = json;
 
   useEffect(() => {
     if (!WATCH_ON) return;
@@ -108,6 +120,8 @@ export function useWatchSync() {
           if (r.done.length) await WatchBridge.ack({ ids: r.done });
         }
       } catch { /* plugin missing (older build) or watch not set up */ }
+      // Send the context again too: the link may have come up since the last change.
+      if (jsonRef.current) WatchBridge.sendContext({ json: jsonRef.current }).catch(() => {});
       busy = false;
     };
     void drain();
@@ -118,8 +132,6 @@ export function useWatchSync() {
     return () => { void h?.remove(); document.removeEventListener('visibilitychange', onVisible); };
   }, [replace]);
 
-  const gymName = gymById(data.settings.currentGymId ?? data.sessions[data.sessions.length - 1]?.gymId)?.name;
-  const json = WATCH_ON ? JSON.stringify(watchContext(data, gymName)) : '';
   useEffect(() => {
     if (!WATCH_ON || !json) return;
     WatchBridge.sendContext({ json }).catch(() => {});
