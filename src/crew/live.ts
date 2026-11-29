@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { Capacitor } from '@capacitor/core';
 import { isNative } from '../lib/native';
 import { REACTIONS, type ClaimResult, type CrewApi, type CrewPost, type CrewProfile, type Person, type PostData, type ReactionKind, type Relation } from './types';
 
@@ -11,6 +12,10 @@ export const CREW_SERVER = !!(URL && KEY);
 
 /** Apple's "Services ID"-free native flow: the bundle id is the client id. */
 const APPLE_CLIENT_ID = 'com.studiovektor.dynomark';
+/** Android: Google sign-in in a browser tab, back into the app through this link (AndroidManifest intent filter;
+ *  also listed under Supabase → Authentication → URL Configuration → Redirect URLs). */
+export const ANDROID_REDIRECT = 'com.studiovektor.dynomark://auth';
+const IS_ANDROID = Capacitor.getPlatform() === 'android';
 
 type Row = Record<string, unknown>;
 const PROFILE = 'id, username, first_name, home_gym';
@@ -22,9 +27,37 @@ async function sha256Hex(s: string) {
 }
 const randomNonce = () => Array.from(crypto.getRandomValues(new Uint8Array(24))).map((b) => b.toString(16).padStart(2, '0')).join('');
 
+/**
+ * Android: open Google sign-in (Supabase OAuth, PKCE) in a browser tab and wait for the app link back.
+ * Resolves 'cancelled' if the climber comes back to the app without finishing.
+ */
+async function googleOnAndroid(sb: SupabaseClient): Promise<'ok' | 'cancelled'> {
+  const { App } = await import('@capacitor/app');
+  const { Browser } = await import('@capacitor/browser');
+  const { data, error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: ANDROID_REDIRECT, skipBrowserRedirect: true } });
+  if (error || !data?.url) throw new Error(error?.message ?? 'Google sign-in is unavailable. Try again.');
+  return new Promise((resolve, reject) => {
+    let done = false;
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined;
+    const handles: { remove: () => Promise<void> }[] = [];
+    const finish = (fn: () => void) => { if (done) return; done = true; clearTimeout(resumeTimer); handles.forEach((h) => void h.remove()); void Browser.close().catch(() => {}); fn(); };
+    App.addListener('appUrlOpen', async ({ url }) => {
+      if (!url.startsWith(ANDROID_REDIRECT)) return;
+      const q = new globalThis.URL(url.replace(ANDROID_REDIRECT, 'https://x/auth')).searchParams;
+      const code = q.get('code');
+      if (!code) { finish(() => (q.get('error') ? reject(new Error(q.get('error_description') ?? 'Sign-in failed.')) : resolve('cancelled'))); return; }
+      const r = await sb.auth.exchangeCodeForSession(code);
+      finish(() => (r.error ? reject(new Error(r.error.message)) : resolve('ok')));
+    }).then((h) => handles.push(h));
+    // Back in the app without the link (tab closed): give the link a moment to arrive, then call it cancelled.
+    App.addListener('resume', () => { clearTimeout(resumeTimer); resumeTimer = setTimeout(() => finish(() => resolve('cancelled')), 2500); }).then((h) => handles.push(h));
+    void Browser.open({ url: data.url, presentationStyle: 'popover' });
+  });
+}
+
 export function liveApi(): CrewApi {
   const sb: SupabaseClient = createClient(URL!, KEY!, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !isNative(), storageKey: 'dynomark.crew.auth' },
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !isNative(), storageKey: 'dynomark.crew.auth', flowType: 'pkce' },
   });
   const uid = async () => (await sb.auth.getSession()).data.session?.user.id ?? null;
   const must = (r: { data: unknown; error: { message: string; code?: string } | null }): unknown => { if (r.error) throw new Error(r.error.message); return r.data; };
@@ -55,6 +88,7 @@ export function liveApi(): CrewApi {
       return r ? toProfile(r) : 'needs-username';
     },
     async signIn() {
+      if (IS_ANDROID) return googleOnAndroid(sb);
       if (isNative()) {
         const { SignInWithApple } = await import('@capacitor-community/apple-sign-in');
         const raw = randomNonce();

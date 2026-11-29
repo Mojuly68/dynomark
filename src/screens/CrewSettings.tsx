@@ -8,6 +8,7 @@ import { PostModePicker } from './Crew';
 import { Button, Card, Empty, H1, IconButton, Label, Sheet, Toggle, inputCls } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { navigate } from '../lib/router';
+import { Capacitor } from '@capacitor/core';
 
 export function CrewSettings() {
   const crew = useCrew();
@@ -43,7 +44,7 @@ export function CrewSettings() {
         <CrewAvatar p={me} size={48} me />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <b className="truncate font-mono text-[15px]">@{me.username}</b>
-          <span className="text-xs text-muted">{crew.mode === 'demo' ? 'Demo account' : 'Signed in with Apple'}</span>
+          <span className="text-xs text-muted">{crew.mode === 'demo' ? 'Demo account' : Capacitor.getPlatform() === 'android' ? 'Signed in with Google' : 'Signed in with Apple'}</span>
         </span>
       </Card>
       <div className="flex flex-col gap-1.5">

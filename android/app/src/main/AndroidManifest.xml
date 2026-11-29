@@ -22,6 +22,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Crew: Google sign-in returns here (src/crew/live.ts ANDROID_REDIRECT) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.studiovektor.dynomark" android:host="auth" />
+            </intent-filter>
+
         </activity>
 
         <provider

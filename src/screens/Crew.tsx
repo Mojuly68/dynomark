@@ -8,6 +8,7 @@ import { Button, Card, Empty, H1, cx, inputCls } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { href, navigate } from '../lib/router';
 import { startOfWeek } from '../lib/dates';
+import { Capacitor } from '@capacitor/core';
 
 export function Crew() {
   const crew = useCrew();
@@ -21,7 +22,7 @@ export function Crew() {
 }
 
 // ---------------------------------------------------------------------------
-// Step 1: what Crew is, and sign in with Apple.
+// Step 1: what Crew is, and sign in (Apple on iPhone, Google on Android).
 // ---------------------------------------------------------------------------
 function Join() {
   const crew = useCrew()!;
@@ -54,8 +55,8 @@ function Join() {
           </li>
         ))}
       </ul>
-      <Button variant="ink" size="lg" onClick={go} disabled={busy}>{busy ? 'Signing in…' : crew.mode === 'demo' ? 'Try the demo crew' : 'Continue with Apple'}</Button>
-      <p className="-mt-2 m-0 text-center text-xs text-muted">{crew.mode === 'demo' ? 'Demo: no account is created.' : 'No password. Apple can hide your email from us.'}</p>
+      <Button variant="ink" size="lg" onClick={go} disabled={busy}>{busy ? 'Signing in…' : crew.mode === 'demo' ? 'Try the demo crew' : Capacitor.getPlatform() === 'android' ? 'Continue with Google' : 'Continue with Apple'}</Button>
+      <p className="-mt-2 m-0 text-center text-xs text-muted">{crew.mode === 'demo' ? 'Demo: no account is created.' : Capacitor.getPlatform() === 'android' ? 'No password. Your Google account only confirms it’s you; friends never see your email.' : 'No password. Apple can hide your email from us.'}</p>
       <a href={href('/')} className="self-center py-2 text-[15px] font-semibold">Not now</a>
     </div>
   );
