@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -97,7 +98,10 @@ fun clock(ms: Long): String {
 
 fun fmt(v: Double): String = if (v == Math.rint(v)) v.toInt().toString() else "%.1f".format(v)
 
-/** Turn the crown (rotary input) in steps. */
+/**
+ * Turn the crown (rotary input) in steps: at most one step per event, so a clicking bezel
+ * (one big event per detent) moves one grade, and a smooth crown needs a short turn per step.
+ */
 @Composable
 fun Modifier.crown(onStep: (Int) -> Unit): Modifier {
     val fr = remember { FocusRequester() }
@@ -105,10 +109,10 @@ fun Modifier.crown(onStep: (Int) -> Unit): Modifier {
     LaunchedEffect(Unit) { try { fr.requestFocus() } catch (_: Exception) { } }
     return this
         .onRotaryScrollEvent { e ->
+            if ((acc > 0f) != (e.verticalScrollPixels > 0f)) acc = 0f // direction changed
             acc += e.verticalScrollPixels
-            val th = 40f
-            while (acc >= th) { onStep(1); acc -= th }
-            while (acc <= -th) { onStep(-1); acc += th }
+            val th = 64f
+            if (acc >= th) { onStep(1); acc = 0f } else if (acc <= -th) { onStep(-1); acc = 0f }
             true
         }
         .focusRequester(fr)
@@ -121,8 +125,10 @@ fun T(
     mono: Boolean = false, align: TextAlign = TextAlign.Center, modifier: Modifier = Modifier, maxLines: Int = 2,
 ) = Text(
     text, modifier = modifier, color = color, fontSize = size, fontWeight = weight,
-    fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default, textAlign = align,
+    fontFamily = FontFamily.Default, textAlign = align,
     maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+    // Numbers that tick (timers, counts) use tabular figures so they don't jump around.
+    style = if (mono) TextStyle(fontFeatureSettings = "tnum") else TextStyle.Default,
 )
 
 /** A filled pill button. */
@@ -211,7 +217,7 @@ fun SessionPage(m: WatchModel, nav: NavHostController) {
             if (start != null) {
                 var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                 LaunchedEffect(start) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
-                T(clock(now - start), 34.sp, weight = FontWeight.Bold, mono = true, maxLines = 1)
+                T(clock(now - start), 32.sp, weight = FontWeight.Bold, mono = true, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     T(if (m.sends == 1) "1 send" else "${m.sends} sends", 14.sp, Theme.muted)
                     m.top?.let {
@@ -291,7 +297,7 @@ fun OutcomePicker(m: WatchModel, nav: NavHostController, haptics: Haptics) {
     val accent = if (m.kind == ClimbKind.Boulder) Theme.boulder else Theme.route
     val list = outcomesFor(m.kind)
     Screen {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             T(m.grade, 16.sp, accent, FontWeight.Bold, maxLines = 1)
             for (row in list.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -299,7 +305,7 @@ fun OutcomePicker(m: WatchModel, nav: NavHostController, haptics: Haptics) {
                         Column(
                             Modifier
                                 .weight(1f)
-                                .heightIn(min = 54.dp)
+                                .heightIn(min = 50.dp)
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(Theme.tile)
                                 .border(1.5.dp, if (o.isSend) accent.copy(alpha = 0.6f) else Theme.muted.copy(alpha = 0.3f), RoundedCornerShape(14.dp))
@@ -352,6 +358,17 @@ fun TriesPicker(m: WatchModel, o: OutcomeChoice, nav: NavHostController, haptics
 }
 
 @Composable
+fun CheckMark(color: Color, modifier: Modifier = Modifier) {
+    Canvas(modifier) {
+        val w = size.width
+        val p = androidx.compose.ui.graphics.Path().apply {
+            moveTo(w * 0.12f, w * 0.52f); lineTo(w * 0.40f, w * 0.78f); lineTo(w * 0.88f, w * 0.24f)
+        }
+        drawPath(p, color, style = Stroke(w * 0.15f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+    }
+}
+
+@Composable
 fun RoundKey(label: String, onClick: () -> Unit) {
     Box(
         Modifier.size(38.dp).clip(CircleShape).background(Theme.tile).clickable(onClick = onClick),
@@ -369,7 +386,7 @@ fun Logged(m: WatchModel, nav: NavHostController, haptics: Haptics) {
     Screen {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(60.dp).clip(CircleShape).background(Theme.route), contentAlignment = Alignment.Center) {
-                T("✓", 30.sp, Theme.ink2, FontWeight.Black, maxLines = 1)
+                CheckMark(Theme.ink2, Modifier.size(28.dp))
             }
             if (c != null) {
                 Row {
@@ -396,8 +413,7 @@ fun HangPage(m: WatchModel, nav: NavHostController, haptics: Haptics) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            T("Max hangs", 14.sp, Theme.muted)
-            T("3 × 7 s", 28.sp, weight = FontWeight.Black, mono = true, maxLines = 1)
+            T("Max hangs · 3 × 7 s", 14.sp, Theme.muted, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 RoundKey("−") { set(added - step) }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -408,7 +424,7 @@ fun HangPage(m: WatchModel, nav: NavHostController, haptics: Haptics) {
                 RoundKey("+") { set(added + step) }
             }
             T("Crown: added weight", 11.sp, Theme.muted, maxLines = 1)
-            Pill("Start", Theme.route, { nav.navigate("hang/$added") }, Modifier.fillMaxWidth(), height = 40.dp)
+            Pill("Start", Theme.route, { nav.navigate("hang/$added") }, Modifier.fillMaxWidth(0.9f), height = 40.dp)
         }
     }
 }
@@ -472,7 +488,7 @@ fun HangRun(m: WatchModel, added: Double, nav: NavHostController, haptics: Hapti
     Screen {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             T(if (s.done) "Done" else "Rep ${s.rep} of $REPS", 13.sp, Theme.muted)
-            Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     val w = 8.dp.toPx()
                     val d = size.minDimension - w
@@ -482,12 +498,11 @@ fun HangRun(m: WatchModel, added: Double, nav: NavHostController, haptics: Hapti
                     drawArc(ring, -90f, 360f * frac, false, tl, Size(d, d), style = Stroke(w, cap = StrokeCap.Round))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    val big = when {
-                        s.done -> "✓"
-                        s.isHang -> ceil(s.leftMs / 1000.0).toInt().toString()
-                        else -> clock((ceil(s.leftMs / 1000.0) * 1000).toLong())
-                    }
-                    T(big, if (s.isHang || s.done) 42.sp else 28.sp, weight = FontWeight.Black, mono = true, maxLines = 1)
+                    if (s.done) CheckMark(Theme.route, Modifier.size(40.dp))
+                    else T(
+                        if (s.isHang) ceil(s.leftMs / 1000.0).toInt().toString() else clock((ceil(s.leftMs / 1000.0) * 1000).toLong()),
+                        if (s.isHang) 42.sp else 28.sp, weight = FontWeight.Black, mono = true, maxLines = 1,
+                    )
                     T(if (s.done) "Nice work" else if (s.isHang) "HANG" else "REST", 12.sp, ring, FontWeight.Bold, maxLines = 1)
                 }
             }
