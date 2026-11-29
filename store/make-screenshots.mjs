@@ -31,6 +31,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 // set: final canvas (CSS px × scale), and the app viewport photographed inside it.
 const SETS = [
   { dir: 'ios-6.9', canvas: [440, 956, 3], app: [393, 852, 3], mobile: true },
+  { dir: 'ios-6.3', canvas: [402, 874, 3], app: [393, 852, 3], mobile: true }, // 1206×2622
   { dir: 'ios-ipad-13', canvas: [1032, 1376, 2], app: [1024, 1180, 2], mobile: false },
   { dir: 'play-phone', canvas: [360, 640, 3], app: [393, 852, 3], mobile: true },
   { dir: 'play-tablet-10', canvas: [800, 1280, 2], app: [800, 1080, 2], mobile: false },
