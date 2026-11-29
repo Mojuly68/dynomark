@@ -4,6 +4,12 @@
 Code: `main` (crew-1.3 merged 29 Nov). Build from `main`, MARKETING_VERSION 1.3. Founder cutoff end of Tue 15 Dec (Pacific).
 Goal: live before 15 Dec so the founder email (store/founder-email.md) can go out with it.
 
+## Apple Watch (added 29 Nov)
+
+The watch app ships inside 1.3. Store text for it (What's New bullet, description section, review notes, founder email,
+comparison row) is in `store/apple-watch-copy.md`; add it to App Store Connect at submission. Watch screenshots (44 mm,
+from the user's watch): `store/screenshots/watch-44mm/`. Submit only after the watch sync is confirmed on the user's devices.
+
 ## Steps
 
 1. DONE 29 Nov: Codemagic `ios-testflight` from `main` → 1.3 (14), attached to version 1.3 in App Store Connect (text saved, automatic release). Builds 11–13 predate the 15 Dec cutoff: don't submit those.
