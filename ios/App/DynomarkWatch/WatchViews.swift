@@ -41,7 +41,7 @@ struct SessionPage: View {
                             .foregroundStyle(Theme.ink)
                     }
                     HStack(spacing: 4) {
-                        Text("\(m.sends) sends").foregroundStyle(Theme.muted)
+                        Text(m.sends == 1 ? "1 send" : "\(m.sends) sends").foregroundStyle(Theme.muted)
                         if let top = m.top {
                             Text("· top").foregroundStyle(Theme.muted)
                             Text(top).fontWeight(.bold).foregroundStyle(Theme.boulder)
@@ -222,7 +222,7 @@ struct LoggedView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             }
-            Text("\(m.sends) sends this session").font(.system(size: 13)).foregroundStyle(Theme.muted)
+            Text(m.sends == 1 ? "1 send this session" : "\(m.sends) sends this session").font(.system(size: 13)).foregroundStyle(Theme.muted)
             Button("Undo") { m.undo() }
         }
         .navigationBarBackButtonHidden(true)
