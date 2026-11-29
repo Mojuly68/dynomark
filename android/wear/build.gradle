@@ -1,0 +1,60 @@
+// DYNOMARK for Wear OS: log a climb in three taps, see today's session, run max hangs.
+// Same applicationId and signing key as the phone app (required for the Wearable Data Layer).
+// Climbs go to the phone app (WatchBridge plugin), which keeps the log.
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+def signingProps = new Properties()
+def signingFile = file(System.getenv('DYNOMARK_SIGNING') ?: "${System.getProperty('user.home')}/.dynomark-signing/keystore.properties")
+if (signingFile.exists()) signingFile.withInputStream { signingProps.load(it) }
+
+android {
+    signingConfigs {
+        if (signingProps['storeFile']) {
+            upload {
+                storeFile file(signingProps['storeFile'])
+                storePassword signingProps['storePassword']
+                keyAlias signingProps['keyAlias']
+                keyPassword signingProps['keyPassword']
+            }
+        }
+    }
+    namespace = "com.studiovektor.dynomark.wear"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.studiovektor.dynomark"
+        minSdkVersion 30          // Wear OS 3+
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Wear OS builds share the app's version codes with the phone build on Google Play,
+        // so they live in their own range: 1,000,000 + the phone versionCode they ship with.
+        versionCode 1000007
+        versionName "1.4"
+    }
+    buildTypes {
+        release {
+            if (signingProps['storeFile']) signingConfig signingConfigs.upload
+            minifyEnabled false
+        }
+    }
+    buildFeatures { compose true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+kotlin {
+    compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
+}
+
+dependencies {
+    // Pinned to versions that build with this project's Android Gradle plugin 8.13 / compileSdk 36
+    // (newer Compose and androidx.core need AGP 9.1 and SDK 37).
+    implementation 'androidx.activity:activity-compose:1.11.0'
+    implementation 'androidx.wear.compose:compose-material3:1.5.6'
+    implementation 'androidx.wear.compose:compose-foundation:1.5.6'
+    implementation 'androidx.wear.compose:compose-navigation:1.5.6'
+    implementation 'androidx.wear:wear:1.3.0'
+    implementation 'com.google.android.gms:play-services-wearable:20.0.1'
+}

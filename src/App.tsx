@@ -43,7 +43,7 @@ function ProSync() {
   return null;
 }
 
-/** Saves climbs logged on the Apple Watch and keeps the watch up to date (iPhone only). */
+/** Saves climbs logged on the watch (Apple Watch or Wear OS) and keeps the watch up to date. */
 function WatchSync() {
   useWatchSync();
   return null;

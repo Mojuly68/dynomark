@@ -1,4 +1,4 @@
-// Apple Watch link (iPhone only). The watch app (ios/App/DynomarkWatch) logs climbs; the native WatchBridge
+// Watch link: Apple Watch on iPhone, Wear OS on Android (see WATCH_ON). The watch app (ios/App/DynomarkWatch) logs climbs; the native WatchBridge
 // plugin (ios/App/App/WatchBridge.swift) keeps them in an inbox until this code has saved them with the same
 // logClimb() as the Log screen, so sessions, projects and stats behave exactly as if logged on the phone.
 // The other way, a small context (current gym, working grades, today's session) goes to the watch.
@@ -27,7 +27,8 @@ export async function getWatchStatus(): Promise<WatchStatus | null> {
   if (!WATCH_ON) return null;
   try { return await WatchBridge.status(); } catch { return null; }
 }
-export const WATCH_ON = Capacitor.getPlatform() === 'ios';
+// iPhone: Apple Watch (ios/App/App/WatchBridge.swift). Android: Wear OS (android/app/.../WatchBridgePlugin.java), same plugin API.
+export const WATCH_ON = Capacitor.getPlatform() === 'ios' || Capacitor.getPlatform() === 'android';
 
 const MAP_KEY = 'dynomark.watch.map'; // watch climb id -> phone climb id (for undo), last 200
 const readMap = (): [string, string][] => { try { return JSON.parse(localStorage.getItem(MAP_KEY) || '[]'); } catch { return []; } };
