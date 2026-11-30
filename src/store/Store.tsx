@@ -5,6 +5,7 @@ import { DIRECTORY } from '../data/gyms';
 import { createEmptyData } from '../data/demo';
 import { localStore, type DataStore } from './storage';
 import { normalize } from './actions';
+import { dayKey } from '../lib/dates';
 import { setGradeSystems } from '../lib/grades';
 import { markInstall } from '../lib/membership';
 
@@ -24,7 +25,10 @@ export function StoreProvider({ children, store = localStore }: { children: Reac
     const saved = store.load();
     markInstall(!!saved);
     // New installs start with an empty log and no name; the demo account is one tap away in Profile.
-    return normalize(saved ?? createEmptyData(''));
+    const d = normalize(saved ?? createEmptyData(''));
+    // A new day starts at the default gym (a session still running keeps its own).
+    const def = d.settings.defaultGymId, last = d.sessions.reduce((m, s) => (s.startedAt > m ? s.startedAt : m), '');
+    return def && !d.activeSessionId && def !== d.settings.currentGymId && (!last || dayKey(last) !== dayKey(new Date())) ? { ...d, settings: { ...d.settings, currentGymId: def } } : d;
   });
   // Before children render: every grade label on screen follows the setting.
   setGradeSystems(data.settings.gradeRoute, data.settings.gradeBoulder);
@@ -45,7 +49,11 @@ export function StoreProvider({ children, store = localStore }: { children: Reac
 
   const update = useCallback((fn: (d: AppData) => AppData) => setData((d) => fn(d)), []);
   const replace = useCallback((d: AppData) => setData(d), []);
-  const gyms = useMemo(() => [...DIRECTORY, ...data.customGyms], [data.customGyms]);
+  // The gyms this climber can meet without loading the worldwide list: the original US list, their own and saved ones.
+  const gyms = useMemo(() => {
+    const saved = data.savedGyms ?? [], ids = new Set(saved.map((g) => g.id));
+    return [...DIRECTORY.filter((g) => !ids.has(g.id)), ...saved, ...data.customGyms];
+  }, [data.customGyms, data.savedGyms]);
   const map = useMemo(() => new Map(gyms.map((g) => [g.id, g])), [gyms]);
   const value = useMemo<StoreValue>(() => ({
     data, update, replace, gyms,

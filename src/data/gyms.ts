@@ -277,4 +277,5 @@ export const DISCIPLINE_LABEL: Record<string, string> = {
   'top-rope': 'Top rope',
   lead: 'Lead',
   'auto-belay': 'Auto-belay',
+  rope: 'Rope climbing',
 };

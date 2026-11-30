@@ -169,7 +169,8 @@ export function deleteProject(d: AppData, id: ID): AppData {
 // Gyms
 export function toggleFavorite(d: AppData, gymId: ID): AppData {
   const f = d.settings.favorites;
-  return { ...d, settings: { ...d.settings, favorites: f.includes(gymId) ? f.filter((x) => x !== gymId) : [...f, gymId] } };
+  const on = f.includes(gymId);
+  return { ...d, settings: { ...d.settings, favorites: on ? f.filter((x) => x !== gymId) : [...f, gymId], defaultGymId: on && d.settings.defaultGymId === gymId ? undefined : d.settings.defaultGymId } };
 }
 export function setHomeState(d: AppData, state: string): AppData {
   return { ...d, settings: { ...d.settings, homeState: state || undefined } };
@@ -183,6 +184,22 @@ export function setGymOverride(d: AppData, gymId: ID, patch: GymOverride): AppDa
 export function addCustomGym(d: AppData, g: Omit<Gym, 'id' | 'custom' | 'brand' | 'disciplinesSource'>): { data: AppData; gym: Gym } {
   const gym: Gym = { ...g, id: uid('g'), brand: 'Custom', custom: true, disciplinesSource: null };
   return { data: { ...d, customGyms: [...d.customGyms, gym] }, gym };
+}
+
+/** Keep a directory gym with the climber's data. Gyms that were only looked at are dropped after the 30 most recent. */
+export function rememberGym(d: AppData, g: Gym): AppData {
+  if (g.custom) return d;
+  const list = [g, ...(d.savedGyms ?? []).filter((x) => x.id !== g.id)];
+  const used = new Set<ID>([...d.settings.favorites, d.settings.currentGymId ?? '', d.settings.defaultGymId ?? '', ...d.sessions.map((s) => s.gymId), ...d.projects.map((p) => p.gymId)]);
+  let spare = 30;
+  return { ...d, savedGyms: list.filter((x) => used.has(x.id) || spare-- > 0) };
+}
+export function setDefaultGym(d: AppData, gymId: ID | undefined): AppData {
+  const f = d.settings.favorites;
+  return { ...d, settings: { ...d.settings, defaultGymId: gymId, favorites: gymId && !f.includes(gymId) ? [...f, gymId] : f } };
+}
+export function deleteCustomGym(d: AppData, gymId: ID): AppData {
+  return { ...d, customGyms: d.customGyms.filter((g) => g.id !== gymId), settings: { ...d.settings, favorites: d.settings.favorites.filter((x) => x !== gymId), currentGymId: d.settings.currentGymId === gymId ? null : d.settings.currentGymId, defaultGymId: d.settings.defaultGymId === gymId ? undefined : d.settings.defaultGymId } };
 }
 
 // Training

@@ -4,7 +4,7 @@
 export type ID = string;
 export type ISODate = string;
 
-export type Discipline = 'bouldering' | 'top-rope' | 'lead' | 'auto-belay';
+export type Discipline = 'bouldering' | 'top-rope' | 'lead' | 'auto-belay' | 'rope';
 export type ClimbType = 'route' | 'boulder';
 export type RouteOutcome = 'onsight' | 'flash' | 'redpoint' | 'project' | 'repeat';
 export type BoulderOutcome = 'flash' | 'sent' | 'project' | 'repeat';
@@ -49,6 +49,21 @@ export interface Gym {
   amenities: string[];
   description?: string;
   custom?: boolean;
+  /** ISO country code. Absent = US (gyms saved before the worldwide directory). */
+  country?: string;
+  region?: string;
+  postal?: string;
+  lat?: number;
+  lng?: number;
+  /** The position is the town's, not the building's. */
+  approx?: boolean;
+  /** The city is the nearest town, not the stated one. */
+  near?: boolean;
+  facilities?: string[];
+  /** Date the gym was last confirmed on its own website. */
+  verified?: string;
+  /** Where the listing comes from. */
+  listed?: 'operator' | 'osm';
 }
 
 /** The climber's own corrections and notes for a gym. */
@@ -190,7 +205,10 @@ export interface Settings {
   gradeRoute?: 'yds' | 'french' | 'uiaa' | 'scand' | 'aus';
   gradeBoulder?: 'v' | 'font';
   currentGymId: ID | null;
+  /** My Gyms: the climber's regular gyms. */
   favorites: ID[];
+  /** The gym preselected at the start of a new day. */
+  defaultGymId?: ID;
   /** Two-letter US state the climber picked; the gym picker shows this state's gyms. */
   homeState?: string;
   /** DYNOMARK Pro. Absent = free. `source: 'preview'` is the testing switch, not a purchase. */
@@ -209,6 +227,8 @@ export interface AppData {
   version: 1;
   user: User;
   customGyms: Gym[];
+  /** Directory gyms the climber has chosen or opened, kept with the log so they always have a name. */
+  savedGyms?: Gym[];
   gymOverrides: Record<ID, GymOverride>;
   sessions: Session[];
   climbs: Climb[];

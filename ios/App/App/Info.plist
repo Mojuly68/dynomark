@@ -57,6 +57,8 @@
 	</array>
 	<key>NSCameraUsageDescription</key>
 	<string>DYNOMARK uses the camera only when you choose to take a profile photo. Photos stay on your iPhone.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Finds climbing gyms near you. Your location stays on this iPhone and isn't saved.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>DYNOMARK opens your photos only when you pick a profile photo or a climb photo. Nothing is uploaded.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

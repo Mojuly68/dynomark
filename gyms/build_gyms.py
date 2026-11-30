@@ -88,9 +88,9 @@ class Geo:
                 if d < best[0]: best = (d, (cc, reg))
         return best[1]
     def near(self, lat, lng, cc):
-        best = (30, None)
+        best = (60, None)
         for a, b, n, c, pop in self.places:
-            if c != cc or abs(a - lat) > .4 or abs(b - lng) > .8: continue
+            if c != cc or abs(a - lat) > .55 or abs(b - lng) > 1.1: continue
             d = km(lat, lng, a, b)
             if d < best[0]: best = (d, n)
         return best[1]
@@ -101,6 +101,10 @@ class Geo:
 # ------------------------------------------------------------------ OpenStreetMap
 BAD_LEISURE = {'playground', 'park', 'nature_reserve', 'garden', 'water_park', 'swimming_pool', 'pitch', 'track', 'stadium'}
 INDOOR_HINT = re.compile(r'boulder|kletter|climb|escalad|arrampic|bloc|klatre|klatter|kiipeily|klim|wspinacz|lezec|lezeni|maszo|rock ?gym|gym\b|halle|hall\b|wall|vertical|monte|クライミング|ボルダリング|클라이밍|攀岩|抱石', re.I)
+INDOOR = re.compile(r'boulder(halle|welt|bar|raum|hal|gym|park|ing|s)|kletter(halle|zentrum|werk|arena|raum|box|keller|wand)|climbing (gym|wall|cent|club|hall|works|academy)|gym|rock ?gym|indoor|rocod|salle|bloc|block|arena|klatre(senter|hall|klub)|klättr|kiipeily|klim(hal|centrum|muur|zaal)|boulderhal|wspinacz|ściank|lezeck|sten[ay]|palestra|academia|muro|dome|wall|centre|center|zentrum|studio|factory|クライミング|ボルダリング|ジム|클라이밍|볼더|攀岩|抱石|скалодром', re.I)
+CRAG = re.compile(r'falaise|sector|secteur|settore|crag|rocher|parete|falesia|klettergarten|klettersteig|ferrata|fels|felsen|escuela de escalada|cava|sasso|rocca|paroi|carri[eè]re|quarry|pe[ñn]a|cueva|grotta|grotte|canyon|gorge|boulders? field|pared|placche|monte|col d|sk[aá]l[ay]|steinbruch|bruch|turm|outcrop|bluff|cliff|mirador|barranco|ravin|aiguille|dalle', re.I)
+NOT_GYM = re.compile(r'tae ?kwon|karate|judo|challenge course|climbing tower|coll[eè]ge|lyc[eé]e|school|schule|universit|high school|playground|spielplatz|zip ?line|rope(s)? course|accrobranche|hochseilgarten|kletterwald|waldseil', re.I)
+CRAG_SITE = re.compile(r'camptocamp|thecrag|mountainproject|27crags|theuiaa|climbing-?guide|rockclimbing\.com|wikipedia|openbeta|ukclimbing|8a\.nu|climbfinder|escalade\.(fr|com)/falaise|ffcam|via-?ferrata|frankenjura|rockfax|planetgrimpe', re.I)
 def osm_gyms():
     d = json.loads((RAW / 'osm.json').read_text(encoding='utf-8'))
     for e in d['elements']:
@@ -113,13 +117,22 @@ def osm_gyms():
         # Crags, sectors, routes, boulders outdoors, via ferratas, training towers and anything closed.
         if t.get('natural') or t.get('climbing') in ('crag', 'area', 'sector', 'route', 'route_bottom', 'route_top', 'boulder', 'cliff', 'buttress', 'site', 'ice'): continue
         if any(k.startswith(('disused', 'abandoned', 'demolished', 'razed', 'was:', 'removed')) for k in t) or t.get('disused') == 'yes' or t.get('access') == 'no' or t.get('access') == 'private': continue
-        if t.get('indoor') == 'no' or (t.get('outdoor') == 'yes' and not t.get('building')) or leisure in BAD_LEISURE or t.get('man_made') == 'tower': continue
+        if t.get('indoor') == 'no' or (t.get('outdoor') == 'yes' and not t.get('building') and t.get('indoor') != 'yes') or leisure in BAD_LEISURE or t.get('man_made') == 'tower': continue
         if t.get('amenity') in ('school', 'university', 'college', 'kindergarten', 'fire_station', 'parking') or t.get('tourism') in ('theme_park', 'camp_site', 'attraction', 'hotel', 'viewpoint', 'alpine_hut') or t.get('shop'): continue
         # A facility, not a rock: a sports centre, a building, marked indoor, or a climbing club with its own hall.
         facility = leisure in ('sports_centre', 'sports_hall', 'fitness_centre', 'climbing', 'climbing_gym') or t.get('building') or t.get('indoor') == 'yes' or t.get('amenity') in ('climbing_gym', 'gym')
         if not facility: continue
         # Big multi-sport centres only when climbing is clearly a main activity.
         if len(sports) > 3 and not INDOOR_HINT.search(t['name']): continue
+        # A mapped crag is sometimes tagged like a gym: no outdoor-rock details, no crag names, and some sign of a real place.
+        sure = t.get('indoor') == 'yes' or (leisure == 'sports_centre' and ('opening_hours' in t or 'phone' in t or 'contact:phone' in t) and ('addr:street' in t or 'website' in t or 'contact:website' in t))
+        if not sure and any(k.startswith(('climbing:rock', 'climbing:quality', 'climbing:bolt', 'climbing:orientation', 'climbing:summit', 'climbing:crag', 'climbing:trad', 'climbing:multipitch', 'climbing:ice', 'rock')) for k in t) or t.get('surface') in ('rock', 'limestone', 'granite'): continue
+        if not sure and CRAG.search(t['name']) and not INDOOR.search(t['name']): continue
+        site = t.get('website') or t.get('contact:website') or t.get('url') or t.get('contact:facebook') or t.get('contact:instagram') or ''
+        if CRAG_SITE.search(site): continue
+        place = t.get('building') or t.get('indoor') == 'yes' or t.get('level') or site or any(k in t for k in ('opening_hours', 'phone', 'contact:phone', 'email', 'contact:email', 'addr:street', 'addr:housenumber', 'brand', 'fee'))
+        weak = not place and not INDOOR.search(t['name'])  # kept only to position a verified gym
+        if NOT_GYM.search(t['name']) or re.search(r'falaises?|sector|ferrata', t['name'], re.I): continue
         types = set()
         yes = lambda k: t.get(k) not in (None, 'no', '0')
         if yes('climbing:boulder') or 'bouldering' in sports or re.search(r'boulder|ボルダ|볼더|抱石|\bbloc\b', t['name'], re.I): types.add('bouldering')
@@ -131,14 +144,14 @@ def osm_gyms():
         for k, v in (('climbing:moonboard', 'moonboard'), ('climbing:kilterboard', 'kilter'), ('climbing:kilter_board', 'kilter'), ('climbing:tensionboard', 'tension'), ('climbing:spraywall', 'spray'), ('climbing:hangboard', 'hangboard'), ('climbing:campus_board', 'campus'), ('sauna', 'sauna')):
             if yes(k): fac.add(v)
         if 'fitness' in sports or leisure == 'fitness_centre': fac.add('fitness')
-        street = ' '.join(x for x in (t.get('addr:housenumber', ''), t.get('addr:street', '')) if x)
-        if t.get('addr:country') in ('DE', 'AT', 'CH', 'NL', 'BE', 'IT', 'ES', 'PL', 'SE', 'NO', 'DK', 'FI', 'CZ') and street: street = ' '.join(x for x in (t.get('addr:street', ''), t.get('addr:housenumber', '')) if x)
+        hn = re.split('[;,]', t.get('addr:housenumber', ''))[0].strip()
+        street = ' '.join(x for x in (hn, t.get('addr:street', '')) if x)
         site = t.get('website') or t.get('contact:website') or t.get('url') or ''
         if site and not re.match(r'https?://', site): site = 'https://' + site
         if len(site) > 160 or ' ' in site: site = ''
-        yield dict(id='osm-%s%d' % (e['type'][0], e['id']), name=(t.get('name:en') if not re.search(r'[A-Za-z]', t['name']) else None) or t['name'], local=t['name'] if t.get('name:en') and not re.search(r'[A-Za-z]', t['name']) else '',
+        yield dict(weak=weak, id='osm-%s%d' % (e['type'][0], e['id']), name=(t.get('name:en') if not re.search(r'[A-Za-z]', t['name']) else None) or t['name'], local=t['name'] if t.get('name:en') and not re.search(r'[A-Za-z]', t['name']) else '',
                    operator=t.get('brand') or (t.get('operator') if len(t.get('operator', '')) < 40 else '') or '', lat=round(lat, 5), lng=round(lng, 5), city=t.get('addr:city') or t.get('addr:town') or t.get('addr:place') or '',
-                   address=street, postal=t.get('addr:postcode', ''), website=site, types=types, facilities=fac, grading=t.get('climbing:grade:system', ''), verified='', source='osm')
+                   address=street, parts=(t.get('addr:street', ''), hn), postal=t.get('addr:postcode', ''), website=site, types=types, facilities=fac, grading=t.get('climbing:grade:system', ''), verified='', source='osm')
 def rank(g): return (bool(g['website']), bool(g['address']), bool(g['city']), len(g['types']), g['id'].startswith('osm-w'))
 def dedupe(gs):
     gs = sorted(gs, key=rank, reverse=True); cells, keep = defaultdict(list), []
@@ -175,55 +188,78 @@ def verified():
     return rows
 def host(u): return re.sub(r'^www\.', '', re.sub(r'^https?://', '', u or '').split('/')[0].lower())
 
+GENERIC = set('the climbing climb gym gyms center centre indoor and fitness'.split())
+STREET_STOP = set('street st road rd avenue ave av boulevard blvd drive dr lane way rue de la le les du des d l place allee straße strasse str north south east west unit suite building no calle via'.split())
+def words(a): return {w for w in toks(a) if len(w) > 2 and not w.isdigit() and w not in STREET_STOP}
+def number(a):
+    m = re.search(r'\d+', a or ''); return m.group(0) if m else ''
+def score(v, g, ctr, siblings=0):
+    """How sure we are that an OpenStreetMap entry is this verified branch; 0 = not the same place."""
+    if v['region'] and len(v['region']) <= 3 and g['region'][0] and g['region'][0] != v['region']: return 0
+    dist = km(ctr[0], ctr[1], g['lat'], g['lng']) if ctr else None
+    if dist is not None and dist > 45: return 0
+    gn, go = toks(g['name']), toks(g['operator']) | toks(re.sub(r'[./-]', ' ', host(g['website'])))
+    op = toks(v['operator']) - GENERIC or toks(v['operator'])
+    vn = toks(v['name']) - GENERIC
+    brand = op <= (gn | go)
+    same_name = bool(vn) and vn <= gn
+    url = bool(v['website'] and g['website']) and re.sub(r'^https?://(www\.)?', '', v['website']).rstrip('/') == re.sub(r'^https?://(www\.)?', '', g['website']).rstrip('/') and (g['website'].rstrip('/').count('/') > 2 or host(g['website']).count('.') > 1 + host(g['website']).startswith('www'))
+    if not (brand or same_name or url): return 0
+    sv, sg = words(v['address'].split(',')[0]) or words(v['address']), words(g['address'])
+    street = bool(sv & sg) and (number(v['address']) == number(g['address']) or not number(g['address']) or len(sv & sg) > 1)
+    if sv and sg and not (words(v['address']) & sg) and not url: return 0          # different streets
+    pv, pg = norm(v['postal']).replace(' ', ''), norm(g['postal']).replace(' ', '')
+    if pv and pg and pv != pg and not street and not url: return 0
+    branch_v = vn - op - {'near'}                                                  # what tells this branch apart
+    branch_g = gn - op - GENERIC - STOP - toks(v['city'])
+    if branch_g and not (branch_g & (branch_v | words(v['address']) | toks(v['city']))) and not street and not url: return 0
+    same_city = bool(v['city']) and norm(g['city']) == norm(v['city'])
+    in_name = bool(v['city']) and toks(v['city']) <= gn
+    exact = url or street or (pv and pv == pg) or (same_name and branch_v)
+    if siblings and not exact: return 0   # two branches in this town and nothing says which one
+    # Some evidence of WHICH branch: street, postcode, its own page, its name, or its town.
+    near = dist is not None and dist < 15
+    if not (url or street or (pv and pv == pg) or (same_name and branch_v) or same_city or in_name or near): return 0
+    if not ctr and not (url or street or (pv and pv == pg) or same_city or (same_name and branch_v)): return 0
+    return 6 * url + 5 * street + 3 * bool(pv and pv == pg) + 3 * bool(same_name and branch_v) + 2 * same_city + 1.5 * in_name + brand + (1 - min(dist, 30) / 30 if dist is not None else 0)
+
 def merge(osm, ver, geo):
-    """Give each verified location its OpenStreetMap position (same country, matching name/site, and same place)."""
+    """Give each verified location its OpenStreetMap position; best pairs first, each entry used once."""
     by_cc = defaultdict(list)
     for g in osm: by_cc[g['cc']].append(g)
-    used, report = set(), Counter()
-    op_tok = lambda v: core(v['operator']) or toks(v['operator'])
-    for v in ver:
-        best = (0, None)
-        ctr = geo.city(v['city'], v['cc']) if v['city'] else None
-        vt = core(v['name']) - toks(v['city'])
+    towns = Counter((v['operator'], norm(v['city'])) for v in ver)
+    pairs, ctrs = [], {}
+    for n, v in enumerate(ver):
+        ctrs[n] = geo.city(v['city'], v['cc']) if v['city'] else None
+        if v['cc'] == 'US' and ctrs[n]:  # the same town name in another state is another town
+            loc = geo.locate(*ctrs[n])
+            if loc and v['region'] and loc[1][0] != v['region']: ctrs[n] = None
+        if v['lat'] is not None: continue
         for g in by_cc[v['cc']]:
-            if g['id'] in used: continue
-            s = 0
-            gt = core(g['name'])
-            same_city = v['city'] and norm(g['city']) == norm(v['city'])
-            dist = km(ctr[0], ctr[1], g['lat'], g['lng']) if ctr else None
-            if v['region'] and len(v['region']) <= 3 and g['region'][0] and g['region'][0] != v['region']: continue
-            if dist is not None and dist > 45: continue
-            if v['postal'] and norm(g['postal']).replace(' ', '') == norm(v['postal']).replace(' ', ''): s += 2
-            brand = op_tok(v) & (gt | toks(g['operator']) | toks(g['name']))
-            if brand: s += 2
-            if host(g['website']) and (host(g['website']) == host(v['website']) or host(g['website']).split('.')[-2:] == host(v['website']).split('.')[-2:]): s += 2
-            overlap = vt & (gt | toks(g['name']))
-            if vt and overlap == vt: s += 2
-            elif overlap - op_tok(v): s += 1
-            if norm(g['name']) == norm(v['name']): s += 2
-            if v['website'] and g['website'] and v['website'].rstrip('/') == g['website'].rstrip('/') and not v['website'].rstrip('/').endswith(('locations', 'standorte', '.com', '.uk')): s += 4
-            num = re.match(r'\D*(\d+)', v['address']); gn = re.search(r'\d+', g['address'])
-            if num and gn and num.group(1) == gn.group(0) and (toks(v['address']) & {w for w in toks(g['address']) if len(w) > 3}): s += 3
-            if same_city: s += 1
-            elif dist is not None and dist < 12: s += .5
-            # Needs the brand or the site, plus something that says which branch it is.
-            identity = brand or norm(g['name']) == norm(v['name']) or host(g['website']) == host(v['website'])
-            place = same_city or (dist is not None and dist < 20) or (v['postal'] and norm(g['postal']) == norm(v['postal']))
-            if identity and place and s > best[0]: best = (s, g)
-        if best[1] and best[0] >= 4:
-            g = best[1]; used.add(g['id']); report['matched'] += 1
+            s = score(v, g, ctrs[n], towns[(v['operator'], norm(v['city']))] - 1)
+            if s: pairs.append((s, n, g))
+    pairs.sort(key=lambda p: -p[0])
+    used, done = set(), {}
+    for s, n, g in pairs:
+        if n in done or g['id'] in used: continue
+        # A weak match is only accepted if no other branch of this operator could claim the entry about as well.
+        if s < 3 and sum(1 for s2, n2, g2 in pairs if g2 is g and n2 not in done and s2 > s - 1) > 1: continue
+        done[n] = g; used.add(g['id'])
+    for n, v in enumerate(ver):
+        g, ctr = done.get(n), ctrs[n]
+        if g:
             v.update(lat=g['lat'], lng=g['lng'], approx=False, aka=[g['id']] + g.get('aka', []))
             v['types'] |= g['types']; v['facilities'] |= g['facilities']
             for k in ('address', 'postal'): v[k] = v[k] or g[k]
-            v['regname'] = g['region']
-            if not v['city']: v['city'] = g['city']
-        else:
-            report['no position'] += 1
-            if ctr: v.update(lat=round(ctr[0], 3), lng=round(ctr[1], 3), approx=True)
+            v['regname'] = g['region']; v['city'] = v['city'] or g['city']
+        elif v['lat'] is None:
+            v['regname'] = ('', '')
             if ctr:
-                loc = geo.locate(*ctr); v['regname'] = loc[1] if loc and loc[0] == v['cc'] else ('', '')
-            else: v['regname'] = ('', '')
-    print('verified:', dict(report))
+                loc = geo.locate(*ctr)
+                v.update(lat=round(ctr[0], 3), lng=round(ctr[1], 3), approx=True, regname=loc[1] if loc and loc[0] == v['cc'] else ('', ''))
+        else:
+            loc = geo.locate(v['lat'], v['lng']); v['regname'] = loc[1] if loc else ('', '')
+    print('verified: %d matched to a position, %d at town level, %d without position' % (len(done), sum(1 for v in ver if v.get('approx')), sum(1 for v in ver if v['lat'] is None)))
     return [g for g in osm if g['id'] not in used]
 
 # ------------------------------------------------------------------ outlines for the in-app map
@@ -258,7 +294,10 @@ def main():
     for g in osm_gyms():
         loc = geo.locate(g['lat'], g['lng'])
         if not loc: lost += 1; continue
-        g['cc'], g['region'] = loc; osm.append(g)
+        g['cc'], g['region'] = loc
+        # Number first in English- and French-speaking countries, after the street elsewhere.
+        if g['address'] and g['cc'] not in ('US', 'CA', 'GB', 'IE', 'AU', 'NZ', 'ZA', 'SG', 'MY', 'IN', 'FR', 'LU', 'MA', 'TN', 'PH', 'HK', 'IL'): g['address'] = ' '.join(x for x in g['parts'] if x)
+        osm.append(g)
     n0 = len(osm); osm = dedupe(osm)
     print('OpenStreetMap: %d facilities, %d after duplicates, %d with no country' % (n0, len(osm), lost))
     ver = verified(); ids = Counter(v['id'] for v in ver)
@@ -275,6 +314,7 @@ def main():
             for dy in (-1, 0, 1):
                 for v in spots[(int(g['lat'] * 20) + dx, int(g['lng'] * 20) + dy)]:
                     if km(g['lat'], g['lng'], v['lat'], v['lng']) < .2 and (core(g['name']) & core(v['name']) or km(g['lat'], g['lng'], v['lat'], v['lng']) < .05): twin = v
+        if g['weak']: continue
         if twin: twin.setdefault('aka', []).append(g['id'])
         else: final.append(g)
     for g in final:
@@ -320,6 +360,7 @@ def main():
             x = {k: v for k, v in (('a', g['address']), ('p', g['postal']), ('w', g['website']), ('f', sorted(g['facilities'])), ('g', g['grading']), ('v', g['verified']), ('l', g.get('local', '')), ('s', g['source'] if g['source'] != 'osm' else '')) if v}
             if x: d[g['id']] = x
         dump(APP / 'c' / (cc + '.json'), d)
+    dump(APP / 'version.json', {'format': 1, 'version': version, 'gyms': len(gyms)})
     dump(APP / 'world.json', outlines(geo, cc_list))
     # Open dataset (ODbL asks that the list itself stays available).
     cols = 'gym_id gym_name operator_name country state_province city city_is_nearest address postal_code latitude longitude position_is_town website logo_url gym_type climbing_disciplines grading_system facilities operating_status verification_status last_verified source other_ids'.split()
