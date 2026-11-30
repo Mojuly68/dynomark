@@ -85,6 +85,9 @@ export interface CrewApi {
   publish(localRef: string, data: PostData): Promise<string>;
   unpublish(postId: string): Promise<void>;
   react(postId: string, kind: ReactionKind, on: boolean): Promise<void>;
+  /** Profile photos you may see (your own and your friends'), by id; null if the server doesn't offer photos. */
+  photos(): Promise<Record<string, string> | null>;
+  setPhoto(dataUrl: string | null): Promise<void>;
   /** People you may know: friends of friends and climbers at your home gym who chose to be suggested. Empty if the server doesn't offer it. */
   suggestions(): Promise<Suggestion[]>;
   /** Whether this climber can be suggested to others; null if the server doesn't offer it. */

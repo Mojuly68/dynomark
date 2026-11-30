@@ -5,6 +5,7 @@ import { haptic } from '../lib/native';
 import { fmtDay, fmtWeekday } from '../lib/dates';
 import { href } from '../lib/router';
 import { fmtMinutes } from './local';
+import { useCrew } from './CrewProvider';
 import { gradeIndex, showGrade } from '../lib/grades';
 import { recordText } from '../lib/stats';
 import type { CrewPost, CrewProfile, CrewRecord, ReactionKind } from './types';
@@ -24,7 +25,10 @@ const hash = (s: string) => { let h = 0; for (let i = 0; i < s.length; i++) h = 
 export const displayName = (p: CrewProfile) => p.firstName?.trim() || '@' + p.username;
 export const initials = (p: CrewProfile) => (p.firstName?.trim() || p.username).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '?';
 
-export function CrewAvatar({ p, size = 40, me }: { p: CrewProfile; size?: number; me?: boolean }) {
+/** Profile photo if this climber shares one with friends, else initials. */
+export function CrewAvatar({ p, size = 48, me }: { p: CrewProfile; size?: number; me?: boolean }) {
+  const photo = useCrew()?.photos?.[p.id];
+  if (photo) return <img src={photo} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
   const [bg, fg] = me ? ['#C6F432', '#111214'] : PALETTE[hash(p.id) % PALETTE.length];
   return (
     <span aria-hidden="true" className="flex shrink-0 items-center justify-center rounded-full font-black" style={{ width: size, height: size, background: bg, color: fg, fontSize: Math.round(size * 0.36) }}>
@@ -72,7 +76,7 @@ export function Accomplishments({ items, meId, names }: { items: Win[]; meId?: s
     <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
       {items.map((w) => (
         <li key={w.id} className="flex items-center gap-3 text-sm">
-          {names ? <CrewAvatar p={w.who} size={34} me={w.who.id === meId} /> : <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-accent-ink', w.project ? 'bg-orange' : 'bg-accent')}>{w.project ? <Flag size={17} aria-hidden="true" /> : <Trophy size={17} aria-hidden="true" />}</span>}
+          {names ? <CrewAvatar p={w.who} size={44} me={w.who.id === meId} /> : <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-accent-ink', w.project ? 'bg-orange' : 'bg-accent')}>{w.project ? <Flag size={17} aria-hidden="true" /> : <Trophy size={17} aria-hidden="true" />}</span>}
           <span className="flex min-w-0 flex-1 flex-col">{names && <b className="truncate">{w.who.id === meId ? 'You' : displayName(w.who)}</b>}<span className={cx('leading-snug', names && 'text-[13px] text-muted')}>{w.text}</span></span>
           <span className="shrink-0 font-mono text-xs text-muted">{fmtDay(w.at)}</span>
         </li>
@@ -94,9 +98,9 @@ export function PostCard({ post, meId, onReact }: { post: CrewPost; meId?: strin
   return (
     <article className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
       <a href={mine ? href('/crew/settings') : href('/crew/u/' + post.author.id)} className="flex min-h-11 items-center gap-2.5 text-ink no-underline">
-        <CrewAvatar p={post.author} me={mine} />
+        <CrewAvatar p={post.author} me={mine} size={56} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <b className="truncate text-[15px]">{mine ? 'You' : displayName(post.author)}</b>
+          <b className="truncate text-[17px]">{mine ? 'You' : displayName(post.author)}</b>
           <span className="truncate text-xs text-muted">{[d.gym, timeAgo(post.createdAt)].filter(Boolean).join(' · ')}</span>
         </span>
         <span className="shrink-0 rounded-lg bg-surface-2 px-2 py-1 text-[11px] font-bold text-muted">{STYLE_LABEL[d.style]}</span>

@@ -69,6 +69,7 @@ export function PostToCrew({ sessionId }: { sessionId: string }) {
       <div className="flex min-h-14 items-center gap-3 rounded-[18px] border border-accent/40 bg-accent/10 px-4">
         <Check size={20} className="text-route" aria-hidden="true" />
         <span className="flex-1 text-[15px] font-semibold">Posted to your crew</span>
+        {post && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void publish()}>Update</Button>}
         <Button size="sm" variant="ghost" disabled={busy} onClick={async () => {
           setBusy(true);
           try { await crew.api!.unpublish(postedId); crew.setLocal((l) => { const p = { ...l.posted }; delete p[sessionId]; return { ...l, posted: p, skipped: [...l.skipped, sessionId] }; }); toast('Removed from Crew'); }
@@ -101,7 +102,7 @@ export function PostToCrew({ sessionId }: { sessionId: string }) {
             </div>
           ))}
         </div>
-        <p className="m-0 text-xs text-muted">Notes, body weight and photos are never shared. You can remove a post anytime.</p>
+        <p className="m-0 text-xs text-muted">Notes, body weight and climb photos are never shared. You can remove a post anytime.</p>
       </Sheet>
     </>
   );
