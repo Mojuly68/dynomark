@@ -22,6 +22,7 @@
 		D1A000000000000000000004 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D1A000000000000000000008 /* Assets.xcassets */; };
 		D1A000000000000000000015 /* DynomarkWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = D1A000000000000000000009 /* DynomarkWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D1A000000000000000000017 /* WatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A000000000000000000016 /* WatchBridge.swift */; };
+		D1A0000000000000000000A9 /* CloudBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A0000000000000000000A8 /* CloudBackup.swift */; };
 		D1A0000000000000000000A7 /* GymLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A0000000000000000000A6 /* GymLocation.swift */; };
 		D1A000000000000000000019 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A000000000000000000018 /* MainViewController.swift */; };
 /* End PBXBuildFile section */
@@ -67,6 +68,7 @@
 		D1A000000000000000000007 /* WatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchViews.swift; sourceTree = "<group>"; };
 		D1A000000000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D1A000000000000000000009 /* DynomarkWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DynomarkWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D1A0000000000000000000A8 /* CloudBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackup.swift; sourceTree = "<group>"; };
 		D1A0000000000000000000A6 /* GymLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymLocation.swift; sourceTree = "<group>"; };
 		D1A000000000000000000016 /* WatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBridge.swift; sourceTree = "<group>"; };
 		D1A000000000000000000018 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
@@ -116,6 +118,7 @@
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				D1A000000000000000000018 /* MainViewController.swift */,
 				D1A000000000000000000016 /* WatchBridge.swift */,
+				D1A0000000000000000000A8 /* CloudBackup.swift */,
 				D1A0000000000000000000A6 /* GymLocation.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -255,6 +258,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				D1A000000000000000000017 /* WatchBridge.swift in Sources */,
+				D1A0000000000000000000A9 /* CloudBackup.swift in Sources */,
 				D1A0000000000000000000A7 /* GymLocation.swift in Sources */,
 				D1A000000000000000000019 /* MainViewController.swift in Sources */,
 			);

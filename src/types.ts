@@ -101,13 +101,25 @@ export interface Climb {
   name?: string;
   notes?: string;
   feel?: Feel;
-  /** File names only in this prototype; uploads need the backend. */
+  /** File names from versions before 1.5, which didn't keep the files. */
   media?: string[];
+  /** Photos and videos kept on this device (lib/media.ts). */
+  clips?: Media[];
   projectId?: ID;
   /** Warm-up climb: counts toward volume, left out of grade averages and send rates. */
   warmup?: boolean;
   at: ISODate;
   isDemo?: boolean;
+}
+
+/** A photo or video. The file is on this device; the log only refers to it. */
+export interface Media {
+  id: ID;
+  kind: 'photo' | 'video';
+  ext: string;
+  at: ISODate;
+  size: number;
+  seconds?: number;
 }
 
 export interface ProjectAttempt {
@@ -131,7 +143,9 @@ export interface Project {
   sentAt?: ISODate;
   notes?: string;
   attempts: ProjectAttempt[];
+  /** File names from versions before 1.5, which didn't keep the files. */
   videos: string[];
+  clips?: Media[];
   isDemo?: boolean;
 }
 

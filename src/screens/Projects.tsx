@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, Plus, Trash2, Video, X } from 'lucide-react';
+import { ChevronDown, Plus, Trash2 } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { Celebration } from '../components/Celebration';
+import { MediaStrip } from '../components/MediaStrip';
 import { GymPicker } from '../components/GymPicker';
 import { Bar, Button, Empty, GradeBadge, H1, IconButton, Segmented, Sheet, cx, inputCls } from '../components/ui';
 import { gradeIndex, gradeOptions, isSend, showGrade } from '../lib/grades';
 import { fmtDay, fmtDayYear } from '../lib/dates';
 import { projectOutlook, totals } from '../lib/stats';
-import { addProject, addProjectAttempt, deleteProject, updateProject } from '../store/actions';
+import { addProject, addProjectAttempt, deleteProject, removeMedia, updateProject } from '../store/actions';
 import type { ClimbType, Project } from '../types';
 
 type Tab = Project['status'];
@@ -105,8 +106,10 @@ export function Projects({ focus }: { focus: string | null }) {
 }
 
 function ProjectCard({ p, open, onToggle, userTop, gymName, onSend, onShelve, onReopen, onDelete }: { p: Project; open: boolean; onToggle: () => void; userTop: number | null; gymName: string; onSend: () => void; onShelve: () => void; onReopen: () => void; onDelete: () => void }) {
-  const { update } = useStore();
+  const { data, update } = useStore();
   const toast = useToast();
+  // Attempts filmed here, plus photos and videos on climbs logged to this project, oldest first.
+  const clips = [...(p.clips ?? []), ...data.climbs.filter((c) => c.projectId === p.id).flatMap((c) => c.clips ?? [])].sort((a, b) => a.at.localeCompare(b.at));
   const [tries, setTries] = useState(3);
   const [hp, setHp] = useState(() => Math.max(0, ...p.attempts.map((a) => a.highPoint)));
   const [note, setNote] = useState('');
@@ -169,19 +172,8 @@ function ProjectCard({ p, open, onToggle, userTop, gymName, onSend, onShelve, on
           </label>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] text-muted">Videos {p.videos.length ? '(file names saved; uploads need an account)' : ''}</span>
-            <div className="flex flex-wrap gap-2">
-              {p.videos.map((v) => (
-                <span key={v} className="inline-flex min-h-9 items-center gap-2 rounded-full bg-surface-2 py-1 pl-3 pr-1 text-xs">
-                  <Video size={14} aria-hidden="true" />{v}
-                  <button aria-label={'Remove ' + v} onClick={() => update((d) => updateProject(d, p.id, { videos: p.videos.filter((x) => x !== v) }))} className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-line"><X size={14} /></button>
-                </span>
-              ))}
-              <label className="relative inline-flex min-h-9 items-center gap-2 rounded-full border border-dashed border-line px-3 text-xs font-semibold">
-                <Plus size={14} aria-hidden="true" />Add video
-                <input type="file" accept="video/*" className="sr-only-input" onChange={(e) => { const f = e.target.files?.[0]; if (f) update((d) => updateProject(d, p.id, { videos: [...p.videos, f.name] })); e.target.value = ''; }} />
-              </label>
-            </div>
+            <span className="text-[13px] text-muted">Photos and videos</span>
+            <MediaStrip items={clips} legacy={p.videos} compare addLabel="Add attempt" onAdd={(m) => update((d) => updateProject(d, p.id, { clips: [...(d.projects.find((x) => x.id === p.id)?.clips ?? []), m] }))} onRemove={(m) => update((d) => removeMedia(d, m.id))} />
           </div>
 
           {p.status === 'active' ? (

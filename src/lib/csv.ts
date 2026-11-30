@@ -1,4 +1,5 @@
 import { isNative, shareFileNative } from './native';
+import { dayKey } from './dates';
 import type { AppData, Gym } from '../types';
 
 const esc = (v: unknown) => {
@@ -15,7 +16,7 @@ export function climbsCsv(d: AppData, gyms: Gym[]) {
     .map((c) => {
       const at = new Date(c.at);
       return [
-        at.toISOString().slice(0, 10), at.toTimeString().slice(0, 5), name.get(c.gymId) ?? c.gymId, c.sessionId, c.type, c.grade, c.outcome, c.attempts,
+        dayKey(at), at.toTimeString().slice(0, 5), name.get(c.gymId) ?? c.gymId, c.sessionId, c.type, c.grade, c.outcome, c.attempts,
         c.ropeStyle ?? '', c.angle ?? '', c.color ?? '', c.styles.join('; '), c.name ?? '', c.feel ?? '', c.notes ?? '', c.projectId ?? '', c.isDemo ? 'yes' : 'no',
       ].map(esc).join(',');
     });

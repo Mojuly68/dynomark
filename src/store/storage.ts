@@ -7,7 +7,8 @@ import type { AppData } from '../types';
  */
 export interface DataStore {
   load(): AppData | null;
-  save(data: AppData): void;
+  /** False when the device refused (storage full). */
+  save(data: AppData): boolean;
   clear(): void;
 }
 
@@ -28,8 +29,10 @@ export const localStore: DataStore = {
   save(data) {
     try {
       localStorage.setItem(KEY, JSON.stringify(data));
+      return true;
     } catch (e) {
       console.warn('DYNOMARK: could not save to localStorage', e);
+      return false;
     }
   },
   clear() {

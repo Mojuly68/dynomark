@@ -1,9 +1,10 @@
 import { useState, type ChangeEvent } from 'react';
-import { Camera, CheckCircle2, Download, RotateCcw, Share, Smartphone, SquarePlus, Sparkles } from 'lucide-react';
+import { Camera, CheckCircle2, Download, FileUp, RotateCcw, Share, ShieldCheck, Smartphone, SquarePlus, Sparkles } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { Button, Card, DemoBadge, H1, H2, Segmented, Sheet, inputCls } from '../components/ui';
 import { climbsCsv, downloadText } from '../lib/csv';
+import { snapshot } from '../lib/backup';
 import { createDemoData, createEmptyData } from '../data/demo';
 import { streaks, totals } from '../lib/stats';
 import { BOULDER_SYSTEMS, ROUTE_SYSTEMS, gradeLabel, type BoulderSystem, type RouteSystem } from '../lib/grades';
@@ -104,9 +105,11 @@ export function Profile() {
       <Card className="flex flex-col gap-3">
         <H2>Your data</H2>
         <p className="m-0 text-sm text-muted">{isNative()
-          ? 'Everything is saved in this app on this device. Nothing is sent anywhere, and there are no accounts or sync yet, so export a CSV now and then as a backup.'
-          : 'Everything is saved in this browser on this device. Nothing is sent anywhere, and there are no accounts or sync yet. On iPhone, the Home Screen app keeps its own copy, separate from Safari.'}</p>
+          ? 'Everything is saved in this app on this device. Nothing is sent to us. Save a backup now and then, so a lost phone or a deleted app doesn’t cost you your log.'
+          : 'Everything is saved in this browser on this device. Nothing is sent to us. Save a backup now and then. On iPhone, the Home Screen app keeps its own copy, separate from Safari.'}</p>
         <div className="flex flex-wrap gap-2">
+          <Button variant="primary" onClick={() => navigate('/backup')}><ShieldCheck size={18} aria-hidden="true" />Backup and restore</Button>
+          <Button onClick={() => navigate('/import')}><FileUp size={18} aria-hidden="true" />Import climbs</Button>
           <Button onClick={exportCsv}><Download size={18} aria-hidden="true" />Export climbing history (CSV)</Button>
           <Button variant="ghost" onClick={() => navigate('/sessions')}>Session history</Button>
         </div>
@@ -128,8 +131,8 @@ export function Profile() {
       <Sheet open={confirm === 'fresh'} onClose={() => setConfirm(null)} title="Clear sample data?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="primary" className="flex-1" onClick={() => { replace({ ...createEmptyData(name.trim()), settings: { ...createEmptyData().settings, theme: data.settings.theme, pro: data.settings.pro, gradeRoute: data.settings.gradeRoute, gradeBoulder: data.settings.gradeBoulder } }); setConfirm(null); toast('Fresh start. Log your first climb.'); navigate('/log'); }}>Clear and start</Button></div>}>
         <p className="m-0 text-sm text-muted">All demo sessions, climbs, projects and workouts will be removed from this device. You can load the demo again later.</p>
       </Sheet>
-      <Sheet open={confirm === 'demo'} onClose={() => setConfirm(null)} title="Replace your data with the demo?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="danger" className="flex-1" onClick={() => { { const demo = createDemoData(); replace({ ...demo, settings: { ...demo.settings, pro: data.settings.pro, gradeRoute: data.settings.gradeRoute, gradeBoulder: data.settings.gradeBoulder } }); } setConfirm(null); toast('Demo account loaded'); navigate('/'); }}>Replace</Button></div>}>
-        <p className="m-0 text-sm text-muted">Your {data.climbs.length} logged climbs will be deleted from this device and replaced with sample data. Export a CSV first if you want to keep them.</p>
+      <Sheet open={confirm === 'demo'} onClose={() => setConfirm(null)} title="Replace your data with the demo?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="danger" className="flex-1" onClick={async () => { await snapshot(data, 'safety').catch(() => undefined); { const demo = createDemoData(); replace({ ...demo, settings: { ...demo.settings, pro: data.settings.pro, gradeRoute: data.settings.gradeRoute, gradeBoulder: data.settings.gradeBoulder } }); } setConfirm(null); toast('Demo account loaded'); navigate('/'); }}>Replace</Button></div>}>
+        <p className="m-0 text-sm text-muted">Your {data.climbs.length} logged climbs will be deleted from this device and replaced with sample data. Save a backup first if you want to keep them.</p>
       </Sheet>
     </div>
   );

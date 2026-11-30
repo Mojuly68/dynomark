@@ -11,7 +11,8 @@ import { isNative } from '../lib/native';
 import { deleteClimb, deleteSession, restoreClimb, updateSession } from '../store/actions';
 import { GymPicker } from '../components/GymPicker';
 import { href, navigate } from '../lib/router';
-import type { Climb, ClimbType, Session } from '../types';
+import type { Climb, ClimbType, Media, Session } from '../types';
+import { MediaThumb, MediaViewer } from '../components/MediaStrip';
 import { LockLabel, usePro, useUpsell } from '../lib/pro';
 import { PostToCrew } from '../crew/PostToCrew';
 
@@ -27,6 +28,7 @@ export function SessionSummary({ id }: { id: string }) {
   const [img, setImg] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [showing, setShowing] = useState<Media | null>(null);
   const [notes, setNotes] = useState(() => data.sessions.find((s) => s.id === id)?.notes ?? '');
 
   const spec = useMemo<CardSpec | null>(() => {
@@ -175,11 +177,13 @@ export function SessionSummary({ id }: { id: string }) {
                 <span className="flex items-center gap-1.5 text-sm font-semibold">{outcomeLabel(c.outcome)}<span className="h-2 w-2 rounded-full" style={{ background: colorHex(c.color) }} aria-label={c.color} /></span>
                 <span className="truncate text-xs text-muted">{fmtTime(c.at)} · {c.attempts} {c.attempts === 1 ? 'try' : 'tries'}{c.angle ? ' · ' + c.angle : ''}{c.name ? ' · ' + c.name : ''}{c.feel ? ' · felt ' + c.feel : ''}</span>
               </span>
+              {c.clips?.[0] && <MediaThumb m={c.clips[0]} size={44} onClick={() => setShowing(c.clips![0])} />}
               <IconButton label={'Edit ' + showGrade(c.type, c.grade)} onClick={() => navigate('/log/edit/' + c.id)}><Pencil size={16} aria-hidden="true" /></IconButton>
               <IconButton label={'Delete ' + showGrade(c.type, c.grade)} className="text-danger" onClick={() => removeClimb(c)}><Trash2 size={16} aria-hidden="true" /></IconButton>
             </li>
           ))}
         </ul>
+        {showing && <MediaViewer m={showing} onClose={() => setShowing(null)} />}
         <label className="flex flex-col gap-1.5 text-[13px] text-muted">Session notes
           <textarea className={cx(inputCls, 'resize-none')} rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} onBlur={() => update((d) => ({ ...d, sessions: d.sessions.map((x) => (x.id === id ? { ...x, notes: notes.trim() || undefined } : x)) }))} placeholder="Skin, energy, what the setters changed" />
         </label>

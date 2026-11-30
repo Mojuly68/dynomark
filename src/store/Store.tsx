@@ -16,6 +16,8 @@ interface StoreValue {
   gyms: Gym[];
   gymById: (id: ID | null | undefined) => Gym | undefined;
   override: (id: ID) => GymOverride;
+  /** The last change couldn't be saved on this device. */
+  saveFailed: boolean;
 }
 
 const Ctx = createContext<StoreValue | null>(null);
@@ -33,10 +35,11 @@ export function StoreProvider({ children, store = localStore }: { children: Reac
   // Before children render: every grade label on screen follows the setting.
   setGradeSystems(data.settings.gradeRoute, data.settings.gradeBoulder);
   const first = useRef(true);
+  const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
-    if (first.current) { first.current = false; store.save(data); return; }
-    const t = setTimeout(() => store.save(data), 250);
+    if (first.current) { first.current = false; setSaveFailed(!store.save(data)); return; }
+    const t = setTimeout(() => setSaveFailed(!store.save(data)), 250);
     return () => clearTimeout(t);
   }, [data, store]);
 
@@ -56,10 +59,10 @@ export function StoreProvider({ children, store = localStore }: { children: Reac
   }, [data.customGyms, data.savedGyms]);
   const map = useMemo(() => new Map(gyms.map((g) => [g.id, g])), [gyms]);
   const value = useMemo<StoreValue>(() => ({
-    data, update, replace, gyms,
+    data, update, replace, gyms, saveFailed,
     gymById: (id) => (id ? map.get(id) : undefined),
     override: (id) => data.gymOverrides[id] ?? {},
-  }), [data, update, replace, gyms, map]);
+  }), [data, update, replace, gyms, map, saveFailed]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

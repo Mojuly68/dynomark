@@ -75,6 +75,12 @@ export function gradeLabelStd(t: ClimbType, idx: number | null | undefined): str
   return gradesFor(t)[clampIdx(t, Math.round(idx))];
 }
 
+/** Label at an index in a given system (for reading imported grades). */
+export function gradeLabelIn(s: RouteSystem | BoulderSystem, idx: number): string {
+  if (s === 'v') return BOULDER_GRADES[idx];
+  return s === 'font' ? FONT_LABELS[idx] : ROUTE_LABELS[s][idx];
+}
+
 /** Grade at an index, in the climber's system. */
 export function gradeLabel(t: ClimbType, idx: number | null | undefined): string {
   if (idx == null || Number.isNaN(idx)) return '—';

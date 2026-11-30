@@ -42,7 +42,7 @@ function ActiveSessionPill({ section }: { section: string }) {
 }
 
 export function Layout({ section, children }: { section: string; children: ReactNode }) {
-  const { data } = useStore();
+  const { data, saveFailed } = useStore();
   return (
     <div className="min-h-dvh lg:flex">
       <button type="button" onClick={() => document.getElementById('main')?.focus()} className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-xl focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-ink">Skip to content</button>
@@ -63,6 +63,7 @@ export function Layout({ section, children }: { section: string; children: React
 
       <div className="min-w-0 flex-1">
         <main id="main" tabIndex={-1} className="mx-auto outline-none w-full max-w-6xl px-5 pb-[calc(144px+var(--sa-bottom))] pt-[max(var(--sa-top),20px)] lg:px-10 lg:pb-16 lg:pt-10">
+          {saveFailed && <a href={href('/backup')} role="alert" className="mb-4 block rounded-2xl border border-danger p-3.5 text-sm font-semibold text-ink no-underline">Your last change couldn’t be saved: this device is out of space. Save a backup now.</a>}
           {children}
         </main>
       </div>

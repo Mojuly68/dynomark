@@ -104,8 +104,8 @@ export function restoreClimb(d: AppData, c: Climb, index: number): AppData {
 export function duplicateClimb(d: AppData, id: ID, now = new Date()) {
   const src = d.climbs.find((c) => c.id === id);
   if (!src) return null;
-  const { id: _i, sessionId: _s, isDemo: _x, projectId: _p, ...rest } = src;
-  void _i; void _s; void _x; void _p;
+  const { id: _i, sessionId: _s, isDemo: _x, projectId: _p, clips: _c, media: _m, ...rest } = src;
+  void _c; void _m; void _i; void _s; void _x; void _p;
   return logClimb(d, { ...rest, styles: [...src.styles], at: now.toISOString() }, now);
 }
 
@@ -161,6 +161,11 @@ export function updateProject(d: AppData, id: ID, patch: Partial<Project>): AppD
 }
 export function addProjectAttempt(d: AppData, id: ID, a: Omit<ProjectAttempt, 'id'>): AppData {
   return { ...d, projects: d.projects.map((p) => (p.id === id ? { ...p, attempts: [...p.attempts, { ...a, id: uid('pa') }] } : p)) };
+}
+/** Takes one photo or video off whatever it's attached to. */
+export function removeMedia(d: AppData, mediaId: ID): AppData {
+  const drop = <T extends { clips?: { id: ID }[] }>(x: T): T => (x.clips?.some((m) => m.id === mediaId) ? { ...x, clips: x.clips.filter((m) => m.id !== mediaId) } : x);
+  return { ...d, climbs: d.climbs.map(drop), projects: d.projects.map(drop) };
 }
 export function deleteProject(d: AppData, id: ID): AppData {
   return { ...d, projects: d.projects.filter((p) => p.id !== id), climbs: d.climbs.map((c) => (c.projectId === id ? { ...c, projectId: undefined } : c)) };

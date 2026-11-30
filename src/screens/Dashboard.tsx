@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
+import { cloudCopies, type CloudFile } from '../lib/cloud';
 import { Check, ChevronRight, Flame, Play, Plus, Repeat2, Trophy, UserRound, Users } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
@@ -126,6 +127,7 @@ export function Dashboard() {
           <span className="shrink-0 text-xs text-muted">1 tap</span>
         </button>
       )}
+      {!data.climbs.length && !data.sessions.length && !data.training.length && <StartOver />}
       {data.user.isDemo && <p className="m-0 flex items-center gap-2 text-xs text-muted"><DemoBadge />Sample climbing history, not real activity. <a href={href('/profile')} className="text-route">Start fresh</a></p>}
       {(() => {
         // First week of the month: a nudge to last month's report (in early January, the year in climbing too).
@@ -273,6 +275,18 @@ export function Dashboard() {
           <span className="mt-1 text-[13px] font-semibold text-route">Open training</span>
         </a>
       </div>
+    </div>
+  );
+}
+
+/** An empty log: bring one back instead of starting again. Says so when there is a copy in the climber's iCloud Drive. */
+function StartOver() {
+  const [copy, setCopy] = useState<CloudFile | null>(null);
+  useEffect(() => { let on = true; void cloudCopies().then((l) => { if (on) setCopy(l[0] ?? null); }); return () => { on = false; }; }, []);
+  return (
+    <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-3.5">
+      <span className="flex flex-col gap-0.5"><b className="text-sm">{copy ? 'We found your log in iCloud' : 'Climbed with DYNOMARK before?'}</b><span className="text-xs text-muted">{copy ? 'Saved ' + fmtDayYear(copy.modified) + '. You’ll see what’s in it before anything changes.' : 'Restore a backup, or import your climbs from another app.'}</span></span>
+      <span className="flex gap-2"><Button size="sm" variant={copy ? 'primary' : 'secondary'} onClick={() => navigate('/backup')}>Restore a backup</Button><Button size="sm" variant="ghost" onClick={() => navigate('/import')}>Import climbs</Button></span>
     </div>
   );
 }

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Check, ChevronDown, Copy, Flame, Minus, Pencil, Plus, Repeat2, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, Copy, Flame, Minus, Pencil, Plus, Repeat2, Trash2, X } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { Celebration } from '../components/Celebration';
+import { MediaStrip } from '../components/MediaStrip';
 import { GymPicker } from '../components/GymPicker';
 import { useNow } from '../components/Layout';
 import { Button, Chip, Empty, GradeBadge, H1, IconButton, Label, Toggle, cx, inputCls } from '../components/ui';
-import type { Climb, ClimbType, Feel, Outcome, RopeStyle, WallAngle } from '../types';
+import type { Media, Climb, ClimbType, Feel, Outcome, RopeStyle, WallAngle } from '../types';
 import { ANGLES, ANGLE_LABEL, BOULDER_STYLES, HOLD_COLORS, OUTCOMES, ROUTE_HOLDS, colorHex, gradeIndex, gradeLabel, gradeOptions, isFirstTry, isSend, isYds, mapOutcome, outcomeLabel, showGrade, systemName } from '../lib/grades';
 import { deleteClimb, duplicateClimb, finishSession, logClimb, logClimbInto, restoreClimb, updateClimb, type ClimbInput } from '../store/actions';
 import { fmtClock, fmtDayYear, fmtTime, toLocalInput } from '../lib/dates';
@@ -34,7 +35,7 @@ interface Form {
   notes: string;
   feel: Feel;
   when: string;
-  media: string[];
+  clips: Media[];
   projectId: string;
   highPoint: number;
   warmup: boolean;
@@ -55,7 +56,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
     const lb = lastOf('boulder'), lr = lastOf('route');
     const base: Form = {
       gymId: active?.gymId ?? data.settings.currentGymId, type: 'boulder', gB: lb?.grade ?? 'V3', gR: lr?.grade ?? '5.10a', custom: '', customIdx: '',
-      outcome: 'flash', attempts: 1, rope: 'lead', angle: 'vertical', color: 'Yellow', tagsB: [], tagsR: [], name: '', notes: '', feel: 'on', when: '', media: [], projectId: '', highPoint: 50, warmup: false,
+      outcome: 'flash', attempts: 1, rope: 'lead', angle: 'vertical', color: 'Yellow', tagsB: [], tagsR: [], name: '', notes: '', feel: 'on', when: '', clips: [], projectId: '', highPoint: 50, warmup: false,
     };
     if (target) return { ...base, gymId: target.gymId, when: toLocalInput(new Date(target.endedAt!)) };
     if (!editing) return base;
@@ -66,10 +67,11 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
       custom: std ? '' : editing.grade, customIdx: !std && editing.gradeIdx != null ? String(editing.gradeIdx) : '',
       outcome: editing.outcome, attempts: editing.attempts, rope: editing.ropeStyle ?? 'lead', angle: editing.angle ?? 'vertical', color: editing.color ?? 'Yellow',
       ...(editing.type === 'boulder' ? { tagsB: editing.styles } : { tagsR: editing.styles }), name: editing.name ?? '', notes: editing.notes ?? '', feel: editing.feel ?? 'on',
-      when: toLocalInput(new Date(editing.at)), media: editing.media ?? [], projectId: editing.projectId ?? '', warmup: !!editing.warmup,
+      when: toLocalInput(new Date(editing.at)), clips: editing.clips ?? [], projectId: editing.projectId ?? '', warmup: !!editing.warmup,
     };
   });
   const [more, setMore] = useState(!!editing);
+  const [mediaBusy, setMediaBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [fresh, setFresh] = useState<string | null>(null);
   const [celebrate, setCelebrate] = useState<{ grade: string; name: string; detail: string; type: ClimbType; id: string } | null>(null);
@@ -106,6 +108,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
   const buildInput = (): ClimbInput | null => {
     const errs: string[] = [];
     if (!f.gymId) errs.push('Choose a gym first.');
+    if (mediaBusy) errs.push('Still saving your photo or video. Try again in a moment.');
     if (isCustom && !f.custom.trim()) errs.push('Type the custom grade, or pick a standard one.');
     const at = f.when ? new Date(f.when) : new Date();
     if (Number.isNaN(at.getTime())) errs.push('That date and time is not valid.');
@@ -117,7 +120,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
     return {
       gymId: f.gymId as string, type: f.type, grade: gradeText, gradeIdx: gIdx, outcome: f.outcome, attempts,
       ropeStyle: isB ? undefined : f.rope, angle: f.angle, color: f.color, styles: tags.slice(), name: f.name.trim() || undefined, notes: f.notes.trim() || undefined,
-      feel: f.feel === 'on' ? undefined : f.feel, media: f.media.length ? f.media : undefined, projectId: f.projectId || undefined, warmup: f.warmup && !f.projectId ? true : undefined, at: at.toISOString(),
+      feel: f.feel === 'on' ? undefined : f.feel, media: editing?.media, clips: f.clips.length ? f.clips : undefined, projectId: f.projectId || undefined, warmup: f.warmup && !f.projectId ? true : undefined, at: at.toISOString(),
       highPoint: f.projectId && !isSend(f.outcome) ? f.highPoint : undefined,
     };
   };
@@ -137,14 +140,14 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
       const r = logClimbInto(data, target.id, { ...input, gymId: target.gymId, at: new Date(t).toISOString() });
       replace(r.data);
       setFresh(r.climb.id);
-      set({ name: '', notes: '', media: [], feel: 'on', projectId: '' });
+      set({ name: '', notes: '', clips: [], feel: 'on', projectId: '' });
       toast('Added ' + showGrade(r.climb.type, r.climb.grade) + ' ' + outcomeLabel(r.climb.outcome), { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
       return;
     }
     const r = logClimb(data, input);
     replace(r.data);
     setFresh(r.climb.id);
-    set({ name: '', notes: '', media: [], feel: 'on', projectId: '', when: '' });
+    set({ name: '', notes: '', clips: [], feel: 'on', projectId: '', when: '' });
     void haptic(isSend(r.climb.outcome) && !r.climb.warmup ? 'success' : 'light');
     const label = 'Logged ' + showGrade(r.climb.type, r.climb.grade) + ' ' + outcomeLabel(r.climb.outcome) + (r.climb.attempts > 1 ? ' in ' + r.climb.attempts + ' tries' : '');
     toast(r.startedNew && !f.when ? label + '. Session started.' : label, { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
@@ -376,12 +379,8 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
               <label className="flex flex-col gap-1.5 text-[13px] text-muted">Notes
                 <textarea className={cx(inputCls, 'resize-none')} rows={3} value={f.notes} onChange={(e) => set({ notes: e.target.value })} placeholder="Beta, where you fell, what to try next" maxLength={500} />
               </label>
-              <label className="relative flex min-h-[52px] items-center gap-2.5 rounded-[14px] border border-line bg-surface px-3.5 text-sm">
-                <Camera size={20} className="text-route" aria-hidden="true" />
-                <span className="flex-1">{f.media.length ? 'Attached: ' + f.media.join(', ') : 'Add photo or video'}</span>
-                {f.media.length > 0 && <span className="text-xs text-muted">File name saved; upload needs an account</span>}
-                <input type="file" accept="image/*,video/*" multiple className="sr-only-input" onChange={(e) => { const names = Array.from(e.target.files ?? []).map((x) => x.name); if (names.length) set({ media: [...f.media, ...names] }); }} />
-              </label>
+              <MediaStrip items={f.clips} legacy={editing?.media} onBusy={setMediaBusy} onAdd={(m) => setF((x) => ({ ...x, clips: [...x.clips, m] }))} onRemove={(m) => setF((x) => ({ ...x, clips: x.clips.filter((y) => y.id !== m.id) }))} />
+              <p className="m-0 -mt-2 text-xs text-muted">Photos and videos stay on this device.</p>
             </div>
           )}
 

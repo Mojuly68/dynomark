@@ -7,6 +7,7 @@ import { hideLaunch } from './lib/pwa';
 import { ALL_FREE, UpsellProvider, useProSync } from './lib/pro';
 import { CREW_ON, CrewProvider } from './crew/CrewProvider';
 import { useWatchSync } from './lib/watch';
+import { useAutoBackup } from './lib/autoBackup';
 
 // Each screen is its own chunk, so the first launch only downloads what it shows.
 const Dashboard = lazy(() => import('./screens/Dashboard').then((m) => ({ default: m.Dashboard })));
@@ -26,6 +27,8 @@ const Pro = lazy(() => import('./screens/Pro').then((m) => ({ default: m.Pro }))
 const Crew = lazy(() => import('./screens/Crew').then((m) => ({ default: m.Crew })));
 const CrewAdd = lazy(() => import('./screens/CrewAdd').then((m) => ({ default: m.CrewAdd })));
 const CrewFriend = lazy(() => import('./screens/CrewFriend').then((m) => ({ default: m.CrewFriend })));
+const Backup = lazy(() => import('./screens/Backup').then((m) => ({ default: m.Backup })));
+const Import = lazy(() => import('./screens/Import').then((m) => ({ default: m.Import })));
 const CrewSettings = lazy(() => import('./screens/CrewSettings').then((m) => ({ default: m.CrewSettings })));
 
 function Loading() {
@@ -50,6 +53,12 @@ function WatchSync() {
   return null;
 }
 
+/** Copies of the log on this device (and in iCloud Drive when turned on). */
+function AutoBackup() {
+  useAutoBackup();
+  return null;
+}
+
 function Screens() {
   const { path, query } = useRoute();
   const [a, b] = path;
@@ -66,6 +75,8 @@ function Screens() {
   else if (a === 'compare') { section = 'gyms'; el = <Compare a={query.get('a')} b={query.get('b')} />; }
   else if (a === 'projects') { section = 'projects'; el = <Projects focus={query.get('id')} />; }
   else if (a === 'training') { section = 'training'; el = <Training />; }
+  else if (a === 'backup') { section = 'profile'; el = <Backup />; }
+  else if (a === 'import') { section = 'profile'; el = <Import />; }
   else if (a === 'profile') { section = 'profile'; el = <Profile />; }
   else if (a === 'pro' && !ALL_FREE) { section = 'profile'; el = <Pro />; }
   else if (a === 'crew' && CREW_ON) {
@@ -75,7 +86,7 @@ function Screens() {
     else if (b === 'settings') el = <CrewSettings />;
     else el = <Crew />;
   }
-  return <Layout section={section}><ProSync /><WatchSync /><Suspense fallback={<Loading />}><Ready />{el}</Suspense></Layout>;
+  return <Layout section={section}><ProSync /><WatchSync /><AutoBackup /><Suspense fallback={<Loading />}><Ready />{el}</Suspense></Layout>;
 }
 
 export function App() {
