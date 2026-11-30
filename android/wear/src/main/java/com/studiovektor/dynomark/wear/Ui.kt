@@ -26,6 +26,8 @@ import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -157,9 +160,26 @@ fun Link(label: String, color: Color = Theme.ink, size: TextUnit = 15.sp, onClic
     ) { T(label, size, color, FontWeight.SemiBold, maxLines = 1) }
 }
 
+/** Small round watches (under 210 dp) and large text: tighter layouts, so nothing is cut off or runs into the clock. */
 @Composable
-fun Screen(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color.Black).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+fun compact(): Boolean {
+    val c = LocalConfiguration.current
+    return c.screenWidthDp < 210 || c.fontScale > 1.1f
+}
+
+/** One line that gets smaller instead of being cut off. */
+@Composable
+fun FitText(text: String, max: TextUnit, color: Color = Theme.ink, weight: FontWeight = FontWeight.Bold, align: TextAlign = TextAlign.Start) = BasicText(
+    text, style = TextStyle(color = color, fontWeight = weight, textAlign = align), maxLines = 1, softWrap = false,
+    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = max, stepSize = 0.5.sp),
+)
+
+@Composable
+fun Screen(clearClock: Boolean = false, content: @Composable () -> Unit) {
+    val c = LocalConfiguration.current
+    // Large text on a small watch: start a little lower, clear of the clock.
+    val top = if (clearClock && c.screenWidthDp < 210 && c.fontScale > 1.1f) 14.dp else 0.dp
+    Box(Modifier.fillMaxSize().background(Color.Black).padding(start = 18.dp, end = 18.dp, top = top), contentAlignment = Alignment.Center) {
         content()
     }
 }
@@ -211,13 +231,14 @@ fun Home(m: WatchModel, nav: NavHostController, haptics: Haptics) {
 
 @Composable
 fun SessionPage(m: WatchModel, nav: NavHostController) {
-    Screen {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val small = compact()
+    Screen(clearClock = true) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (small) 2.dp else 6.dp)) {
             val start = m.sessionStart
             if (start != null) {
                 var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
                 LaunchedEffect(start) { while (true) { now = System.currentTimeMillis(); delay(1000) } }
-                T(clock(now - start), 32.sp, weight = FontWeight.Bold, mono = true, maxLines = 1)
+                T(clock(now - start), if (small) 24.sp else 32.sp, weight = FontWeight.Bold, mono = true, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     T(if (m.sends == 1) "1 send" else "${m.sends} sends", 14.sp, Theme.muted)
                     m.top?.let {
@@ -226,18 +247,22 @@ fun SessionPage(m: WatchModel, nav: NavHostController) {
                     }
                 }
             } else {
-                T("Ready", 28.sp, weight = FontWeight.Black)
-                T(m.gymName ?: "Your first log starts a session", 13.sp, Theme.muted)
+                T("Ready", if (small) 24.sp else 28.sp, weight = FontWeight.Black)
+                T(m.gymName ?: "Your first log starts a session", if (small) 12.sp else 13.sp, Theme.muted)
             }
             if (m.unsynced.isNotEmpty()) {
-                T(if (m.unsynced.size == 1) "1 climb waiting for phone" else "${m.unsynced.size} climbs waiting for phone", 12.sp, Theme.muted)
+                T(
+                    if (small) "${m.unsynced.size} waiting for phone"
+                    else if (m.unsynced.size == 1) "1 climb waiting for phone" else "${m.unsynced.size} climbs waiting for phone",
+                    12.sp, Theme.muted, maxLines = 1,
+                )
             }
             if (m.canLog) {
-                Pill("+  Log climb", Theme.route, { m.startLog(); nav.navigate("grade") }, Modifier.fillMaxWidth(), size = 17.sp)
+                Pill("+  Log climb", Theme.route, { m.startLog(); nav.navigate("grade") }, Modifier.fillMaxWidth(), height = if (small) 40.dp else 44.dp, size = 17.sp)
             } else {
                 T("Pick your gym in DYNOMARK on your phone first.", 14.sp, Theme.muted)
             }
-            if (start != null) Link("End session") { nav.navigate("end") }
+            if (start != null) Link("End session", size = if (small) 14.sp else 15.sp) { nav.navigate("end") }
         }
     }
 }
@@ -246,7 +271,7 @@ fun SessionPage(m: WatchModel, nav: NavHostController) {
 fun EndConfirm(m: WatchModel, nav: NavHostController, haptics: Haptics) {
     Screen {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            T("End this session?", 17.sp, weight = FontWeight.Bold)
+            FitText("End this session?", 17.sp, align = TextAlign.Center)
             Pill("End session", Theme.boulder, { m.endSession(); haptics.stop(); nav.popBackStack() }, Modifier.fillMaxWidth())
             Link("Keep going") { nav.popBackStack() }
         }
@@ -283,7 +308,7 @@ fun GradePicker(m: WatchModel, nav: NavHostController, haptics: Haptics) {
                 T(list[i], size, accent, FontWeight.Black, maxLines = 1)
             }
             NeighbourGrade(if (i < list.size - 1) list[i + 1] else null) { if (m.step(1)) haptics.click() }
-            T("Turn the crown or tap a grade", 11.sp, Theme.muted, maxLines = 1)
+            if (!compact()) T("Turn the crown or tap a grade", 11.sp, Theme.muted, maxLines = 1)
         }
     }
 }
@@ -325,8 +350,8 @@ fun OutcomePicker(m: WatchModel, nav: NavHostController, haptics: Haptics) {
                                 .padding(horizontal = 8.dp, vertical = 6.dp),
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            T(o.label, 15.sp, weight = FontWeight.Black, align = TextAlign.Start, maxLines = 1)
-                            T(o.hint, 11.sp, Theme.muted, align = TextAlign.Start, maxLines = 1)
+                            FitText(o.label, 15.sp, weight = FontWeight.Black)
+                            FitText(o.hint, 11.sp, Theme.muted, FontWeight.Normal)
                         }
                     }
                 }
@@ -345,11 +370,11 @@ fun TriesPicker(m: WatchModel, o: OutcomeChoice, nav: NavHostController, haptics
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            T("${m.gradeShown} · ${o.label}", 13.sp, accent, FontWeight.Bold, maxLines = 1)
+            FitText("${m.gradeShown} · ${o.label}", 13.sp, accent, align = TextAlign.Center)
             T(if (o.isSend) "Tries to send" else "Tries today", 13.sp, Theme.muted)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 RoundKey("−") { set(m.tries - 1) }
-                T("${m.tries}", 46.sp, weight = FontWeight.Black, mono = true, modifier = Modifier.width(64.dp), maxLines = 1)
+                T("${m.tries}", if (compact()) 36.sp else 46.sp, weight = FontWeight.Black, mono = true, modifier = Modifier.width(if (compact()) 56.dp else 64.dp), maxLines = 1)
                 RoundKey("+") { set(m.tries + 1) }
             }
             Pill("Log it", accent, {
@@ -387,10 +412,11 @@ fun Logged(m: WatchModel, nav: NavHostController, haptics: Haptics) {
         delay(2600)
         if (nav.currentDestination?.route == "logged") nav.popBackStack()
     }
-    Screen {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.size(60.dp).clip(CircleShape).background(Theme.route), contentAlignment = Alignment.Center) {
-                CheckMark(Theme.ink2, Modifier.size(28.dp))
+    val small = compact()
+    Screen(clearClock = true) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (small) 2.dp else 6.dp)) {
+            Box(Modifier.size(if (small) 40.dp else 60.dp).clip(CircleShape).background(Theme.route), contentAlignment = Alignment.Center) {
+                CheckMark(Theme.ink2, Modifier.size(if (small) 20.dp else 28.dp))
             }
             if (c != null) {
                 val grade = m.shown(c.grade, c.kind)
@@ -437,7 +463,7 @@ fun HangPage(m: WatchModel, nav: NavHostController, haptics: Haptics) {
                 }
                 RoundKey("+") { set(added + step) }
             }
-            T("Crown: added weight", 11.sp, Theme.muted, maxLines = 1)
+            if (!compact()) T("Crown: added weight", 11.sp, Theme.muted, maxLines = 1)
             Pill("Start", Theme.route, { nav.navigate("hang/$added") }, Modifier.fillMaxWidth(0.9f), height = 40.dp)
         }
     }
@@ -499,10 +525,11 @@ fun HangRun(m: WatchModel, added: Double, nav: NavHostController, haptics: Hapti
     }
     val s = phase
     val ring = if (s.isHang) Theme.route else Theme.boulder
-    Screen {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val small = compact()
+    Screen(clearClock = true) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(if (small) 2.dp else 4.dp)) {
             T(if (s.done) "Done" else "Rep ${s.rep} of $REPS", 13.sp, Theme.muted)
-            Box(Modifier.size(104.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(if (small) 88.dp else 104.dp), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.fillMaxSize()) {
                     val w = 8.dp.toPx()
                     val d = size.minDimension - w
@@ -515,12 +542,12 @@ fun HangRun(m: WatchModel, added: Double, nav: NavHostController, haptics: Hapti
                     if (s.done) CheckMark(Theme.route, Modifier.size(40.dp))
                     else T(
                         if (s.isHang) ceil(s.leftMs / 1000.0).toInt().toString() else clock((ceil(s.leftMs / 1000.0) * 1000).toLong()),
-                        if (s.isHang) 42.sp else 28.sp, weight = FontWeight.Black, mono = true, maxLines = 1,
+                        if (s.isHang) (if (small) 34.sp else 42.sp) else (if (small) 24.sp else 28.sp), weight = FontWeight.Black, mono = true, maxLines = 1,
                     )
                     T(if (s.done) "Nice work" else if (s.isHang) "HANG" else "REST", 12.sp, ring, FontWeight.Bold, maxLines = 1)
                 }
             }
-            T((if (added >= 0) "+" else "") + fmt(added) + " " + m.units, 13.sp, weight = FontWeight.Bold, maxLines = 1)
+            if (!small) T((if (added >= 0) "+" else "") + fmt(added) + " " + m.units, 13.sp, weight = FontWeight.Bold, maxLines = 1)
             Link(if (s.done) "Close" else "Stop") { nav.popBackStack() }
         }
     }
