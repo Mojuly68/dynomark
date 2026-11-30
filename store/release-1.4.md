@@ -34,3 +34,8 @@ Train smarter, and climb in your own grades.
 • Crew: celebrate friends' records and accomplishments.
 • Fixes for milestones, session times and Apple Watch.
 ```
+
+## App Store Connect (29 Nov 2026)
+
+Version 1.4 created and filled in, build 22 attached, saved, NOT submitted. Tested on phones: crew photos both ways, watch grades and End.
+Turn auto-accept on for @dynomark_crew before submitting, off after approval. The text entered there is the final wording (the draft above is older).
