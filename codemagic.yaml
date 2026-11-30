@@ -13,7 +13,7 @@ workflows:
       ios_signing:
         # iPhone app + Apple Watch app (1.3+). Reference names from Codemagic → Code signing identities.
         provisioning_profiles:
-          - DYNOMARK App Store            # com.studiovektor.dynomark
+          - dynomark_app_store            # com.studiovektor.dynomark (with iCloud, 1.5+)
           - dynomark_watch_app_store      # com.studiovektor.dynomark.watchkitapp
         certificates:
           - dynomark_distribution
