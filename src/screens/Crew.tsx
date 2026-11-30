@@ -155,8 +155,9 @@ function Feed() {
     try {
       const [f, p] = await Promise.all([crew.api!.feed(), crew.api!.people()]);
       setPosts(f); setPeople(p);
+      void crew.loadPhotos();
     } catch { toast("Couldn't load your crew. Pull to try again."); setPosts([]); }
-  }, [crew.api, toast]);
+  }, [crew.api, crew.loadPhotos, toast]);
   useEffect(() => { void load(); }, [load]);
 
   const muted = crew.local.muted;
@@ -205,6 +206,20 @@ function Feed() {
           {friends.length === 0 && (
             <Empty title="Your crew is empty" body="Add friends with an invite link or their username. They see your posts once you're friends." action={<Button variant="primary" onClick={() => navigate('/crew/add')}>Add friends</Button>} />
           )}
+          {friends.length > 0 && (
+            <nav aria-label="Your crew" className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto px-5 pb-1">
+              {friends.map((f) => (
+                <a key={f.id} href={href('/crew/u/' + f.id)} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-ink no-underline">
+                  <CrewAvatar p={f} size={72} />
+                  <span className="w-full truncate text-center text-[13px] font-semibold">{displayName(f)}</span>
+                </a>
+              ))}
+              <a href={href('/crew/add')} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-ink no-underline">
+                <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-dashed border-line text-muted"><UserPlus size={24} aria-hidden="true" /></span>
+                <span className="text-[13px] font-semibold text-muted">Add</span>
+              </a>
+            </nav>
+          )}
           {week.sessions > 0 && (
             <section className="flex flex-col gap-3 rounded-[20px] border border-accent/30 bg-[linear-gradient(135deg,#2B3510,var(--c-surface)_70%)] p-4" aria-labelledby="crew-week">
               <div className="flex items-baseline justify-between"><h2 id="crew-week" className="m-0 font-display text-lg font-black">Crew this week</h2><span className="text-xs text-muted">sends</span></div>
@@ -234,12 +249,6 @@ function Feed() {
           )}
           {shown.map((p) => <PostCard key={p.id} post={p} meId={crew.me?.id} onReact={(k, on) => void react(p, k, on)} />)}
           {shown.length === 0 && friends.length > 0 && <Card><p className="m-0 text-sm text-muted">No posts yet. When your friends post a session, it shows up here.</p></Card>}
-          {friends.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-              <span>Your crew:</span>
-              {friends.slice(0, 8).map((f) => <a key={f.id} href={href('/crew/u/' + f.id)} aria-label={displayName(f)} className="no-underline"><CrewAvatar p={f} size={28} /></a>)}
-            </div>
-          )}
           <p className="m-0 text-center text-xs text-muted">Friends react with a tap. There are no comments.</p>
         </>
       )}

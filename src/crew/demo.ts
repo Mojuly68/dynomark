@@ -13,6 +13,7 @@ interface DemoState {
   blocked: string[];
   mine: Record<string, ReactionKind[]>;
   discoverable?: boolean;
+  photo?: string | null;
   myPosts: { id: string; ref: string; createdAt: string; data: PostData }[];
 }
 
@@ -131,6 +132,8 @@ export function demoApi(): CrewApi {
       s.mine[postId] = Array.from(cur);
       commit();
     },
+    async photos() { return s.photo && s.me ? { [s.me.id]: s.photo } : {}; },
+    async setPhoto(p) { s.photo = p; commit(); },
     async suggestions() {
       await wait();
       if (!s.discoverable) return [];

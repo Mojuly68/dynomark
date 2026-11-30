@@ -10,11 +10,14 @@ Branch `v1.4` (worktree `send-app-14`), started 29 Nov 2026 from `main` 14142af.
 - **Grade systems** (Profile): routes in YDS, French, UIAA, Scandinavian or Australian; boulders in V or Font. Log data stays YDS/V; only labels change. The Apple Watch follows the setting.
 - **Crew**: records on posts (share switch "Records and firsts"), a records and accomplishments card in the feed, records on a friend's page, optional home gym.
 - **Friend suggestions**: opt-in, off by default. Needs `supabase/migrations/20261130000000_crew_suggestions.sql` (NOT RUN). Without it the app shows nothing.
+- **Crew photos** (29 Nov, user's request): friends row with large avatars at the top of Crew; optional profile photo, accepted friends only, off until added. Needs `20261130000100_crew_photos.sql` (NOT RUN); without it: initials, no setting.
+- **Posted sessions** can be updated after editing (Update button).
 - **Fixes**: rope posts show lime bars; milestones only for grades really sent; Repeat-last and report cards no longer cramped; session pages don't scroll sideways for free users; End on the watch records the time it was pressed; a forgotten session ends 10 minutes after the last climb.
 
 ## Before submitting
 1. Merge with `wear-os` (it also edits `src/lib/watch.ts`, no overlapping lines). Wear app: send `at` with the `end` item; read `boulderLabels` / `routeLabels`.
 2. Run the suggestions migration (user's OK), then test with two accounts that both opt in. Update the privacy policy and App Privacy text: home gym and the suggestion setting.
+2b. Photos: run the migration (user's OK). App Privacy then needs **User Content > Photos or Videos** (linked, app functionality) and the privacy pages a line about crew photos (user's declarations).
 3. TestFlight build from main after merging; test the watch grade labels and End on a real watch.
 4. Auto-accept for @dynomark_crew is OFF: turn it on for review, or change the review notes.
 5. Use **22 states + DC**, not 23 states, in the listing.

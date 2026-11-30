@@ -29,6 +29,9 @@ interface CrewValue {
   /** Clears everything Crew keeps on this device (after sign-out or account deletion). */
   forget: () => void;
   error: string | null;
+  /** Friends' profile photos by id; null while unknown or when the server doesn't offer them. */
+  photos: Record<string, string> | null;
+  loadPhotos: () => Promise<void>;
 }
 
 const Ctx = createContext<CrewValue | null>(null);
@@ -44,7 +47,9 @@ export function CrewProvider({ children }: { children: ReactNode }) {
   const [me, setMe] = useState<CrewProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [local, setLocalState] = useState<CrewLocal>(loadLocal);
+  const [photos, setPhotos] = useState<Record<string, string> | null>(null);
   const apiRef = useRef<CrewApi | null>(null);
+  const loadPhotos = useCallback(async () => { try { setPhotos((await apiRef.current?.photos()) ?? null); } catch { /* keep what we have */ } }, []);
 
   const refresh = useCallback(async () => {
     const a = apiRef.current;
@@ -54,12 +59,12 @@ export function CrewProvider({ children }: { children: ReactNode }) {
       setError(null);
       if (cur === null) { setMe(null); setStatus('signed-out'); }
       else if (cur === 'needs-username') { setMe(null); setStatus('needs-username'); }
-      else { setMe(cur); setStatus('ready'); }
+      else { setMe(cur); setStatus('ready'); void loadPhotos(); }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Crew is unreachable right now.');
       setStatus('error');
     }
-  }, []);
+  }, [loadPhotos]);
 
   useEffect(() => {
     if (!CREW_ON) return;
@@ -71,9 +76,9 @@ export function CrewProvider({ children }: { children: ReactNode }) {
   const setLocal = useCallback((fn: (l: CrewLocal) => CrewLocal) => {
     setLocalState((l) => { const n = fn(l); saveLocal(n); return n; });
   }, []);
-  const forget = useCallback(() => { clearLocal(); setLocalState(loadLocal()); setMe(null); setStatus('signed-out'); }, []);
+  const forget = useCallback(() => { clearLocal(); setLocalState(loadLocal()); setMe(null); setPhotos(null); setStatus('signed-out'); }, []);
 
-  const value = useMemo<CrewValue>(() => ({ mode: CREW_MODE === 'live' ? 'live' : 'demo', status, me, api, local, setLocal, refresh, forget, error }), [status, me, api, local, setLocal, refresh, forget, error]);
+  const value = useMemo<CrewValue>(() => ({ mode: CREW_MODE === 'live' ? 'live' : 'demo', status, me, api, local, setLocal, refresh, forget, error, photos, loadPhotos }), [status, me, api, local, setLocal, refresh, forget, error, photos, loadPhotos]);
   if (!CREW_ON) return <>{children}</>;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

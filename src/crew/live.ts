@@ -182,6 +182,19 @@ export function liveApi(): CrewApi {
       if (on) must(await sb.from('reactions').upsert({ post_id: postId, user_id: me, kind }, { onConflict: 'post_id,user_id,kind', ignoreDuplicates: true }));
       else must(await sb.from('reactions').delete().eq('post_id', postId).eq('user_id', me).eq('kind', kind));
     },
+    // Needs the 1.4 photos migration; without it everyone has initials and the photo setting is hidden.
+    async photos() {
+      const me = await uid();
+      if (!me) return null;
+      const r = await sb.from('crew_photos').select('id, photo');
+      if (r.error) return null;
+      return Object.fromEntries((r.data as Row[]).map((x) => [String(x.id), String(x.photo)]).filter(([, p]) => p.startsWith('data:image/jpeg;base64,')));
+    },
+    async setPhoto(photo) {
+      const me = await uid();
+      if (photo) must(await sb.from('crew_photos').upsert({ id: me, photo, updated_at: new Date().toISOString() }, { onConflict: 'id' }));
+      else must(await sb.from('crew_photos').delete().eq('id', me));
+    },
     // Both need the 1.4 migration; without it the app shows no suggestions and no switch.
     async suggestions() {
       const r = await sb.rpc('suggest_friends');

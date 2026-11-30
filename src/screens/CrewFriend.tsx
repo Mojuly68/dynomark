@@ -18,7 +18,7 @@ const DAYS: Record<Range, number> = { '30d': 30, '3m': 91, '1y': 365, all: 10000
 
 interface Side { sessions: number; minutes: number; sends: number; top: number | null; flashRate: number | null; aps: number | null }
 
-const REASONS = ['Offensive username', 'Harassment or bullying', 'Spam or fake account', 'Something else'];
+const REASONS = ['Offensive username', 'Offensive photo', 'Harassment or bullying', 'Spam or fake account', 'Something else'];
 
 export function CrewFriend({ id }: { id: string }) {
   const crew = useCrew();
@@ -123,7 +123,7 @@ export function CrewFriend({ id }: { id: string }) {
       </header>
       {crew.mode === 'demo' && <DemoNote />}
       <section className="flex items-center gap-3.5">
-        <CrewAvatar p={person} size={68} />
+        <CrewAvatar p={person} size={104} />
         <span className="flex min-w-0 flex-col gap-0.5">
           <h1 className="m-0 truncate font-display text-[22px] font-black">{name}</h1>
           <span className="truncate font-mono text-[13px] text-muted">@{person.username}</span>
