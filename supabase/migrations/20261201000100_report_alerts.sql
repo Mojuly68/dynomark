@@ -1,7 +1,7 @@
 -- Crew: email the studio when a report arrives. An hourly check posts to a Formspree form; no names leave the
 -- database, only how many reports there are and their reasons (from the app's fixed list).
 -- At most 3 messages in 24 hours and 15 in 31 days. A failed message is sent again on a later check. Open reports get one reminder a day.
--- NOT RUN YET. Replace FORM_ID below with the form's id before running.
+-- NOT RUN YET. Form: Formspree "DYNOMARK reports" (form ids are public by design).
 
 create extension if not exists pg_net;
 create extension if not exists pg_cron;
@@ -29,7 +29,7 @@ create table if not exists private.report_alert_log (
   ok boolean            -- null until the answer is known
 );
 
-insert into private.report_alert_settings (endpoint) values ('https://formspree.io/f/FORM_ID')
+insert into private.report_alert_settings (endpoint) values ('https://formspree.io/f/mwlodnow')
   on conflict (one) do update set endpoint = excluded.endpoint;
 
 create or replace function private.check_reports() returns void
