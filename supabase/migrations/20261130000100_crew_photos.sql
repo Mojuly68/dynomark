@@ -1,6 +1,6 @@
 -- Crew 1.4: optional profile photos, seen by accepted friends only. Off until a climber adds one.
 -- Small JPEG (about 10 KB) stored with the account; deleting the photo or the account removes it at once.
--- NOT RUN YET. Apps without this migration show initials and no photo setting.
+-- RUN 29 Nov 2026 (dynomark-crew). Apps without this migration show initials and no photo setting.
 
 create table if not exists public.crew_photos (
   id uuid primary key references public.profiles (id) on delete cascade,
