@@ -2,7 +2,7 @@
 -- profiles_read hid a profile from BOTH sides of a block, so the blocked list came back with no name and no id.
 -- Now: the person who blocked can still read that one profile (username, first name, home gym). The blocked
 -- person still can't see the blocker. Posts, photos, requests and friendships are unchanged (all still refused).
--- Fixes app versions 1.3 and 1.4 too, without an update.
+-- Fixes app versions 1.3 and 1.4 too, without an update. RUN 30 Nov 2026 (dynomark-crew).
 
 create or replace function public.i_blocked(other uuid) returns boolean
 language sql stable security definer set search_path = public as $$
