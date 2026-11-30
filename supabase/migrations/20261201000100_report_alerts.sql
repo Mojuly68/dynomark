@@ -1,6 +1,6 @@
 -- Crew: email the studio when a report arrives. An hourly check posts to a Formspree form; no names leave the
 -- database, only how many reports there are and their reasons (from the app's fixed list).
--- At most 3 messages in 24 hours. A failed message is sent again on a later check. Open reports get one reminder a day.
+-- At most 3 messages in 24 hours and 15 in 31 days. A failed message is sent again on a later check. Open reports get one reminder a day.
 -- NOT RUN YET. Replace FORM_ID below with the form's id before running.
 
 create extension if not exists pg_net;
@@ -61,8 +61,9 @@ begin
     code := null; answered := null;
   end loop;
 
-  -- 2. Never more than 3 messages in 24 hours.
-  if (select count(*) from private.report_alert_log where sent_at > now() - interval '24 hours') >= 3 then return; end if;
+  -- 2. Never more than 3 messages in 24 hours or 15 in 31 days: Formspree's monthly allowance is shared with the studio's contact form.
+  if (select count(*) from private.report_alert_log where sent_at > now() - interval '24 hours') >= 3
+     or (select count(*) from private.report_alert_log where sent_at > now() - interval '31 days') >= 15 then return; end if;
 
   -- 3. New reports, or a daily reminder while some are still open.
   select array_agg(id), count(*) into ids, n from public.reports where alerted_at is null and handled_at is null;
