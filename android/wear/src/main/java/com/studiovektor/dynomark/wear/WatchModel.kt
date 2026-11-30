@@ -68,6 +68,9 @@ data class PhoneContext(
     val top: String?,
     /** Watch climb ids the phone has already saved. */
     val watchIds: Set<String>,
+    /** How to show boulderGrades / routeGrades in the climber's grade system (same order and length), null for V / YDS. */
+    val boulderLabels: List<String>? = null,
+    val routeLabels: List<String>? = null,
 ) {
     companion object {
         fun parse(json: String?): PhoneContext? = try {
@@ -85,9 +88,18 @@ data class PhoneContext(
                 climbs = o.optInt("climbs"),
                 top = o.optString("top").ifEmpty { null },
                 watchIds = (0 until ids.length()).map { ids.optString(it) }.toSet(),
+                boulderLabels = labels(o, "boulderLabels", boulderGrades.size),
+                routeLabels = labels(o, "routeLabels", routeGrades.size),
             )
         } catch (_: Exception) {
             null
+        }
+
+        /** Display labels, only if there is one for every grade. */
+        private fun labels(o: JSONObject, key: String, size: Int): List<String>? {
+            val a = o.optJSONArray(key) ?: return null
+            if (a.length() != size) return null
+            return (0 until size).map { a.optString(it) }.takeIf { l -> l.all { it.isNotEmpty() } }
         }
     }
 }
@@ -182,7 +194,19 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
 
     val grades: List<String> get() = if (kind == ClimbKind.Boulder) boulderGrades else routeGrades
     val gradeIndex: Int get() = (if (kind == ClimbKind.Boulder) boulderIdx else routeIdx).coerceIn(0, grades.size - 1)
+    /** The grade to save and send: always V or YDS. */
     val grade: String get() = grades[gradeIndex]
+    /** The grades as shown: the climber's grade system from the phone, or V and YDS. */
+    val labels: List<String> get() = labelsFor(kind)
+    val gradeShown: String get() = labels[gradeIndex]
+    private fun labelsFor(k: ClimbKind): List<String> =
+        if (k == ClimbKind.Boulder) context?.boulderLabels ?: boulderGrades else context?.routeLabels ?: routeGrades
+    /** A logged grade (always V or YDS) in the climber's grade system. */
+    fun shown(grade: String, kindKey: String): String {
+        val k = if (kindKey == ClimbKind.Boulder.key) ClimbKind.Boulder else ClimbKind.Route
+        val i = (if (k == ClimbKind.Boulder) boulderGrades else routeGrades).indexOf(grade)
+        return if (i >= 0) labelsFor(k)[i] else grade
+    }
     val sessionStart: Long? get() = context?.sessionStart ?: localStart
     val sends: Int get() = (context?.sends ?: 0) + unsynced.count { it.isSend }
     val climbs: Int get() = (context?.climbs ?: 0) + unsynced.size
@@ -192,7 +216,7 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
             for (c in unsynced) if (c.isSend && c.kind == "boulder") {
                 if (boulderGrades.indexOf(c.grade) > (best?.let { boulderGrades.indexOf(it) } ?: -1)) best = c.grade
             }
-            return best
+            return best?.let { shown(it, ClimbKind.Boulder.key) }
         }
     val canLog: Boolean get() = context?.hasGym ?: true
     val gymName: String? get() = context?.gym
@@ -250,7 +274,8 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
     }
 
     fun endSession() {
-        put(JSONObject().put("kind", "end").put("id", "e-" + UUID.randomUUID().toString()))
+        // "at": the session ends when End was pressed, not when the phone app next opens.
+        put(JSONObject().put("kind", "end").put("id", "e-" + UUID.randomUUID().toString()).put("at", Instant.ofEpochMilli(System.currentTimeMillis()).toString()))
         localStart = null
         save()
     }

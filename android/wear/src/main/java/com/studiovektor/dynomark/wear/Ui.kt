@@ -257,7 +257,7 @@ fun EndConfirm(m: WatchModel, nav: NavHostController, haptics: Haptics) {
 
 @Composable
 fun GradePicker(m: WatchModel, nav: NavHostController, haptics: Haptics) {
-    val list = m.grades
+    val list = m.labels
     val i = m.gradeIndex
     val accent = if (m.kind == ClimbKind.Boulder) Theme.boulder else Theme.route
     Screen {
@@ -277,7 +277,11 @@ fun GradePicker(m: WatchModel, nav: NavHostController, haptics: Haptics) {
                     .clickable { nav.navigate("outcome") }
                     .semantics { contentDescription = "Grade ${list[i]}. Tap to choose the outcome." },
                 contentAlignment = Alignment.Center,
-            ) { T(list[i], 40.sp, accent, FontWeight.Black, maxLines = 1) }
+            ) {
+                // Other grade systems have longer labels ("VII+/VIII-").
+                val size = when { list[i].length <= 5 -> 40.sp; list[i].length <= 7 -> 34.sp; else -> 28.sp }
+                T(list[i], size, accent, FontWeight.Black, maxLines = 1)
+            }
             NeighbourGrade(if (i < list.size - 1) list[i + 1] else null) { if (m.step(1)) haptics.click() }
             T("Turn the crown or tap a grade", 11.sp, Theme.muted, maxLines = 1)
         }
@@ -298,7 +302,7 @@ fun OutcomePicker(m: WatchModel, nav: NavHostController, haptics: Haptics) {
     val list = outcomesFor(m.kind)
     Screen {
         Column(Modifier.padding(horizontal = 6.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            T(m.grade, 16.sp, accent, FontWeight.Bold, maxLines = 1)
+            T(m.gradeShown, 16.sp, accent, FontWeight.Bold, maxLines = 1)
             for (row in list.chunked(2)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (o in row) {
@@ -341,7 +345,7 @@ fun TriesPicker(m: WatchModel, o: OutcomeChoice, nav: NavHostController, haptics
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            T("${m.grade} · ${o.label}", 13.sp, accent, FontWeight.Bold, maxLines = 1)
+            T("${m.gradeShown} · ${o.label}", 13.sp, accent, FontWeight.Bold, maxLines = 1)
             T(if (o.isSend) "Tries to send" else "Tries today", 13.sp, Theme.muted)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 RoundKey("−") { set(m.tries - 1) }
@@ -389,9 +393,19 @@ fun Logged(m: WatchModel, nav: NavHostController, haptics: Haptics) {
                 CheckMark(Theme.ink2, Modifier.size(28.dp))
             }
             if (c != null) {
-                Row {
-                    T(c.grade, 16.sp, if (c.kind == "boulder") Theme.boulder else Theme.route, FontWeight.Black, maxLines = 1)
-                    T(" · " + c.label + (if (c.attempts > 1) " · ${c.attempts} tries" else ""), 16.sp, weight = FontWeight.Black, maxLines = 1)
+                val grade = m.shown(c.grade, c.kind)
+                val color = if (c.kind == "boulder") Theme.boulder else Theme.route
+                val result = c.label + (if (c.attempts > 1) " · ${c.attempts} tries" else "")
+                if (grade.length + result.length <= 20) {
+                    Row {
+                        T(grade, 16.sp, color, FontWeight.Black, maxLines = 1)
+                        T(" · $result", 16.sp, weight = FontWeight.Black, maxLines = 1)
+                    }
+                } else { // long labels: grade above the result
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        T(grade, 16.sp, color, FontWeight.Black, maxLines = 1)
+                        T(result, 15.sp, weight = FontWeight.Black, maxLines = 1)
+                    }
                 }
             }
             T(if (m.sends == 1) "1 send this session" else "${m.sends} sends this session", 13.sp, Theme.muted)
