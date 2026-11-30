@@ -23,3 +23,6 @@ keystore.properties
 # Licensed stock footage (Getty) and rendered ads: never commit (licence does not allow redistribution)
 store/video/
 *.tsbuildinfo
+
+# Gym dataset: raw downloads (OpenStreetMap, Natural Earth) are fetched again by gyms/*.py
+gyms/raw/

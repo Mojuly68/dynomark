@@ -1,0 +1,2066 @@
+[
+ {
+  "id": "ts-berkeley-ironworks",
+  "name": "Berkeley Ironworks",
+  "brand": "Touchstone",
+  "city": "Berkeley",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-diablo",
+  "name": "Diablo Rock Gym",
+  "brand": "Touchstone",
+  "city": "Concord",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-dogpatch",
+  "name": "Dogpatch Boulders",
+  "brand": "Touchstone",
+  "city": "San Francisco",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-gwpc",
+  "name": "Great Western Power Co.",
+  "brand": "Touchstone",
+  "city": "Oakland",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-hyperion",
+  "name": "Hyperion",
+  "brand": "Touchstone",
+  "city": "Redwood City",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-mission-cliffs",
+  "name": "Mission Cliffs",
+  "brand": "Touchstone",
+  "city": "San Francisco",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-pacific-pipe",
+  "name": "Pacific Pipe",
+  "brand": "Touchstone",
+  "city": "Oakland",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-sac-pipeworks",
+  "name": "Sacramento Pipeworks",
+  "brand": "Touchstone",
+  "city": "Sacramento",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-team-training",
+  "name": "Team Training Center",
+  "brand": "Touchstone",
+  "city": "Berkeley",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-the-oaks",
+  "name": "The Oaks",
+  "brand": "Touchstone",
+  "city": "Berkeley",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-the-studio",
+  "name": "The Studio",
+  "brand": "Touchstone",
+  "city": "San Jose",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-aisle-19",
+  "name": "Aisle 19",
+  "brand": "Touchstone",
+  "city": "San Francisco",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-class-5",
+  "name": "Class 5",
+  "brand": "Touchstone",
+  "city": "Torrance",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-cliffs-of-id",
+  "name": "Cliffs of ID",
+  "brand": "Touchstone",
+  "city": "Culver City",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-hollywood",
+  "name": "Hollywood Boulders",
+  "brand": "Touchstone",
+  "city": "Los Angeles",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-la-boulders",
+  "name": "LA Boulders",
+  "brand": "Touchstone",
+  "city": "Los Angeles",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-metalmark",
+  "name": "Metalmark",
+  "brand": "Touchstone",
+  "city": "Fresno",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-the-post",
+  "name": "The Post",
+  "brand": "Touchstone",
+  "city": "Pasadena",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "ts-verdigo",
+  "name": "Verdigo Boulders",
+  "brand": "Touchstone",
+  "city": "Burbank",
+  "state": "CA",
+  "website": "https://touchstoneclimbing.com/locations/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "bm-san-francisco",
+  "name": "Benchmark San Francisco",
+  "brand": "Benchmark",
+  "city": "San Francisco",
+  "state": "CA",
+  "address": "1414 Van Ness Ave (between Pine and Bush), San Francisco, CA",
+  "website": "https://www.benchmarkclimbing.com/locations",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": [
+   "Moonboard",
+   "Campus board",
+   "Hangboards",
+   "Fitness area",
+   "Workspace and lounge",
+   "Showers",
+   "ADA bathrooms"
+  ],
+  "description": "Bouldering, fitness and workspace. Angled terrain from slabs to steep overhangs."
+ },
+ {
+  "id": "bm-berkeley",
+  "name": "Benchmark Berkeley",
+  "brand": "Benchmark",
+  "city": "Berkeley",
+  "state": "CA",
+  "address": "1607 Shattuck Ave, Berkeley, CA",
+  "website": "https://www.benchmarkclimbing.com/locations",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": [
+   "Moonboard",
+   "Hangboards",
+   "Campus board",
+   "Fitness area",
+   "Workspace",
+   "Showers",
+   "Two parking lots",
+   "Bike storage"
+  ],
+  "description": "Bouldering, fitness and workspace. Angled terrain from slabs to steep overhangs."
+ },
+ {
+  "id": "bridges",
+  "name": "Bridges Rock Gym",
+  "brand": "Bridges",
+  "city": "El Cerrito",
+  "state": "CA",
+  "address": "5635 San Diego St., El Cerrito, CA 94530",
+  "website": "https://www.bridgesrockgym.com/",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": [
+   "8,000 sq ft of bouldering",
+   "18 ft top-out boulders",
+   "Yoga classes daily",
+   "Fitness rig, treadmills, rowers",
+   "TRX, boxing, HIIT"
+  ],
+  "description": "Bouldering, yoga and fitness. Fresh boulders three days a week."
+ },
+ {
+  "id": "mv-clackamas",
+  "name": "Movement Clackamas",
+  "brand": "Movement",
+  "city": "Happy Valley",
+  "state": "OR",
+  "website": "https://movementgyms.com/locations/",
+  "address": "11900 SE 82nd Ave",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-portland",
+  "name": "Movement Portland",
+  "brand": "Movement",
+  "city": "Portland",
+  "state": "OR",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1405 NW 14th Ave",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-callowhill",
+  "name": "Movement Callowhill",
+  "brand": "Movement",
+  "city": "Philadelphia",
+  "state": "PA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1010 Callowhill St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-fishtown",
+  "name": "Movement Fishtown",
+  "brand": "Movement",
+  "city": "Philadelphia",
+  "state": "PA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1700 N American St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-gowanus",
+  "name": "Movement Gowanus",
+  "brand": "Movement",
+  "city": "Brooklyn",
+  "state": "NY",
+  "website": "https://movementgyms.com/locations/",
+  "address": "242 Butler St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-harlem",
+  "name": "Movement Harlem",
+  "brand": "Movement",
+  "city": "New York",
+  "state": "NY",
+  "website": "https://movementgyms.com/locations/",
+  "address": "256 W 125th St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-lic",
+  "name": "Movement LIC",
+  "brand": "Movement",
+  "city": "Queens",
+  "state": "NY",
+  "website": "https://movementgyms.com/locations/",
+  "address": "11-11 44th Dr",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-valhalla",
+  "name": "Movement Valhalla",
+  "brand": "Movement",
+  "city": "Valhalla",
+  "state": "NY",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1 Commerce St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-columbia",
+  "name": "Movement Columbia",
+  "brand": "Movement",
+  "city": "Columbia",
+  "state": "MD",
+  "website": "https://movementgyms.com/locations/",
+  "address": "7125 Columbia Gateway Dr, Suite 110",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-hampden",
+  "name": "Movement Hampden",
+  "brand": "Movement",
+  "city": "Baltimore",
+  "state": "MD",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1700 W 41st St, Suite 440",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-rockville",
+  "name": "Movement Rockville",
+  "brand": "Movement",
+  "city": "Rockville",
+  "state": "MD",
+  "website": "https://movementgyms.com/locations/",
+  "address": "725 Rockville Pike",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-timonium",
+  "name": "Movement Timonium",
+  "brand": "Movement",
+  "city": "Lutherville-Timonium",
+  "state": "MD",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1930 Greenspring Dr",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-crystal-city",
+  "name": "Movement Crystal City",
+  "brand": "Movement",
+  "city": "Arlington",
+  "state": "VA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1235 S Clark St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-denton",
+  "name": "Movement Denton",
+  "brand": "Movement",
+  "city": "Denton",
+  "state": "TX",
+  "website": "https://movementgyms.com/locations/",
+  "address": "220 W Oak St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-design-district",
+  "name": "Movement Design District",
+  "brand": "Movement",
+  "city": "Dallas",
+  "state": "TX",
+  "website": "https://movementgyms.com/locations/",
+  "address": "141 Glass St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-fort-worth",
+  "name": "Movement Fort Worth",
+  "brand": "Movement",
+  "city": "Fort Worth",
+  "state": "TX",
+  "website": "https://movementgyms.com/locations/",
+  "address": "2828 W Lancaster Ave",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-grapevine",
+  "name": "Movement Grapevine",
+  "brand": "Movement",
+  "city": "Grapevine",
+  "state": "TX",
+  "website": "https://movementgyms.com/locations/",
+  "address": "3105 William D Tate Ave",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-plano",
+  "name": "Movement Plano",
+  "brand": "Movement",
+  "city": "Plano",
+  "state": "TX",
+  "website": "https://movementgyms.com/locations/",
+  "address": "525 Talbert Dr",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-the-hill",
+  "name": "Movement The Hill",
+  "brand": "Movement",
+  "city": "Dallas",
+  "state": "TX",
+  "website": "https://movementgyms.com/locations/",
+  "address": "8021 Walnut Hill Ln",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-baker",
+  "name": "Movement Baker",
+  "brand": "Movement",
+  "city": "Denver",
+  "state": "CO",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1155 W 5th Ave",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-boulder",
+  "name": "Movement Boulder",
+  "brand": "Movement",
+  "city": "Boulder",
+  "state": "CO",
+  "website": "https://movementgyms.com/locations/",
+  "address": "2845 Valmont Rd",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-centennial",
+  "name": "Movement Centennial",
+  "brand": "Movement",
+  "city": "Centennial",
+  "state": "CO",
+  "website": "https://movementgyms.com/locations/",
+  "address": "9657 E County Line Rd",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-englewood",
+  "name": "Movement Englewood",
+  "brand": "Movement",
+  "city": "Englewood",
+  "state": "CO",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1050 W Hampden Ave, Suite 100",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-golden",
+  "name": "Movement Golden",
+  "brand": "Movement",
+  "city": "Golden",
+  "state": "CO",
+  "website": "https://movementgyms.com/locations/",
+  "address": "700 Golden Ridge Rd",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-rino",
+  "name": "Movement RiNo",
+  "brand": "Movement",
+  "city": "Denver",
+  "state": "CO",
+  "website": "https://movementgyms.com/locations/",
+  "address": "3201 Walnut St, Suite 107",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-lincoln-park",
+  "name": "Movement Lincoln Park",
+  "brand": "Movement",
+  "city": "Chicago",
+  "state": "IL",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1460 N Dayton St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-wrigleyville",
+  "name": "Movement Wrigleyville",
+  "brand": "Movement",
+  "city": "Chicago",
+  "state": "IL",
+  "website": "https://movementgyms.com/locations/",
+  "address": "1115 W Addison St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-belmont",
+  "name": "Movement Belmont",
+  "brand": "Movement",
+  "city": "Belmont",
+  "state": "CA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "100 El Camino Real",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-fountain-valley",
+  "name": "Movement Fountain Valley",
+  "brand": "Movement",
+  "city": "Fountain Valley",
+  "state": "CA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "18030 Newhope St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-mountain-view",
+  "name": "Movement Mountain View",
+  "brand": "Movement",
+  "city": "Mountain View",
+  "state": "CA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "630 San Antonio Rd",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-san-francisco",
+  "name": "Movement San Francisco",
+  "brand": "Movement",
+  "city": "San Francisco",
+  "state": "CA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "924 Mason St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-santa-clara",
+  "name": "Movement Santa Clara",
+  "brand": "Movement",
+  "city": "Santa Clara",
+  "state": "CA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "801 Martin Ave",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mv-sunnyvale",
+  "name": "Movement Sunnyvale",
+  "brand": "Movement",
+  "city": "Sunnyvale",
+  "state": "CA",
+  "website": "https://movementgyms.com/locations/",
+  "address": "815 Stewart Dr",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-hadley",
+  "name": "Central Rock Gym Hadley",
+  "brand": "Central Rock Gym",
+  "city": "Hadley",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "165 Russell Street",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-north-station",
+  "name": "Central Rock Gym North Station",
+  "brand": "Central Rock Gym",
+  "city": "Boston",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "99 Beverly St.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-cambridge",
+  "name": "Central Rock Gym Cambridge",
+  "brand": "Central Rock Gym",
+  "city": "Cambridge",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "170 Alewife Brook Pkwy",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-fenway",
+  "name": "Central Rock Gym Fenway",
+  "brand": "Central Rock Gym",
+  "city": "Boston",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "5 David Ortiz Drive",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-framingham",
+  "name": "Central Rock Gym Framingham",
+  "brand": "Central Rock Gym",
+  "city": "Framingham",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "1451 Concord St.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-harvard-square",
+  "name": "Central Rock Gym Harvard Square",
+  "brand": "Central Rock Gym",
+  "city": "Cambridge",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "20 Brattle St., Suite 220",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-randolph",
+  "name": "Central Rock Gym Randolph",
+  "brand": "Central Rock Gym",
+  "city": "Randolph",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "445 High Street",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-stoneham",
+  "name": "Central Rock Gym Stoneham",
+  "brand": "Central Rock Gym",
+  "city": "Stoneham",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "10 Adam Rd.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-waltham",
+  "name": "Central Rock Gym Waltham",
+  "brand": "Central Rock Gym",
+  "city": "Waltham",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "411 Waverley Oaks Rd.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-watertown",
+  "name": "Central Rock Gym Watertown",
+  "brand": "Central Rock Gym",
+  "city": "Watertown",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "74 Acton Street",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-arsenal-yards",
+  "name": "Central Rock Gym Arsenal Yards",
+  "brand": "Central Rock Gym",
+  "city": "Watertown",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "87 Arsenal Yards Blvd.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-worcester",
+  "name": "Central Rock Gym Worcester",
+  "brand": "Central Rock Gym",
+  "city": "Worcester",
+  "state": "MA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "299 Barber Avenue",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-glastonbury",
+  "name": "Central Rock Gym Glastonbury",
+  "brand": "Central Rock Gym",
+  "city": "Glastonbury",
+  "state": "CT",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "259 Eastern Boulevard",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-west-hartford",
+  "name": "Central Rock Gym West Hartford",
+  "brand": "Central Rock Gym",
+  "city": "West Hartford",
+  "state": "CT",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "99 Shield St.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-warwick",
+  "name": "Central Rock Gym Warwick",
+  "brand": "Central Rock Gym",
+  "city": "Warwick",
+  "state": "RI",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "275 W Natick Rd",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-buffalo",
+  "name": "Central Rock Gym Buffalo",
+  "brand": "Central Rock Gym",
+  "city": "Buffalo",
+  "state": "NY",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "55 Chicago St",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-chelsea",
+  "name": "Central Rock Gym Chelsea",
+  "brand": "Central Rock Gym",
+  "city": "New York",
+  "state": "NY",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "537 West 27th Street",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-manhattan",
+  "name": "Central Rock Gym Manhattan",
+  "brand": "Central Rock Gym",
+  "city": "New York",
+  "state": "NY",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "21 West End Ave.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-rochester",
+  "name": "Central Rock Gym Rochester",
+  "brand": "Central Rock Gym",
+  "city": "Rochester",
+  "state": "NY",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "725 Averill Ave",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-syracuse",
+  "name": "Central Rock Gym Syracuse",
+  "brand": "Central Rock Gym",
+  "city": "Syracuse",
+  "state": "NY",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "600 N Franklin St.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-troy",
+  "name": "Central Rock Gym Troy",
+  "brand": "Central Rock Gym",
+  "city": "Troy",
+  "state": "NY",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "547 River St.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-fort-myers",
+  "name": "Central Rock Gym Fort Myers",
+  "brand": "Central Rock Gym",
+  "city": "Fort Myers",
+  "state": "FL",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "6150 Exchange Ln.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-orlando",
+  "name": "Central Rock Gym Orlando",
+  "brand": "Central Rock Gym",
+  "city": "Orlando",
+  "state": "FL",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "1766 W Sand Lake Rd",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-citrus-park",
+  "name": "Central Rock Gym Citrus Park",
+  "brand": "Central Rock Gym",
+  "city": "Tampa",
+  "state": "FL",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "6918 Gunn Highway",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-tampa",
+  "name": "Central Rock Gym Tampa",
+  "brand": "Central Rock Gym",
+  "city": "Tampa",
+  "state": "FL",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "4479 W Gandy Blvd, Unit B",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-atlanta-bouldering",
+  "name": "Central Rock Gym Atlanta Bouldering",
+  "brand": "Central Rock Gym",
+  "city": "Doraville",
+  "state": "GA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "3176 Marjan Dr.",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "crg-atlanta",
+  "name": "Central Rock Gym Atlanta",
+  "brand": "Central Rock Gym",
+  "city": "Atlanta",
+  "state": "GA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "3701 Presidential Pkwy",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-kennesaw",
+  "name": "Central Rock Gym Kennesaw",
+  "brand": "Central Rock Gym",
+  "city": "Kennesaw",
+  "state": "GA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "2801 George Busbee Pkwy",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "crg-midtown",
+  "name": "Central Rock Gym Midtown",
+  "brand": "Central Rock Gym",
+  "city": "Atlanta",
+  "state": "GA",
+  "website": "https://centralrockgym.com/locations/",
+  "address": "715 Peachtree St NE",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-marin",
+  "name": "The Gravity Vault Marin County",
+  "brand": "The Gravity Vault",
+  "city": "Marin County",
+  "state": "CA",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-brick",
+  "name": "The Gravity Vault Brick",
+  "brand": "The Gravity Vault",
+  "city": "Brick",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-chatham",
+  "name": "The Gravity Vault Chatham",
+  "brand": "The Gravity Vault",
+  "city": "Chatham",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-flemington",
+  "name": "The Gravity Vault Flemington",
+  "brand": "The Gravity Vault",
+  "city": "Flemington",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-hoboken",
+  "name": "The Gravity Vault Hoboken",
+  "brand": "The Gravity Vault",
+  "city": "Hoboken",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-middletown",
+  "name": "The Gravity Vault Middletown",
+  "brand": "The Gravity Vault",
+  "city": "Middletown",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-montclair",
+  "name": "The Gravity Vault Montclair",
+  "brand": "The Gravity Vault",
+  "city": "Montclair",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-princeton",
+  "name": "The Gravity Vault Princeton",
+  "brand": "The Gravity Vault",
+  "city": "Princeton",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-upper-saddle-river",
+  "name": "The Gravity Vault Upper Saddle River",
+  "brand": "The Gravity Vault",
+  "city": "Upper Saddle River",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-voorhees",
+  "name": "The Gravity Vault Voorhees",
+  "brand": "The Gravity Vault",
+  "city": "Voorhees",
+  "state": "NJ",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-melville",
+  "name": "The Gravity Vault Melville",
+  "brand": "The Gravity Vault",
+  "city": "Melville",
+  "state": "NY",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-poughkeepsie",
+  "name": "The Gravity Vault Poughkeepsie",
+  "brand": "The Gravity Vault",
+  "city": "Poughkeepsie",
+  "state": "NY",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-westbury",
+  "name": "The Gravity Vault Westbury",
+  "brand": "The Gravity Vault",
+  "city": "Westbury",
+  "state": "NY",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-lehigh-valley",
+  "name": "The Gravity Vault Lehigh Valley",
+  "brand": "The Gravity Vault",
+  "city": "Lehigh Valley",
+  "state": "PA",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "gv-radnor",
+  "name": "The Gravity Vault Radnor",
+  "brand": "The Gravity Vault",
+  "city": "Radnor",
+  "state": "PA",
+  "website": "https://www.gravityvault.com/locations",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "bp-springdale",
+  "name": "Bouldering Project Springdale",
+  "brand": "Bouldering Project",
+  "city": "Austin",
+  "state": "TX",
+  "website": "https://www.boulderingproject.com/",
+  "address": "979 Springdale Rd, Suite 150",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-westgate",
+  "name": "Bouldering Project Westgate",
+  "brand": "Bouldering Project",
+  "city": "Austin",
+  "state": "TX",
+  "website": "https://www.boulderingproject.com/",
+  "address": "4477 S Lamar Blvd, Suite 600",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-somerville",
+  "name": "Bouldering Project Somerville",
+  "brand": "Bouldering Project",
+  "city": "Somerville",
+  "state": "MA",
+  "website": "https://www.boulderingproject.com/",
+  "address": "12A Tyler St",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-gowanus",
+  "name": "Bouldering Project Gowanus",
+  "brand": "Bouldering Project",
+  "city": "Brooklyn",
+  "state": "NY",
+  "website": "https://www.boulderingproject.com/",
+  "address": "575 Degraw St",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-granary",
+  "name": "Bouldering Project The Granary",
+  "brand": "Bouldering Project",
+  "city": "Salt Lake City",
+  "state": "UT",
+  "website": "https://www.boulderingproject.com/",
+  "address": "660 S 400 W, Suite 600",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-minneapolis",
+  "name": "Bouldering Project Minneapolis",
+  "brand": "Bouldering Project",
+  "city": "Minneapolis",
+  "state": "MN",
+  "website": "https://www.boulderingproject.com/",
+  "address": "1433 West River Rd N",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-st-paul",
+  "name": "Bouldering Project St. Paul",
+  "brand": "Bouldering Project",
+  "city": "St. Paul",
+  "state": "MN",
+  "website": "https://www.boulderingproject.com/",
+  "address": "42 W Water St",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-tempe",
+  "name": "Bouldering Project Tempe",
+  "brand": "Bouldering Project",
+  "city": "Tempe",
+  "state": "AZ",
+  "website": "https://www.boulderingproject.com/",
+  "address": "2626 S Hardy Dr",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-fremont",
+  "name": "Bouldering Project Fremont",
+  "brand": "Bouldering Project",
+  "city": "Seattle",
+  "state": "WA",
+  "website": "https://www.boulderingproject.com/",
+  "address": "3535 Interlake Ave N",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-upper-walls",
+  "name": "Bouldering Project Upper Walls",
+  "brand": "Bouldering Project",
+  "city": "Seattle",
+  "state": "WA",
+  "website": "https://www.boulderingproject.com/",
+  "address": "3625 Interlake Ave N",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-poplar",
+  "name": "Bouldering Project Poplar",
+  "brand": "Bouldering Project",
+  "city": "Seattle",
+  "state": "WA",
+  "website": "https://www.boulderingproject.com/",
+  "address": "900 Poplar Pl S",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-u-district",
+  "name": "Bouldering Project University District",
+  "brand": "Bouldering Project",
+  "city": "Seattle",
+  "state": "WA",
+  "website": "https://www.boulderingproject.com/",
+  "address": "4502 University Way NE",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-eckington",
+  "name": "Bouldering Project Eckington",
+  "brand": "Bouldering Project",
+  "city": "Washington",
+  "state": "DC",
+  "website": "https://www.boulderingproject.com/",
+  "address": "1611 Eckington Pl NE, Suite 150",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "bp-columbia-heights",
+  "name": "Bouldering Project Columbia Heights",
+  "brand": "Bouldering Project",
+  "city": "Washington",
+  "state": "DC",
+  "website": "https://www.boulderingproject.com/",
+  "address": "3100 14th St NW",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-arcadia",
+  "name": "Hangar 18 Arcadia",
+  "brand": "Hangar 18",
+  "city": "Arcadia",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "305 N Santa Anita Ave",
+  "disciplines": [
+   "bouldering",
+   "auto-belay"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-east-riverside",
+  "name": "Hangar 18 East Riverside",
+  "brand": "Hangar 18",
+  "city": "Riverside",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "2111 Iowa Ave, Unit A",
+  "disciplines": [
+   "bouldering",
+   "auto-belay"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-high-desert",
+  "name": "Hangar 18 High Desert",
+  "brand": "Hangar 18",
+  "city": "Victorville",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "15315 Cholame Rd, Unit D",
+  "disciplines": [
+   "bouldering",
+   "auto-belay"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-long-beach",
+  "name": "Hangar 18 Long Beach",
+  "brand": "Hangar 18",
+  "city": "Signal Hill",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "2599 East Willow Street",
+  "disciplines": [
+   "bouldering",
+   "top-rope",
+   "auto-belay"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-mission-viejo",
+  "name": "Hangar 18 Mission Viejo",
+  "brand": "Hangar 18",
+  "city": "Mission Viejo",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "23812 Via Fabricante, Suite A4",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-orange",
+  "name": "Hangar 18 Orange",
+  "brand": "Hangar 18",
+  "city": "Orange",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "1547 W Struck Ave, Suite A",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-rancho-cucamonga",
+  "name": "Hangar 18 Rancho Cucamonga",
+  "brand": "Hangar 18",
+  "city": "Rancho Cucamonga",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "9004 Hyssop Dr",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-riverside",
+  "name": "Hangar 18 Riverside",
+  "brand": "Hangar 18",
+  "city": "Riverside",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "6935 Arlington Avenue",
+  "disciplines": [
+   "bouldering",
+   "top-rope",
+   "lead",
+   "auto-belay"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-san-clemente",
+  "name": "Hangar 18 San Clemente",
+  "brand": "Hangar 18",
+  "city": "San Clemente",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "1031 Calle Trepadora, Unit A",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-south-bay",
+  "name": "Hangar 18 South Bay",
+  "brand": "Hangar 18",
+  "city": "Hawthorne",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "4926 W. Rosecrans Ave.",
+  "disciplines": [
+   "bouldering",
+   "top-rope",
+   "lead",
+   "auto-belay"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "h18-upland",
+  "name": "Hangar 18 Upland",
+  "brand": "Hangar 18",
+  "city": "Upland",
+  "state": "CA",
+  "website": "https://www.climbhangar18.com/",
+  "address": "256 Stowell Street, Suite A",
+  "disciplines": [
+   "bouldering",
+   "top-rope",
+   "lead",
+   "auto-belay"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "cc-inner-peaks-matthews",
+  "name": "Inner Peaks Matthews",
+  "brand": "Climbing Collective",
+  "city": "Matthews",
+  "state": "NC",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "cc-inner-peaks-noda",
+  "name": "Inner Peaks NoDa",
+  "brand": "Climbing Collective",
+  "city": "Charlotte",
+  "state": "NC",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "cc-inner-peaks-south-end",
+  "name": "Inner Peaks South End",
+  "brand": "Climbing Collective",
+  "city": "Charlotte",
+  "state": "NC",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "cc-prg-east-falls",
+  "name": "Philadelphia Rock Gyms East Falls",
+  "brand": "Climbing Collective",
+  "city": "Philadelphia",
+  "state": "PA",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "cc-prg-fishtown",
+  "name": "Philadelphia Rock Gyms Fishtown",
+  "brand": "Climbing Collective",
+  "city": "Philadelphia",
+  "state": "PA",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "cc-prg-malvern",
+  "name": "Philadelphia Rock Gyms Malvern",
+  "brand": "Climbing Collective",
+  "city": "Malvern",
+  "state": "PA",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "cc-prg-oaks",
+  "name": "Philadelphia Rock Gyms Oaks",
+  "brand": "Climbing Collective",
+  "city": "Oaks",
+  "state": "PA",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "cc-prg-wyncote",
+  "name": "Philadelphia Rock Gyms Wyncote",
+  "brand": "Climbing Collective",
+  "city": "Wyncote",
+  "state": "PA",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "cc-hudson-boulders-latham",
+  "name": "Hudson Boulders Latham",
+  "brand": "Climbing Collective",
+  "city": "Latham",
+  "state": "NY",
+  "website": "https://www.climbing-collective.com/",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "rs-malden",
+  "name": "Rock Spot Malden",
+  "brand": "Rock Spot Climbing",
+  "city": "Malden",
+  "state": "MA",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "rs-brookline",
+  "name": "Rock Spot Brookline",
+  "brand": "Rock Spot Climbing",
+  "city": "Brookline",
+  "state": "MA",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "rs-south-boston",
+  "name": "Rock Spot South Boston",
+  "brand": "Rock Spot Climbing",
+  "city": "Boston",
+  "state": "MA",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "rs-dedham",
+  "name": "Rock Spot Boston-Dedham",
+  "brand": "Rock Spot Climbing",
+  "city": "Dedham",
+  "state": "MA",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "rs-lincoln",
+  "name": "Rock Spot Lincoln",
+  "brand": "Rock Spot Climbing",
+  "city": "Lincoln",
+  "state": "RI",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "rs-providence",
+  "name": "Rock Spot Providence",
+  "brand": "Rock Spot Climbing",
+  "city": "Providence",
+  "state": "RI",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "rs-peace-dale",
+  "name": "Rock Spot Peace Dale",
+  "brand": "Rock Spot Climbing",
+  "city": "Peace Dale",
+  "state": "RI",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "rs-wallingford",
+  "name": "Rock Spot Wallingford",
+  "brand": "Rock Spot Climbing",
+  "city": "Wallingford",
+  "state": "CT",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "rs-new-haven",
+  "name": "Rock Spot New Haven",
+  "brand": "Rock Spot Climbing",
+  "city": "New Haven",
+  "state": "CT",
+  "website": "https://www.rockspotclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mo-millcreek",
+  "name": "Momentum Millcreek",
+  "brand": "Momentum",
+  "city": "Millcreek",
+  "state": "UT",
+  "website": "https://momentumclimbing.com/",
+  "address": "3173 E. 3300 S.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mo-sandy",
+  "name": "Momentum Sandy",
+  "brand": "Momentum",
+  "city": "Sandy",
+  "state": "UT",
+  "website": "https://momentumclimbing.com/",
+  "address": "220 W. 10600 S.",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mo-trolley-square",
+  "name": "Momentum Trolley Square",
+  "brand": "Momentum",
+  "city": "Salt Lake City",
+  "state": "UT",
+  "website": "https://momentumclimbing.com/",
+  "address": "602 East 500 South",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "mo-fort-union",
+  "name": "Momentum Fort Union",
+  "brand": "Momentum",
+  "city": "Midvale",
+  "state": "UT",
+  "website": "https://momentumclimbing.com/",
+  "address": "7210 Union Park Ave",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mo-lehi",
+  "name": "Momentum Lehi",
+  "brand": "Momentum",
+  "city": "Lehi",
+  "state": "UT",
+  "website": "https://momentumclimbing.com/",
+  "address": "401 S. 850 E.",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "mo-academy",
+  "name": "Momentum Academy",
+  "brand": "Momentum",
+  "city": "Salt Lake City",
+  "state": "UT",
+  "website": "https://momentumclimbing.com/",
+  "address": "2320 E. 3300 S.",
+  "disciplines": [
+   "bouldering",
+   "auto-belay"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "mo-sodo",
+  "name": "Momentum SODO",
+  "brand": "Momentum",
+  "city": "Seattle",
+  "state": "WA",
+  "website": "https://momentumclimbing.com/",
+  "address": "2759 1st Ave S",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "mo-katy",
+  "name": "Momentum Katy",
+  "brand": "Momentum",
+  "city": "Katy",
+  "state": "TX",
+  "website": "https://momentumclimbing.com/",
+  "address": "25410 Katy Mills Parkway",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "mo-memorial",
+  "name": "Momentum Memorial",
+  "brand": "Momentum",
+  "city": "Houston",
+  "state": "TX",
+  "website": "https://momentumclimbing.com/",
+  "address": "10516 Katy Fwy, Suite C & D",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "mo-silver-street",
+  "name": "Momentum Silver Street",
+  "brand": "Momentum",
+  "city": "Houston",
+  "state": "TX",
+  "website": "https://momentumclimbing.com/",
+  "address": "1401 Silver Street",
+  "disciplines": [
+   "bouldering"
+  ],
+  "disciplinesSource": "gym-site",
+  "amenities": []
+ },
+ {
+  "id": "vt-oceanside",
+  "name": "VITAL Oceanside",
+  "brand": "VITAL",
+  "city": "Oceanside",
+  "state": "CA",
+  "website": "https://www.vitalclimbinggym.com/",
+  "address": "525 S Coast Hwy",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "vt-carlsbad",
+  "name": "VITAL Carlsbad",
+  "brand": "VITAL",
+  "city": "Carlsbad",
+  "state": "CA",
+  "website": "https://www.vitalclimbinggym.com/",
+  "address": "6102 Avenida Encinas, Unit L",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "vt-murrieta",
+  "name": "VITAL Murrieta",
+  "brand": "VITAL",
+  "city": "Murrieta",
+  "state": "CA",
+  "website": "https://www.vitalclimbinggym.com/",
+  "address": "29990 Technology Dr, Unit 22",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "vt-bellingham",
+  "name": "VITAL Bellingham",
+  "brand": "VITAL",
+  "city": "Bellingham",
+  "state": "WA",
+  "website": "https://www.vitalclimbinggym.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "vt-brooklyn",
+  "name": "VITAL Brooklyn",
+  "brand": "VITAL",
+  "city": "Brooklyn",
+  "state": "NY",
+  "website": "https://www.vitalclimbinggym.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "vt-west-harlem",
+  "name": "VITAL West Harlem",
+  "brand": "VITAL",
+  "city": "New York",
+  "state": "NY",
+  "website": "https://www.vitalclimbinggym.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "vt-upper-east-side",
+  "name": "VITAL Upper East Side",
+  "brand": "VITAL",
+  "city": "New York",
+  "state": "NY",
+  "website": "https://www.vitalclimbinggym.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "vt-lower-east-side",
+  "name": "VITAL Lower East Side",
+  "brand": "VITAL",
+  "city": "New York",
+  "state": "NY",
+  "website": "https://www.vitalclimbinggym.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "hp-orlando",
+  "name": "High Point Orlando",
+  "brand": "High Point",
+  "city": "Orlando",
+  "state": "FL",
+  "website": "https://highpointclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "hp-birmingham",
+  "name": "High Point Birmingham",
+  "brand": "High Point",
+  "city": "Birmingham",
+  "state": "AL",
+  "website": "https://highpointclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "hp-memphis",
+  "name": "High Point Memphis",
+  "brand": "High Point",
+  "city": "Memphis",
+  "state": "TN",
+  "website": "https://highpointclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "hp-cleveland",
+  "name": "High Point Cleveland",
+  "brand": "High Point",
+  "city": "Cleveland",
+  "state": "TN",
+  "website": "https://highpointclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "hp-chattanooga-downtown",
+  "name": "High Point Downtown",
+  "brand": "High Point",
+  "city": "Chattanooga",
+  "state": "TN",
+  "website": "https://highpointclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "hp-chattanooga-riverside",
+  "name": "High Point Riverside",
+  "brand": "High Point",
+  "city": "Chattanooga",
+  "state": "TN",
+  "website": "https://highpointclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "hp-huntsville-mid-city",
+  "name": "High Point Mid City",
+  "brand": "High Point",
+  "city": "Huntsville",
+  "state": "AL",
+  "website": "https://highpointclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ },
+ {
+  "id": "hp-huntsville-lincoln-mill",
+  "name": "High Point Lincoln Mill",
+  "brand": "High Point",
+  "city": "Huntsville",
+  "state": "AL",
+  "website": "https://highpointclimbing.com/",
+  "disciplines": null,
+  "disciplinesSource": null,
+  "amenities": []
+ }
+]

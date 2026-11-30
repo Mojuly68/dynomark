@@ -1,0 +1,209 @@
+# Locations read on the operator's OWN website (column "page") on the date below. Only what the page states; "-" = not stated.
+# Add a line per confirmed location, then run: python gyms/build_gyms.py
+# disc: b = bouldering, t = top rope, l = lead, a = auto-belay, r = rope (type not stated)
+# operator	name	city	region	cc	address	disc	page	read
+Vertical Endeavors	VE Bloomington	Minneapolis	MN	US	9601 James Avenue South, Minneapolis, MN 55431	-	https://www.verticalendeavors.com/visit-us/locations-2/	2026-11-29
+Vertical Endeavors	VE Minneapolis	Minneapolis	MN	US	2540 Nicollet Ave S, Minneapolis, MN 55404	-	https://www.verticalendeavors.com/visit-us/locations-2/	2026-11-29
+Vertical Endeavors	VE St. Paul	St Paul	MN	US	855 Phalen Blvd, St Paul, MN 55106	-	https://www.verticalendeavors.com/visit-us/locations-2/	2026-11-29
+Vertical Endeavors	VE Twin Cities Bouldering	St Paul	MN	US	2550 Wabash Ave, St Paul, MN 55114	-	https://www.verticalendeavors.com/visit-us/locations-2/	2026-11-29
+Vertical Endeavors	VE Duluth	Duluth	MN	US	329 S Lake Ave, Duluth, MN 55802	-	https://www.verticalendeavors.com/visit-us/locations-2/	2026-11-29
+Vertical Endeavors	VE Glendale Heights	Glendale Heights	IL	US	246 Windy Point Dr, Glendale Heights, IL 60139	-	https://www.verticalendeavors.com/visit-us/locations-2/	2026-11-29
+Brooklyn Boulders	Brooklyn Boulders NYC	Long Island City	NY	US	23-10 41st Ave, Long Island City, NY 11101	-	https://brooklynboulders.com/	2026-11-29
+Sender One	Sender One LAX	Los Angeles	CA	US	-	-	https://www.senderoneclimbing.com/lax/	2026-11-29
+Sender One	Sender One Westwood	Westwood	CA	US	-	-	https://www.senderoneclimbing.com/westwood/	2026-11-29
+Sender One	Sender One Playa Vista	Playa Vista	CA	US	-	b	https://www.senderoneclimbing.com/playa-vista/	2026-11-29
+Sender One	Sender One Lakewood	Lakewood	CA	US	-	b	https://www.senderoneclimbing.com/lakewood/	2026-11-29
+Sender One	Sender One Santa Ana	Santa Ana	CA	US	-	-	https://www.senderoneclimbing.com/santa-ana/	2026-11-29
+Sender One	Sender One Aliso Viejo	Aliso Viejo	CA	US	-	-	https://www.senderoneclimbing.com/aliso-viejo/	2026-11-29
+Mesa Rim	Mesa Rim Mira Mesa	Mira Mesa	CA	US	-	-	https://www.mesarim.com/miramesa	2026-11-29
+Mesa Rim	Mesa Rim Mission Valley	Mission Valley	CA	US	-	-	https://www.mesarim.com/missionvalley	2026-11-29
+Mesa Rim	Mesa Rim North City	San Marcos	CA	US	-	-	https://mesarim.com/northcity	2026-11-29
+Mesa Rim	Mesa Rim Reno	Reno	NV	US	-	-	https://www.mesarim.com/reno	2026-11-29
+Mesa Rim	Mesa Rim Austin	Austin	TX	US	-	-	https://www.mesarim.com/austin	2026-11-29
+The Hive	The Hive Port Coquitlam	Port Coquitlam	BC	CA	Unit 145, 815 Village Drive, Port Coquitlam, V3B 0G9	b,a	https://hiveclimbing.com/locations/port-coquitlam	2026-11-29
+The Hive	The Hive Winnipeg	Winnipeg	MB	CA	Unit 7, 960 Lorimer Boulevard, Winnipeg MB, R3P 1G1	b	https://hiveclimbing.com/locations/winnipeg	2026-11-29
+The Hive	The Hive Vancouver Boulder	Vancouver	BC	CA	520 Industrial Ave, Vancouver, BC, V6A 2P3	-	https://hiveclimbing.com/locations/vancouver-boulder	2026-11-29
+The Hive	The Hive Vancouver Heights	Vancouver	BC	CA	670 Industrial Ave, Vancouver, BC V6A 2P3	b	https://hiveclimbing.com/locations/vancouver-heights	2026-11-29
+The Hive	The Hive Surrey	Surrey	BC	CA	101-B 11125 124 Street, V3V 4V2	b	https://hiveclimbing.com/locations/surrey	2026-11-29
+The Hive	The Hive North Shore	North Vancouver	BC	CA	140-2270 Dollarton Hwy, North Vancouver, V7H 1A8	b	https://hiveclimbing.com/locations/north-shore	2026-11-29
+Basecamp Climbing	Basecamp Queen West	Toronto	ON	CA	186 Spadina Ave, Toronto ON M5T 3A4	-	https://basecampclimbing.ca/queen	2026-11-29
+Basecamp Climbing	Basecamp Bloor West	Toronto	ON	CA	677 Bloor St West, Toronto ON M6G 1L3	-	https://basecampclimbing.ca/bloor	2026-11-29
+Altitude Gym	Altitude Gym Gatineau	Gatineau	QC	CA	35 Saint-Raymond Blvd, Gatineau, Quebec, J8Y 1R5	-	https://altitudegym.ca/en/kanata	2026-11-29
+Altitude Gym	Altitude Gym Kanata	Kanata	ON	CA	501 Palladium Dr., Kanata, Ontario, K2V 0E5	b,a	https://altitudegym.ca/en/kanata	2026-11-29
+Altitude Gym	Altitude Gym Orleans	Orleans	ON	CA	265 Centrum Blvd, Orleans, Ontario, K1E 3X7	-	https://altitudegym.ca/en/kanata	2026-11-29
+Climb Base5	Climb Base5 Coquitlam	Coquitlam	BC	CA	98 Brigantine Dr., Coquitlam, BC, V3K 6Z6	-	https://climbbase5.com/	2026-11-29
+Climb Base5	Climb Base5 North Vancouver	North Vancouver	BC	CA	1485 Welch St. #2, North Vancouver, BC, V7P 1B5	-	https://climbbase5.com/	2026-11-29
+The Climbing Hangar	The Climbing Hangar Edinburgh	Edinburgh	-	GB	-	-	https://theclimbinghangar.com/locations/edinburgh	2026-11-29
+The Climbing Hangar	The Climbing Hangar Exeter	Exeter	-	GB	-	-	https://theclimbinghangar.com/locations/exeter	2026-11-29
+The Climbing Hangar	The Climbing Hangar Liverpool North	Liverpool	-	GB	-	-	https://theclimbinghangar.com/locations/liverpool-north	2026-11-29
+The Climbing Hangar	The Climbing Hangar Liverpool South	Liverpool	-	GB	-	-	https://theclimbinghangar.com/locations/liverpool-south	2026-11-29
+The Climbing Hangar	The Climbing Hangar Plymouth	Plymouth	-	GB	-	-	https://theclimbinghangar.com/locations/plymouth	2026-11-29
+The Climbing Hangar	The Climbing Hangar Reading	Reading	-	GB	-	-	https://theclimbinghangar.com/locations/reading	2026-11-29
+The Climbing Hangar	The Climbing Hangar Sheffield	Sheffield	-	GB	-	-	https://theclimbinghangar.com/locations/sheffield	2026-11-29
+The Climbing Hangar	The Climbing Hangar Southampton	Southampton	-	GB	-	-	https://theclimbinghangar.com/locations/southampton	2026-11-29
+The Climbing Academy	TCA The Mothership	Bristol	-	GB	85 Barrow Road, Bristol BS5 0FD	b	https://www.theclimbingacademy.com/locations/the-mothership/	2026-11-29
+The Climbing Academy	TCA The Newsroom	Glasgow	-	GB	124 Portman Street, Kinning Park, Glasgow G41 1EJ	b	https://www.theclimbingacademy.com/locations/the-newsroom/	2026-11-29
+The Climbing Academy	TCA The Church	Bristol	-	GB	St Werburgh's Church, Mina Road, Bristol BS2 9YQ	b,r,a	https://www.theclimbingacademy.com/locations/the-church/	2026-11-29
+The Climbing Academy	TCA The Prop Store	Glasgow	-	GB	Unit B2, 24 Craigmont Street, Maryhill, Glasgow G20 9BT	b,r,a	https://www.theclimbingacademy.com/locations/the-prop-store/	2026-11-29
+The Climbing Academy	TCA The Arc	Chippenham	-	GB	Westmead Lane, Chippenham SN15 3HZ	b,r,a	https://www.theclimbingacademy.com/locations/the-arc/	2026-11-29
+Awesome Walls	Awesome Walls Liverpool	Liverpool	-	GB	St Albans Church, Athol Street, Liverpool L5 9TN	-	https://www.awesomewalls.co.uk/liverpool/	2026-11-29
+Awesome Walls	Awesome Walls Sheffield	Sheffield	-	GB	Garter St, Sheffield S4 7QX	-	https://www.awesomewalls.co.uk/sheffield-broken/	2026-11-29
+Awesome Walls	Awesome Walls Stockport	Stockport	-	GB	Pear Mill, Lower Bredbury, Stockport SK6 2BP	-	https://www.awesomewalls.co.uk/stockport/	2026-11-29
+Awesome Walls	Awesome Walls Stoke	Stoke-on-Trent	-	GB	Sefton Road, Longton, Stoke-on-Trent ST3 5LW	-	https://www.awesomewalls.co.uk/stoke/	2026-11-29
+Awesome Walls	Awesome Walls Cork	Cork	-	IE	Model Arena, Model Farm Rd, Cork T12 A9XE	-	https://www.awesomewalls.co.uk/cork/	2026-11-29
+Awesome Walls	Awesome Walls Dublin	Dublin	-	IE	Unit 6, North Park, Business Park, Finglas, Dublin D11 YP40	-	https://www.awesomewalls.co.uk/dublin/	2026-11-29
+Depot Climbing	Depot Climbing Sheffield	Sheffield	-	GB	-	-	https://www.depotclimbing.co.uk/	2026-11-29
+Depot Climbing	Depot Climbing Nottingham	Nottingham	-	GB	-	-	https://www.depotclimbing.co.uk/	2026-11-29
+Depot Climbing	Depot Climbing Birmingham	Birmingham	-	GB	-	-	https://www.depotclimbing.co.uk/	2026-11-29
+Depot Climbing	Depot Climbing Manchester Trafford Park	Manchester	-	GB	-	-	https://www.depotclimbing.co.uk/	2026-11-29
+Depot Climbing	Depot Climbing Leeds Armley	Leeds	-	GB	-	-	https://www.depotclimbing.co.uk/	2026-11-29
+Depot Climbing	Depot Climbing Leeds Pudsey	Leeds	-	GB	-	-	https://www.depotclimbing.co.uk/	2026-11-29
+Depot Climbing	Big Depot Leeds	Leeds	-	GB	-	-	https://www.depotclimbing.co.uk/	2026-11-29
+Depot Climbing	Big Depot Manchester	Manchester	-	GB	-	-	https://www.depotclimbing.co.uk/	2026-11-29
+Parthian Climbing	Parthian Climbing Southampton	Southampton	-	GB	-	-	https://parthianclimbing.com/southampton/	2026-11-29
+Parthian Climbing	Parthian Climbing Reading	Reading	-	GB	-	-	https://parthianclimbing.com/reading/	2026-11-29
+The Font	The Font Wandsworth	London	-	GB	-	-	https://www.the-font.co.uk/wandsworth	2026-11-29
+The Font	The Font Borough	London	-	GB	-	-	https://www.the-font.co.uk/borough	2026-11-29
+The Font	The Font Hounslow	London	-	GB	-	-	https://www.the-font.co.uk/hounslow	2026-11-29
+Boulder Brighton	Boulder Brighton	Brighton	-	GB	Victoria Road Trading Estate, Portslade, Brighton BN41 1XQ	b	https://www.boulderbrighton.com/	2026-11-29
+Boulderwelt	Boulderwelt Hamburg	Hamburg	-	DE	Beim Strohhause 17, 20097 Hamburg	b	http://www.boulderwelt-hamburg.de	2026-11-29
+Boulderwelt	Boulderwelt Frankfurt	Frankfurt am Main	-	DE	August-Schanz-Straße 50, 60433 Frankfurt	b	https://www.boulderwelt-frankfurt.de/	2026-11-29
+Boulderwelt	Boulderwelt Regensburg	Regensburg	-	DE	Im Gewerbepark A46, 93059 Regensburg	b	https://www.boulderwelt-regensburg.de/	2026-11-29
+Boulderwelt	Boulderwelt München West	München	-	DE	Bertha-Kipfmüller-Straße 19, 81249 München	b	https://www.boulderwelt-muenchen-west.de/	2026-11-29
+Boulderwelt	Boulderwelt Dortmund	Dortmund	-	DE	Brennaborstraße 10, 44149 Dortmund	b	https://www.boulderwelt-dortmund.de/	2026-11-29
+Boulderwelt	Boulderwelt Karlsruhe	Karlsruhe	-	DE	Karlstraße 14, 76133 Karlsruhe	b	https://www.boulderwelt-karlsruhe.de/	2026-11-29
+Boulderwelt	Boulderwelt München Ost	München	-	DE	Hanne-Hiob-Straße 4, 81671 München	b	https://www.boulderwelt-muenchen-ost.de/	2026-11-29
+Boulderwelt	Boulderwelt München Süd	Brunnthal	-	DE	Eugen-Sänger-Ring 4, 85649 Brunnthal	b	https://www.boulderwelt-muenchen-sued.de/	2026-11-29
+urban apes	urban apes Hamburg St. Pauli	Hamburg	-	DE	Feldstraße 66, 20359 Hamburg	b	https://www.urbanapes.de/hamburg-stpauli/	2026-11-29
+urban apes	urban apes Hamburg West	Hamburg	-	DE	Kieler Str. 565, 22525 Hamburg	b	https://www.urbanapes.de/hamburg-west/	2026-11-29
+urban apes	urban apes Hamburg Ost	Hamburg	-	DE	Wandsbeker Zollstraße 87-89, 22041 Hamburg	b	https://www.urbanapes.de/hamburg-ost/	2026-11-29
+urban apes	urban apes Norderstedt	Norderstedt	-	DE	Gutenbergring 14-16, 22848 Norderstedt	b	https://www.urbanapes.de/norderstedt/	2026-11-29
+urban apes	urban apes Lübeck	Lübeck	-	DE	Bei der Gasanstalt 5, 23560 Lübeck	b	https://www.urbanapes.de/luebeck/	2026-11-29
+urban apes	urban apes Lüneburg	Lüneburg	-	DE	Pulverweg 6, 21337 Lüneburg	b	https://www.urbanapes.de/lueneburg/	2026-11-29
+urban apes	urban apes Kiel	Kiel	-	DE	Grasweg 40, 24118 Kiel	b	https://www.urbanapes.de/kiel/	2026-11-29
+urban apes	urban apes Hannover	Hannover	-	DE	Am Mittelfelde 39, 30519 Hannover	b	https://www.urbanapes.de/hannover/	2026-11-29
+urban apes	urban apes Basement	Berlin	-	DE	Stresemannstr. 72, 10963 Berlin	b	https://www.urbanapes.de/basement/	2026-11-29
+urban apes	urban apes Bright Site	Berlin	-	DE	Wilhelm-Kabus-Str. 40, 10829 Berlin	b	https://www.urbanapes.de/brightsite/	2026-11-29
+urban apes	urban apes Fhain	Berlin	-	DE	Friedenstraße 91 B, 10249 Berlin	b	https://www.urbanapes.de/fhain/	2026-11-29
+urban apes	urban apes Wedding	Berlin	-	DE	Müllerstraße 46, 13349 Berlin	b	https://www.urbanapes.de/wedding/	2026-11-29
+urban apes	Der Steinbock Zirndorf	Zirndorf	-	DE	Steinweg 9, 90513 Zirndorf	b	https://www.dersteinbock-zirndorf.de/	2026-11-29
+urban apes	Der Steinbock Nürnberg	Nürnberg	-	DE	Leyherstraße 54, 90431 Nürnberg	b	https://www.dersteinbock-nuernberg.de/	2026-11-29
+urban apes	Café Kraft	Nürnberg	-	DE	Gebertstr. 9, 90411 Nürnberg	b	https://www.cafekraft.de/	2026-11-29
+urban apes	Der Steinbock Erlangen	Erlangen	-	DE	Bierlachweg 45, 91058 Erlangen	b	https://www.dersteinbock-erlangen.de/	2026-11-29
+urban apes	Der Steinbock Passau	Passau	-	DE	Südtiroler Straße 2, 94036 Passau	b	https://www.dersteinbock-passau.de/	2026-11-29
+urban apes	Der Steinbock Konstanz	Konstanz	-	DE	August-Borsig-Str. 20, 78467 Konstanz	b	https://www.dersteinbock-konstanz.de/	2026-11-29
+urban apes	Der Steinbock Linz	Linz	-	AT	Kapuzinerstraße 84f, 4020 Linz	b	https://www.dersteinbock-linz.at/	2026-11-29
+Element Boulders	Element Boulders Berlin	Berlin	-	DE	-	b	https://element-boulders.de/standorte/	2026-11-29
+Element Boulders	Element Boulders Essen	Essen	-	DE	-	b	https://element-boulders.de/standorte/	2026-11-29
+Element Boulders	Element Boulders Kassel	Kassel	-	DE	-	b	https://element-boulders.de/standorte/	2026-11-29
+Element Boulders	Element Boulders Köln City	Köln	-	DE	-	b	https://element-boulders.de/standorte/	2026-11-29
+Element Boulders	Element Boulders Köln Deutz	Köln	-	DE	Deutz-Mülheimer Str. 111	b	https://element-boulders.de/standorte/	2026-11-29
+Element Boulders	Element Boulders München	München	-	DE	-	b	https://element-boulders.de/standorte/	2026-11-29
+Arkose	Arkose Angers	Angers	-	FR	331 Avenue Général Patton, 49000 Angers	b	https://arkose.com/angers	2026-11-29
+Arkose	Arkose Bordeaux	Bordeaux	-	FR	Galerie Tatry, 170 Cours du Médoc, 33000 Bordeaux	b	https://arkose.com/bordeaux	2026-11-29
+Arkose	Arkose Pont de Sèvres	Boulogne-Billancourt	-	FR	177 Allée du Forum, 92100 Boulogne	b	https://arkose.com/pont-de-sevres	2026-11-29
+Arkose	Arkose Canal	Bruxelles	-	BE	52 Allée Verte, 1000 Bruxelles	b	https://arkose.com/canal	2026-11-29
+Arkose	Arkose Chevaleret	Paris	-	FR	181 rue de Chevaleret, 75013 Paris	b	https://arkose.com/chevaleret	2026-11-29
+Arkose	Arkose Cholet	Cholet	-	FR	7 Bd du Poitou, Bâtiment C, 49300 Cholet	b	https://arkose.com/cholet	2026-11-29
+Arkose	Arkose Didot	Paris	-	FR	101 Boulevard Brune, 75014 Paris	b	https://arkose.com/didot	2026-11-29
+Arkose	Arkose Genevois	Vétraz-Monthoux	-	FR	10 Allée des chênes, 74100 Vetraz-Monthoux	b	https://arkose.com/genevois	2026-11-29
+Arkose	Arkose Issy Bloc	Issy-les-Moulineaux	-	FR	Rue du Bateau-Lavoir, 92130 Issy, Halle Guillaume	b	https://arkose.com/issy-les-moulineaux-bloc	2026-11-29
+Arkose	Arkose Issy Voie	Issy-les-Moulineaux	-	FR	Les Arches d'Issy, 1-6 boulevard Garibaldi, 92130 Issy-les-Moulineaux	r	https://arkose.com/issy-les-moulineaux-voie	2026-11-29
+Arkose	Arkose La Rochelle	Périgny	-	FR	24 Avenue Paul Langevin, 17180 Perigny	b	https://arkose.com/xp-larochelle	2026-11-29
+Arkose	Arkose Lille Bloc	Lille	-	FR	75 rue des postes, 59000 Lille	b	https://arkose.com/lille-bloc	2026-11-29
+Arkose	Arkose Madrid Carabanchel	Madrid	-	ES	Calle Julia Nebot, 4, 28025 Madrid	b	https://arkose.com/madrid-carabanchel	2026-11-29
+Arkose	Arkose Madrid Cuatro Caminos	Madrid	-	ES	Calle de Leñeros, 4, 28039 Madrid	b	https://arkose.com/madrid-cuatro-caminos	2026-11-29
+Arkose	Arkose Prado	Marseille	-	FR	101 Boulevard Michelet, 13009 Marseille	b	https://arkose.com/prado	2026-11-29
+Arkose	Arkose Massy	Massy	-	FR	4 rue Galvani, 91300 Massy	b	https://arkose.com/massy	2026-11-29
+Arkose	Arkose Montmartre	Paris	-	FR	16 rue Caulaincourt, 75018 Paris	b	https://arkose.com/montmartre	2026-11-29
+Arkose	Arkose Montreuil	Montreuil	-	FR	33 rue du progrès, 93100 Montreuil	b	https://arkose.com/montreuil	2026-11-29
+Arkose	Arkose Nanterre	Nanterre	-	FR	1 place des papeteries, 92000 Nanterre	b	https://arkose.com/nanterre-arboretum	2026-11-29
+Arkose	Arkose Nation	Paris	-	FR	35 rue des Grands Champs, 75020 Paris	b	https://arkose.com/nation	2026-11-29
+Arkose	Arkose Nice	Nice	-	FR	9 allée Camille Muffat, 06200 Nice	b	https://arkose.com/nice	2026-11-29
+Arkose	Arkose Niort	Niort	-	FR	64 Rue des Maisons Rouges, 79000 Niort	b	https://arkose.com/niort	2026-11-29
+Arkose	Arkose Pantin	Pantin	-	FR	55 rue Cartier Bresson, 93500 Pantin	b	https://arkose.com/pantin	2026-11-29
+Arkose	Arkose Rouen	Rouen	-	FR	181 quai du Cours La Reine, 76100 Rouen	b	https://arkose.com/rouen	2026-11-29
+Arkose	Arkose Saint-Denis	Saint-Denis	-	FR	345 Avenue du Président Wilson, 93200 Saint-Denis	b	https://arkose.com/saint-denis	2026-11-29
+Arkose	Arkose Strasbourg Meinau	Strasbourg	-	FR	1a Rue la Fayette, 67100 Strasbourg	b	https://arkose.com/strasbourg-meinau	2026-11-29
+Arkose	Arkose Strasbourg Saint-Denis	Paris	-	FR	21 rue d'Enghien, 75010 Paris	b	https://arkose.com/strasbourg-st-denis	2026-11-29
+Arkose	Arkose Strasbourg Voie	Strasbourg	-	FR	25D Rue du Maréchal Lefebvre, 67100 Strasbourg	r	https://arkose.com/strasbourg-voie	2026-11-29
+Arkose	Arkose Toulouse	L'Union	-	FR	13 route de Lavaur, 31240 L'Union	b	https://arkose.com/toulouse	2026-11-29
+Arkose	Arkose Tours Nord	Tours	-	FR	15 avenue du Danemark, 37100 Tours	b	https://arkose.com/tours	2026-11-29
+Arkose	Arkose Tours Sud	Joué-lès-Tours	-	FR	2 rue Joseph-Cugnot, 37300 Joué-les-Tours	b	https://arkose.com/tours-sud	2026-11-29
+Block'Out	Block'Out Bordeaux	Bordeaux	-	FR	3 Rue Georges Barrès, 33300 Bordeaux	b	https://www.blockout.fr/bordeaux/	2026-11-29
+Block'Out	Block'Out Cergy	Osny	-	FR	9 Chaussée Jules César, 95520 Osny	b	https://www.blockout.fr/cergy/	2026-11-29
+Block'Out	Block'Out Evry	Lisses	-	FR	20-22 Rue du Cantal, 91090 Lisses	b	https://www.blockout.fr/evry/	2026-11-29
+Block'Out	Block'Out Lyon	Limonest	-	FR	1 Rue des Vergers, 69760 Limonest	b	https://www.blockout.fr/lyon/	2026-11-29
+Block'Out	Block'Out Metz	Augny	-	FR	601 Rue du Bois d'Orly, 57685 Augny	b	https://www.blockout.fr/metz/	2026-11-29
+Block'Out	Block'Out Nantes	Nantes	-	FR	27 Boulevard Bâtonnier Cholet, 44100 Nantes	b	https://www.blockout.fr/nantes/	2026-11-29
+Block'Out	Block'Out Paris	Saint-Ouen-sur-Seine	-	FR	50 Rue Ardoin, 93400 Saint-Ouen-sur-Seine	b	https://www.blockout.fr/paris/	2026-11-29
+Block'Out	Block'Out Reims	Reims	-	FR	33 Rue Jacques de la Giraudière, 51100 Reims	b	https://www.blockout.fr/reims/	2026-11-29
+Block'Out	Block'Out Rennes	Cesson-Sévigné	-	FR	1 Rue de Bray, 35510 Cesson-Sévigné	b	https://www.blockout.fr/rennes/	2026-11-29
+Block'Out	Block'Out Strasbourg	Strasbourg	-	FR	4 Rue Alexandre Dumas, 67200 Strasbourg	b	https://www.blockout.fr/strasbourg/	2026-11-29
+Block'Out	Block'Out Toulouse	Toulouse	-	FR	2 Rue de l'Égalité, 31200 Toulouse	b	https://www.blockout.fr/toulouse/	2026-11-29
+Block'Out	Block'Out Vitrolles	Vitrolles	-	FR	Chemin de la Bastide Blanche, Swen Park Bât F, 13127 Vitrolles	b	https://www.blockout.fr/vitrolles/	2026-11-29
+Climb Up	Climb Up Aix Bouc-Bel-Air	Bouc-Bel-Air	-	FR	Décathlon Village, Avenue des Chabauds, RN8, 13320 Bouc-Bel-Air	b,r	https://aix-boucbelair.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Aix Les Milles	Aix-en-Provence	-	FR	260 Rue Paul Langevin, 13290 Aix-en-Provence	b	https://aix-lesmilles.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Angers	Les Ponts-de-Cé	-	FR	Décathlon Village, 1 Boulevard Léo Lagrange, 49130 Les Ponts-de-Cé	b,r	https://angers-lespontsdece.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Aubagne	Aubagne	-	FR	250 Chemin du Merlançon, 13400 Aubagne	b,r	https://aubagne.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Aubervilliers	Aubervilliers	-	FR	111 Av. Victor Hugo, 93300 Aubervilliers	b,r	https://aubervilliers.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Bordeaux Eysines	Eysines	-	FR	2 Allée Maryse Hilsz, 33320 Eysines	b	https://bordeaux-eysines.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Bordeaux Mérignac	Mérignac	-	FR	Décathlon Village, 17 Avenue Pythagore, 33700 Mérignac	b,r	https://bordeaux-merignac.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Bordeaux Villenave	Villenave-d'Ornon	-	FR	32 Rue Jean Pages, 33140 Villenave-d'Ornon	b,r	https://bordeaux-villenave.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Brest	Brest	-	FR	Ateliers des Capucins, 27 Rue de Pontaniou, 29200 Brest	b,r	https://brest.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Caen	Caen	-	FR	Les rives de l'Orne, Avenue Pierre Mendès France, 14000 Caen	b,r	https://caen.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Cergy	Cergy	-	FR	13 Av. de la Plaine des Sports, ZAC Des Linandes, 95800 Cergy	b,r	https://cergy.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Chambéry	La Motte-Servolex	-	FR	Savoie Technolac, 10 Allée du Lac de Tignes, 73290 La Motte-Servolex	r	https://chambery.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Dijon	Dijon	-	FR	14 Impasse Boirac, 21000 Dijon	b,r	https://dijon.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Épinay	Épinay-sur-Seine	-	FR	8 Rue Henri Wallon, 93800 Épinay-sur-Seine	r	https://epinay.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Istres	Istres	-	FR	1 Av. Regis Huillier, 13800 Istres	b,r	https://istres.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Le Mans	Le Mans	-	FR	27 Av. du Panorama, 72100 Le Mans	b,r	https://lemans.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Lille Wambrechies	Wambrechies	-	FR	Parc d'activité de la Becquerelle, Avenue Saint-Pierre, 59118 Wambrechies	b,r	https://lille-wambrechies.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Lille Centre	Lille	-	FR	12 rue de la Riviérette, 59800 Lille	b,r	https://lille-centre.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Lille Lesquin	Lesquin	-	FR	890 rue Maurice Herzog, 59810 Lesquin	r	https://lille-lesquin.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Villeneuve-d'Ascq	Villeneuve-d'Ascq	-	FR	51 Rue Trémière, 59650 Villeneuve-d'Ascq	b,r	https://lille-villeneuvedascq.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Limoges	Limoges	-	FR	25 Rue de Douai, 87000 Limoges	b,r	https://limoges.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Lyon Confluence	Lyon	-	FR	112 Cours Charlemagne, 69002 Lyon	b,r	https://lyon-confluence.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Lyon Gerland	Lyon	-	FR	11 Rue Lortet, 69007 Lyon	b,r	https://lyon-gerland.climb-up.fr/	2026-11-29
+Climb Up	MRoc Laennec	Lyon	-	FR	Parc Bataille, 49 rue Président Krüger, 69008 Lyon	b	https://laennec.mroc.fr/	2026-11-29
+Climb Up	MRoc Part-Dieu	Lyon	-	FR	86 rue du Pensionnat, 69003 Lyon	b	https://partdieu.mroc.fr/	2026-11-29
+Climb Up	MRoc Villeurbanne	Villeurbanne	-	FR	52 rue Alexis Perroncel, 69100 Villeurbanne	b	https://villeurbanne.mroc.fr/	2026-11-29
+Climb Up	Climb Up Marseille La Valentine	Marseille	-	FR	4 Montée Commandant de Robien, 13011 Marseille	b	https://marseille-lavalentine.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Mulhouse Wittenheim	Wittenheim	-	FR	ZAC du Carreau, Rue des Mines Anna, 68270 Wittenheim	b,r	https://mulhouse-wittenheim.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Nancy	Maxéville	-	FR	Parc d'activité Lafayette, Rue Jean Jaurès, 54320 Maxéville	b,r	https://nancy.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Nîmes	Nîmes	-	FR	7 All. Boissy d'Anglas, 30000 Nîmes	b	https://nimes.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Orléans	Saran	-	FR	Allée de l'Orée de la Forêt, 45770 Saran	b,r	https://orleans.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Paris Porte d'Italie	Paris	-	FR	18 Avenue de la Porte d'Italie, 75013 Paris	b,r	https://paris-porteditalie.climb-up.fr/	2026-11-29
+Climb Up	Climb Up Saint-Étienne	Saint-Étienne	-	FR	19 allée Jean Lauer, 42000 Saint-Étienne	b,r	https://saint-etienne.climb-up.fr/	2026-11-29
+Vertical'Art	Vertical'Art Saint-Quentin-en-Yvelines	Montigny-le-Bretonneux	-	FR	10 Avenue André Marie Ampère, 78180 Montigny-le-Bretonneux	b	https://montigny.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Rungis	Rungis	-	FR	113 rue des Solets, 94150 Rungis	b	https://rungis.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Nantes	Nantes	-	FR	1 rue d'Athènes, 44300 Nantes	b	https://nantes.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Toulon La Valette	La Valette-du-Var	-	FR	Avenue Lavoisier, 83160 La Valette-du-Var	b	https://toulon.vertical-art.fr	2026-11-29
+Vertical'Art	Vertical'Art Toulon Six-Fours	Six-Fours-les-Plages	-	FR	122 Chemin des Négadoux, 83140 Six-Fours-les-Plages	b	https://toulon-ouest.vertical-art.fr	2026-11-29
+Vertical'Art	Vertical'Art Le Mans	Le Mans	-	FR	30 boulevard d'Estienne d'Orves, 72100 Le Mans	b	https://lemans.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Grenoble	Saint-Martin-d'Hères	-	FR	41 rue des Glairons, 38400 Saint-Martin-d'Hères	b	https://grenoble.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Orléans	Saint-Jean-de-la-Ruelle	-	FR	Avenue Pierre Mendès France, 45140 Saint-Jean-de-la-Ruelle	b	https://orleans.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Dijon	Chenôve	-	FR	17 rue Nicolas Cugnot, 21300 Chenôve	b	https://dijon.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Brest	Gouesnou	-	FR	8 Av. Baron Lacrosse, 29850 Gouesnou	b	https://brest.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Dunkerque	Dunkerque	-	FR	1 Av. Jean Monnet, 59640 Dunkerque	b	https://dunkerque.vertical-art.fr/	2026-11-29
+Vertical'Art	Vertical'Art Lens Liévin	Liévin	-	FR	225 rue Blaise Pascal, 62800 Liévin	b	https://lens-lievin.vertical-art.fr/	2026-11-29
+9 Degrees	9 Degrees Alexandria	Alexandria	NSW	AU	Building 3/85 O'Riordan St, Alexandria NSW 2015	-	https://9degrees.com.au/locations	2026-11-29
+9 Degrees	9 Degrees Waterloo	Waterloo	NSW	AU	21 Danks St, Waterloo NSW 2017	-	https://9degrees.com.au/locations	2026-11-29
+9 Degrees	9 Degrees Chatswood	Chatswood	NSW	AU	7/372 Eastern Valley Way, Chatswood NSW 2067	-	https://9degrees.com.au/locations	2026-11-29
+9 Degrees	9 Degrees Parramatta	Rydalmere	NSW	AU	Unit 11, 38-46 South St, Rydalmere NSW 2116	-	https://9degrees.com.au/locations	2026-11-29
+9 Degrees	9 Degrees Enoggera	Enoggera	QLD	AU	72 Pickering St, Enoggera QLD 4051	-	https://9degrees.com.au/locations	2026-11-29
+9 Degrees	9 Degrees Morningside	Morningside	QLD	AU	3/500 Lytton Rd, Morningside QLD 4170	-	https://9degrees.com.au/locations	2026-11-29
+Boulder Lab	Boulder Lab Ferntree Gully	Ferntree Gully	VIC	AU	8/1821 Ferntree Gully Road	b	https://boulderlab.com.au/	2026-11-29
+Boulder Lab	Boulder Lab Clayton South	Clayton South	VIC	AU	1418a Centre Rd	b	https://boulderlab.com.au/	2026-11-29
+Boulder Lab	Boulder Lab Brunswick	Brunswick	VIC	AU	260-266 Barkly Street	b	https://boulderlab.com.au/	2026-11-29
+PUMP	B-PUMP Tokyo (Akihabara)	Tokyo	-	JP	-	b	https://pump-climbing.com/gym/akiba/	2026-11-29
+PUMP	B-PUMP Ogikubo	Tokyo	-	JP	-	b	https://pump-climbing.com/gym/bpump/	2026-11-29
+PUMP	B-PUMP Yokohama	Yokohama	-	JP	-	-	https://pump-climbing.com/gym/bpump2/	2026-11-29
+PUMP	PUMP1 Kawaguchi	Kawaguchi	-	JP	-	-	https://pump-climbing.com/gym/pump1/	2026-11-29
+PUMP	PUMP2 Kawasaki	Kawasaki	-	JP	-	b,r	https://pump-climbing.com/gym/pump2/	2026-11-29
+Camp5	Camp5 1 Utama	Petaling Jaya	-	MY	-	-	https://www.camp5.com/1utama/	2026-11-29
+Camp5	Camp5 KL Eco City	Kuala Lumpur	-	MY	KL Eco City Mall	b,r	https://www.camp5.com/ecocity/	2026-11-29
+Camp5	Camp5 Utropolis	Shah Alam	-	MY	Utropolis Marketplace, Glenmarie, Shah Alam	b	https://www.camp5.com/utropolis/	2026-11-29
+Camp5	Camp5 Paradigm	Johor Bahru	-	MY	Paradigm Mall	-	https://www.camp5.com/paradigm/	2026-11-29
+Camp5	Camp5 Jumpa	Kuala Lumpur	-	MY	Sungei Wang Plaza	b,t,l	https://www.camp5.com/jumpa/	2026-11-29
+Camp5	Camp5 KL East	Kuala Lumpur	-	MY	-	b,t,l	https://www.camp5.com/kleast/	2026-11-29
