@@ -2,6 +2,8 @@ package com.studiovektor.dynomark.wear
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -17,6 +19,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.util.UUID
+
+private const val RECHECK_MS = 15_000L
 
 // Same grades and outcomes as the phone app (src/lib/grades.ts) and the Apple Watch app.
 val boulderGrades = listOf("V0", "V1", "V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V10", "V11", "V12+")
@@ -144,17 +148,33 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
         context = PhoneContext.parse(prefs.getString("context", null))
     }
 
-    fun start() {
-        data.addListener(this)
+    // A context update can be missed if Play services restarts on the watch: while climbs wait, look again.
+    private val recheck = Handler(Looper.getMainLooper())
+    private val recheckTask = object : Runnable {
+        override fun run() {
+            if (unsynced.isNotEmpty()) readContext()
+            recheck.postDelayed(this, RECHECK_MS)
+        }
+    }
+
+    private fun readContext() {
         data.getDataItems(Uri.Builder().scheme("wear").path(Paths.CONTEXT).build()).addOnSuccessListener { buf ->
             for (item in buf) receive(DataMapItem.fromDataItem(item).dataMap.getString("json"))
             buf.release()
         }
+    }
+
+    fun start() {
+        data.addListener(this)
+        readContext()
         // Anything the phone hasn't confirmed: send again (the phone ignores duplicates).
         for (c in unsynced) put(c.item())
+        recheck.removeCallbacks(recheckTask)
+        recheck.postDelayed(recheckTask, RECHECK_MS)
     }
 
     fun stop() {
+        recheck.removeCallbacks(recheckTask)
         data.removeListener(this)
     }
 
