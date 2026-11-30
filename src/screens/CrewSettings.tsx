@@ -9,7 +9,7 @@ import { Button, Card, Empty, H1, IconButton, Label, Sheet, Toggle, inputCls } f
 import { useToast } from '../components/Toast';
 import { navigate } from '../lib/router';
 import { useStore } from '../store/Store';
-import { shrinkPhoto, squarePhoto } from '../lib/image';
+import { CrewPhotoButtons } from '../crew/CrewPhoto';
 import { Capacitor } from '@capacitor/core';
 
 export function CrewSettings() {
@@ -30,12 +30,6 @@ export function CrewSettings() {
   const L = crew.local;
   const homeGyms = Array.from(new Set([me.homeGym ?? '', ...[data.settings.currentGymId, ...data.settings.favorites, ...data.sessions.map((s) => s.gymId)].map((id) => gymById(id)?.name ?? '')].filter(Boolean))).map((n) => n.slice(0, 60)).slice(0, 25);
 
-  const putPhoto = async (make: () => Promise<string | null>) => {
-    setBusy(true);
-    try { const p = await make(); await api.setPhoto(p); await crew.loadPhotos(); toast(p ? 'Your crew can see your photo' : 'Photo removed'); }
-    catch { toast("Couldn't update the photo. Try again."); }
-    finally { setBusy(false); }
-  };
   const signOut = async () => { await api.signOut(); crew.forget(); toast('Signed out of Crew'); navigate('/'); };
   const del = async () => {
     setBusy(true);
@@ -61,12 +55,8 @@ export function CrewSettings() {
       </Card>
       {crew.photos && (
         <section className="flex flex-col gap-2.5 rounded-[18px] border border-line bg-surface p-3.5">
-          <span className="flex flex-col gap-0.5"><b className="text-[15px]">Your crew photo</b><span className="text-xs leading-snug text-muted">{crew.photos[me.id] ? 'Only your accepted friends see it. Remove it anytime.' : 'Optional. Only your accepted friends see it; without one they see your initials.'}</span></span>
-          <div className="flex flex-wrap gap-2">
-            {data.user.photo && !crew.photos[me.id] && <Button size="sm" variant="primary" disabled={busy} onClick={() => void putPhoto(() => shrinkPhoto(data.user.photo!))}>Use my profile photo</Button>}
-            <label className="relative inline-flex min-h-10 cursor-pointer items-center justify-center rounded-2xl border border-line bg-surface-2 px-3 text-[13px] font-semibold">{crew.photos[me.id] ? 'Change photo' : 'Choose a photo'}<input type="file" accept="image/*" className="sr-only-input" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void putPhoto(async () => shrinkPhoto(await squarePhoto(f))); }} /></label>
-            {crew.photos[me.id] && <Button size="sm" variant="danger" disabled={busy} onClick={() => void putPhoto(async () => null)}>Remove photo</Button>}
-          </div>
+          <b className="text-[15px]">Your crew photo</b>
+          <CrewPhotoButtons />
         </section>
       )}
       <div className="flex flex-col gap-1.5">
