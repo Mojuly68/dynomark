@@ -1,0 +1,15 @@
+# Upload as .htaccess in public_html/gyms/ on dynomark-app.com, next to version.json, index.json and c/.
+# The app reads these files from its own origin (capacitor://localhost), so it needs the CORS header.
+Options -Indexes
+AddType application/json .json
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+  Header set X-Robots-Tag "noindex"
+  # The app adds ?v= to the big files; version.json must always be fresh.
+  <FilesMatch "\.json$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  <FilesMatch "^version\.json$">
+    Header set Cache-Control "no-cache, max-age=0"
+  </FilesMatch>
+</IfModule>
