@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, registerPlugin } from '@capacitor/core';
 
 /** True inside the iOS/Android app built with Capacitor (TestFlight), false in a browser or Home Screen web app. */
 export const isNative = () => Capacitor.isNativePlatform();
@@ -35,7 +35,11 @@ export async function syncStatusBar(theme: 'dark' | 'light') {
   if (!isNative()) return;
   const { StatusBar, Style } = await import('@capacitor/status-bar');
   await StatusBar.setStyle({ style: theme === 'dark' ? Style.Dark : Style.Light }).catch(() => undefined);
+  // Android: the bars' background and the navigation bar's icons follow the app's theme, not the phone's.
+  if (Capacitor.getPlatform() === 'android') await AppTheme.set({ dark: theme === 'dark' }).catch(() => undefined);
 }
+
+const AppTheme = registerPlugin<{ set(o: { dark: boolean }): Promise<void> }>('AppTheme');
 
 /** A short tap of the phone's haptic engine (native app only; silent elsewhere). */
 export async function haptic(kind: 'light' | 'success') {

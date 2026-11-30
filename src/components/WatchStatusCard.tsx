@@ -18,14 +18,11 @@ export function WatchStatusCard() {
     return () => { on = false; clearInterval(t); };
   }, []);
   if (!WATCH_ON) return null;
+  // Android: the Wear OS app isn't on Google Play yet, so only people who have it see this.
+  if (ANDROID && !s?.installed) return null;
   const line = s === undefined ? 'Checking…'
     : s === null ? 'The watch link isn’t available in this build.'
-    : ANDROID ? (
-      !s.supported ? 'This phone can’t connect to a Wear OS watch (Google Play services is missing).'
-      : !s.paired ? 'No Wear OS watch connected to this phone.'
-      : !s.installed ? 'DYNOMARK isn’t on your watch yet: open the Play Store on your watch, find DYNOMARK and install it.'
-      : 'Connected. Climbs you log on the watch land in your log here.'
-    )
+    : ANDROID ? (!s.paired ? 'No Wear OS watch connected to this phone right now.' : 'Connected. Climbs you log on the watch land in your log here.')
     : !s.supported ? 'This iPhone can’t pair with an Apple Watch.'
     : !s.paired ? 'No Apple Watch paired with this iPhone.'
     : !s.installed ? 'DYNOMARK isn’t on your watch yet: open the Watch app, find DYNOMARK and tap Install.'
