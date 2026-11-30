@@ -147,6 +147,8 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
     /** Climbs logged on this watch that the phone hasn't confirmed yet. */
     val unsynced = mutableStateListOf<WatchClimb>()
     var localStart by mutableStateOf<Long?>(null); private set
+    /** When End was last pressed here. The phone's context can be older than that until its app next opens. */
+    private var endedAt by mutableStateOf(0L)
 
     private var pickedGradeOnce = false
 
@@ -157,6 +159,7 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
         } catch (_: Exception) { /* start clean */ }
         val t = prefs.getLong("localStart", 0L)
         if (t > 0 && System.currentTimeMillis() - t < 12 * 3600_000L) localStart = t
+        endedAt = prefs.getLong("endedAt", 0L)
         context = PhoneContext.parse(prefs.getString("context", null))
     }
 
@@ -207,13 +210,17 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
         val i = (if (k == ClimbKind.Boulder) boulderGrades else routeGrades).indexOf(grade)
         return if (i >= 0) labelsFor(k)[i] else grade
     }
-    val sessionStart: Long? get() = context?.sessionStart ?: localStart
-    val sends: Int get() = (context?.sends ?: 0) + unsynced.count { it.isSend }
-    val climbs: Int get() = (context?.climbs ?: 0) + unsynced.size
+    /** The phone's session, unless it's the one already ended on this watch. */
+    private val phoneSession: Long? get() = context?.sessionStart?.takeIf { it > endedAt }
+    private val phoneCounts: Boolean get() = context?.sessionStart == null || phoneSession != null
+    private val current: List<WatchClimb> get() = unsynced.filter { it.at > endedAt }
+    val sessionStart: Long? get() = phoneSession ?: localStart
+    val sends: Int get() = (if (phoneCounts) context?.sends ?: 0 else 0) + current.count { it.isSend }
+    val climbs: Int get() = (if (phoneCounts) context?.climbs ?: 0 else 0) + current.size
     val top: String?
         get() {
-            var best = context?.top
-            for (c in unsynced) if (c.isSend && c.kind == "boulder") {
+            var best = if (phoneCounts) context?.top else null
+            for (c in current) if (c.isSend && c.kind == "boulder") {
                 if (boulderGrades.indexOf(c.grade) > (best?.let { boulderGrades.indexOf(it) } ?: -1)) best = c.grade
             }
             return best?.let { shown(it, ClimbKind.Boulder.key) }
@@ -277,6 +284,7 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
         // "at": the session ends when End was pressed, not when the phone app next opens.
         put(JSONObject().put("kind", "end").put("id", "e-" + UUID.randomUUID().toString()).put("at", Instant.ofEpochMilli(System.currentTimeMillis()).toString()))
         localStart = null
+        endedAt = System.currentTimeMillis()
         save()
     }
 
@@ -292,6 +300,7 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
         prefs.edit()
             .putString("unsynced", JSONArray(unsynced.map { it.toJson() }).toString())
             .putLong("localStart", localStart ?: 0L)
+            .putLong("endedAt", endedAt)
             .apply()
     }
 
@@ -300,7 +309,7 @@ class WatchModel(app: Context) : DataClient.OnDataChangedListener {
         context = ctx
         prefs.edit().putString("context", json).apply()
         unsynced.removeAll { it.id in ctx.watchIds }
-        if (ctx.sessionStart != null) localStart = null
+        if (phoneSession != null) localStart = null
         save()
     }
 
