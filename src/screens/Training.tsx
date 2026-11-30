@@ -1,41 +1,36 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, Plus, Search, Timer, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Pencil, Plus, Timer, Trash2, X } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { useNow } from '../components/Layout';
 import { ChartTip } from '../components/charts';
-import { Button, Card, Chip, DemoBadge, Empty, H1, H2, IconButton, Segmented, Sheet, cx, inputCls } from '../components/ui';
-import { CATEGORY_LABEL } from '../data/exercises';
-import { addExercise, discardTraining, finishTraining, saveRoutine, deleteRoutine, startTraining, updateTraining } from '../store/actions';
+import { Button, Card, DemoBadge, Empty, H1, H2, IconButton, Segmented, Sheet, cx, inputCls } from '../components/ui';
+import { EntryEditor, ExerciseInfoSheet, ExercisePicker, setSummary } from '../components/WorkoutParts';
+import { ExerciseThumb } from '../components/ExerciseArt';
+import { deleteRoutine, deleteTraining, discardTraining, finishTraining, replaceTraining, saveRoutine, startTraining, uid, updateRoutine, updateTraining } from '../store/actions';
 import { climbingWeekly, pearson, trainingWeekly } from '../lib/stats';
-import { fmtClock, fmtDay, fmtDayYear, fmtDuration } from '../lib/dates';
+import { fmtClock, fmtDay, fmtDayYear, fmtDuration, toLocalInput } from '../lib/dates';
 import { gradeLabel } from '../lib/grades';
 import { usePalette } from '../lib/theme';
 import { LoadCalculator } from '../components/LoadCalculator';
 import { isHang, pctBodyWeight, toKg } from '../lib/load';
 import { haptic } from '../lib/native';
-import type { Exercise, ExerciseCategory, ExerciseKind, TrainingEntry, TrainingSession, TrainingSet } from '../types';
+import type { Exercise, Routine, TrainingEntry, TrainingSession } from '../types';
 import { LockLabel, usePro, useUpsell } from '../lib/pro';
-
-const KIND_LABEL: Record<ExerciseKind, string> = { weight_reps: 'Weight × reps', weight_time: 'Added weight × time', reps: 'Reps', time: 'Time' };
-
-function setSummary(e: TrainingEntry, ex: Exercise | undefined, unit: string) {
-  const done = e.sets.filter((s) => s.done || s.reps != null || s.seconds != null);
-  if (!done.length || !ex) return '—';
-  return done.map((s) => {
-    const w = s.weight ? (s.weight > 0 ? '+' : '−') + Math.abs(s.weight) + ' ' + unit + ' × ' : ex.kind === 'weight_reps' || ex.kind === 'weight_time' ? 'BW × ' : '';
-    return w + (ex.kind === 'time' || ex.kind === 'weight_time' ? (s.seconds ?? 0) + 's' : (s.reps ?? 0));
-  }).join(', ');
-}
 
 export function Training() {
   const { data } = useStore();
   const active = data.activeTrainingId ? data.training.find((t) => t.id === data.activeTrainingId) : undefined;
-  return active ? <Workout t={active} /> : <Overview />;
+  const [editId, setEditId] = useState<string | null>(null);
+  const editing = editId ? data.training.find((t) => t.id === editId) : undefined;
+  useEffect(() => { window.scrollTo(0, 0); }, [editId, active?.id]);
+  if (active) return <Workout t={active} />;
+  if (editing) return <EditWorkout key={editing.id} t={editing} onClose={() => setEditId(null)} />;
+  return <Overview onEdit={setEditId} />;
 }
 
-function Overview() {
+function Overview({ onEdit }: { onEdit: (id: string) => void }) {
   const { data, update, replace } = useStore();
   const toast = useToast();
   const p = usePalette();
@@ -43,9 +38,8 @@ function Overview() {
   const exById = useMemo(() => new Map(data.exercises.map((e) => [e.id, e])), [data.exercises]);
   const done = data.training.filter((t) => t.endedAt).slice().sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   const [openId, setOpenId] = useState<string | null>(null);
-  const [routineSheet, setRoutineSheet] = useState(false);
-  const [rName, setRName] = useState('');
-  const [rEx, setREx] = useState<string[]>([]);
+  const [routine, setRoutine] = useState<Routine | null>(null); // id '' = new
+  const [info, setInfo] = useState<Exercise | null>(null);
   const trainedIds = Array.from(new Set(done.flatMap((t) => t.entries.map((e) => e.exerciseId))));
   const [exId, setExId] = useState(trainedIds.includes('ex-maxhang') ? 'ex-maxhang' : trainedIds[0] ?? '');
   const [climbType, setClimbType] = useState<'boulder' | 'route'>('boulder');
@@ -94,14 +88,16 @@ function Overview() {
       </header>
 
       <section className="flex flex-col gap-2.5" aria-labelledby="rt-h">
-        <H2 id="rt-h" right={<button className="text-[13px] font-semibold text-route" onClick={() => { setRName(''); setREx([]); setRoutineSheet(true); }}>New routine</button>}>Routines</H2>
+        <H2 id="rt-h" right={<button className="text-[13px] font-semibold text-route" onClick={() => setRoutine({ id: '', name: '', exerciseIds: [] })}>New routine</button>}>Routines</H2>
         <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           {data.routines.map((r) => (
             <div key={r.id} className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-3.5">
               <div className="flex items-start gap-2">
                 <span className="flex-1 font-display text-[17px] font-extrabold">{r.name}</span>
+                <IconButton label={'Edit routine ' + r.name} className="h-9 w-9 bg-transparent text-muted" onClick={() => setRoutine(r)}><Pencil size={15} aria-hidden="true" /></IconButton>
                 <IconButton label={'Delete routine ' + r.name} className="h-9 w-9 bg-transparent text-muted" onClick={() => { update((d) => deleteRoutine(d, r.id)); toast('Deleted routine ' + r.name, { label: 'Undo', onClick: () => update((d) => ({ ...d, routines: [...d.routines, r] })) }); }}><Trash2 size={15} aria-hidden="true" /></IconButton>
               </div>
+              <span className="flex gap-1.5">{r.exerciseIds.slice(0, 5).map((id, i) => { const x = exById.get(id); return x ? <button key={id + i} type="button" aria-label={'How to do ' + x.name} onClick={() => setInfo(x)}><ExerciseThumb id={id} size={44} /></button> : null; })}</span>
               <span className="text-xs text-muted">{r.exerciseIds.map((id) => exById.get(id)?.name ?? 'Exercise').join(' · ')}</span>
               <Button size="sm" variant="secondary" className="mt-auto" onClick={() => start(r.id)}>Start</Button>
             </div>
@@ -175,35 +171,34 @@ function Overview() {
               <ChevronDown size={18} className={cx('transition-transform', openId === t.id && 'rotate-180')} aria-hidden="true" />
             </button>
             {openId === t.id && (
-              <ul className="anim-fade m-0 flex list-none flex-col gap-1.5 px-3.5 pb-3 pt-0">
-                {t.entries.map((e) => <li key={e.id} className="flex flex-col text-sm"><b>{exById.get(e.exerciseId)?.name}</b><span className="font-mono text-xs text-muted">{setSummary(e, exById.get(e.exerciseId), unit)}</span></li>)}
-              </ul>
+              <div className="anim-fade flex flex-col gap-3 px-3.5 pb-3.5">
+                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  {t.entries.map((e) => <li key={e.id} className="flex items-center gap-2.5 text-sm"><ExerciseThumb id={e.exerciseId} size={40} /><span className="flex min-w-0 flex-col"><b>{exById.get(e.exerciseId)?.name ?? 'Exercise'}</b><span className="font-mono text-xs text-muted">{setSummary(e, exById.get(e.exerciseId), unit)}</span></span></li>)}
+                </ul>
+                <div className="flex gap-2">
+                  <Button size="sm" variant="secondary" className="flex-1" onClick={() => onEdit(t.id)}><Pencil size={15} aria-hidden="true" />Edit workout</Button>
+                  <Button size="sm" variant="danger" onClick={() => { update((d) => deleteTraining(d, t.id)); toast('Deleted ' + t.name, { label: 'Undo', onClick: () => update((d) => ({ ...d, training: [...d.training, t].sort((a, b) => a.startedAt.localeCompare(b.startedAt)) })) }); }}><Trash2 size={15} aria-hidden="true" />Delete</Button>
+                </div>
+              </div>
             )}
           </div>
         ))}
       </section>
 
-      <Sheet open={routineSheet} onClose={() => setRoutineSheet(false)} title="New routine" footer={<Button variant="primary" className="w-full" disabled={!rName.trim() || rEx.length === 0} onClick={() => { update((d) => saveRoutine(d, rName.trim(), rEx)); setRoutineSheet(false); toast('Saved routine ' + rName.trim()); }}>Save routine</Button>}>
-        <label className="flex flex-col gap-1.5 text-[13px] text-muted">Name<input className={inputCls} value={rName} onChange={(e) => setRName(e.target.value)} placeholder="e.g. Tuesday board" /></label>
-        <span className="text-[13px] text-muted">Exercises, in order ({rEx.length} picked)</span>
-        <div className="flex flex-wrap gap-2">
-          {data.exercises.map((e) => <Chip key={e.id} selected={rEx.includes(e.id)} onClick={() => setREx(rEx.includes(e.id) ? rEx.filter((x) => x !== e.id) : [...rEx, e.id])}>{e.name}</Chip>)}
-        </div>
-      </Sheet>
+      <RoutineSheet key={routine ? routine.id || 'new' : 'none'} routine={routine} onClose={() => setRoutine(null)} />
+      <ExerciseInfoSheet ex={info} onClose={() => setInfo(null)} />
     </div>
   );
 }
 
 function Workout({ t }: { t: TrainingSession }) {
-  const { data, update, replace } = useStore();
+  const { data, update } = useStore();
   const toast = useToast();
   const now = useNow(250);
   const unit = data.settings.units;
   const exById = useMemo(() => new Map(data.exercises.map((e) => [e.id, e])), [data.exercises]);
   const [rest, setRest] = useState<{ end: number; total: number } | null>(null);
   const [picker, setPicker] = useState(false);
-  const [q, setQ] = useState('');
-  const [custom, setCustom] = useState<{ name: string; category: ExerciseCategory; kind: ExerciseKind; rest: number } | null>(null);
   const [confirm, setConfirm] = useState<'discard' | null>(null);
   const remaining = rest ? Math.max(0, Math.ceil((rest.end - now) / 1000)) : 0;
 
@@ -227,15 +222,12 @@ function Workout({ t }: { t: TrainingSession }) {
   };
   const upd = (fn: (x: TrainingSession) => TrainingSession) => update((d) => updateTraining(d, t.id, fn));
   const updEntry = (eid: string, fn: (e: TrainingEntry) => TrainingEntry) => upd((x) => ({ ...x, entries: x.entries.map((e) => (e.id === eid ? fn(e) : e)) }));
-  const updSet = (eid: string, i: number, patch: Partial<TrainingSet>) => updEntry(eid, (e) => ({ ...e, sets: e.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   const addEntry = (ex: Exercise) => {
     const prev = prevFor(ex.id);
-    upd((x) => ({ ...x, entries: [...x.entries, { id: 'te-' + Date.now().toString(36), exerciseId: ex.id, sets: prev ? prev.sets.map((s) => ({ ...s, done: false })) : [{ done: false }, { done: false }, { done: false }] }] }));
-    setPicker(false); setQ('');
+    upd((x) => ({ ...x, entries: [...x.entries, { id: uid('te'), exerciseId: ex.id, sets: prev ? prev.sets.map((s) => ({ ...s, done: false })) : [{ done: false }, { done: false }, { done: false }] }] }));
   };
   const doneSets = t.entries.reduce((s, e) => s + e.sets.filter((x) => x.done).length, 0);
   const allSets = t.entries.reduce((s, e) => s + e.sets.length, 0);
-  const lib = data.exercises.filter((e) => !q.trim() || e.name.toLowerCase().includes(q.trim().toLowerCase()) || CATEGORY_LABEL[e.category].toLowerCase().includes(q.trim().toLowerCase()));
 
   const finish = () => {
     if (doneSets === 0) { toast('Tick at least one set, or discard the workout'); return; }
@@ -259,45 +251,13 @@ function Workout({ t }: { t: TrainingSession }) {
       {t.entries.map((e) => {
         const ex = exById.get(e.exerciseId);
         if (!ex) return null;
-        const prev = prevFor(ex.id);
-        const weighted = ex.kind === 'weight_reps' || ex.kind === 'weight_time';
-        const timed = ex.kind === 'time' || ex.kind === 'weight_time';
-        const hang = isHang(ex);
-        const bw = data.user.weightKg;
         return (
-          <section key={e.id} className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-3.5" aria-label={ex.name}>
-            <div className="flex items-start gap-2">
-              <div className="flex flex-1 flex-col"><h2 className="m-0 text-base font-bold text-route">{ex.name}</h2><span className="text-xs text-muted">{CATEGORY_LABEL[ex.category]} · rest {fmtClock(ex.defaultRest)}{prev ? ' · last: ' + setSummary(prev, ex, unit) : ''}</span></div>
-              <IconButton label={'Remove ' + ex.name} className="h-10 w-10 text-muted" onClick={() => upd((x) => ({ ...x, entries: x.entries.filter((y) => y.id !== e.id) }))}><Trash2 size={16} aria-hidden="true" /></IconButton>
-            </div>
-            <div className="grid grid-cols-[28px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-1.5 text-[11px] uppercase tracking-[0.06em] text-muted">
-              <span>Set</span><span>Previous</span><span className="text-center">{weighted ? '+' + unit : '—'}</span><span className="text-center">{timed ? 'sec' : 'reps'}</span><span />
-            </div>
-            {e.sets.map((s, i) => {
-              const ps = prev?.sets[i];
-              return (
-                <div key={i} className={cx('grid grid-cols-[28px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-1.5 rounded-xl py-0.5', s.done && 'bg-accent/10')}>
-                  <span className="text-center font-mono text-sm font-bold">{i + 1}</span>
-                  <span className="truncate font-mono text-xs text-muted">{ps ? (weighted ? (ps.weight ? (ps.weight > 0 ? '+' : '−') + Math.abs(ps.weight) : 'BW') + ' × ' : '') + (timed ? (ps.seconds ?? 0) + 's' : ps.reps ?? 0) : '—'}</span>
-                  <input aria-label={'Set ' + (i + 1) + (hang ? ' added weight, negative for assisted' : ' added weight')} disabled={!weighted} type="number" inputMode={hang ? 'text' : 'decimal'} min={hang ? undefined : 0} value={weighted ? s.weight ?? '' : ''} placeholder={weighted ? '0' : '—'} onChange={(ev) => { const v = ev.target.value; if (v === '' || v === '-') { updSet(e.id, i, { weight: undefined }); return; } const n = Number(v); if (Number.isFinite(n)) updSet(e.id, i, { weight: hang ? n : Math.max(0, n) }); }} className="h-10 w-full rounded-[10px] border border-line bg-bg text-center font-mono text-base font-bold text-ink disabled:opacity-40" />
-                  <input aria-label={'Set ' + (i + 1) + (timed ? ' seconds' : ' reps')} type="number" inputMode="numeric" min={0} value={(timed ? s.seconds : s.reps) ?? ''} placeholder="0" onChange={(ev) => updSet(e.id, i, timed ? { seconds: ev.target.value === '' ? undefined : Math.max(0, Number(ev.target.value)) } : { reps: ev.target.value === '' ? undefined : Math.max(0, Number(ev.target.value)) })} className="h-10 w-full rounded-[10px] border border-line bg-bg text-center font-mono text-base font-bold text-ink" />
-                  <button aria-pressed={s.done} aria-label={(s.done ? 'Undo set ' : 'Complete set ') + (i + 1)} onClick={() => { updSet(e.id, i, { done: !s.done }); if (!s.done) void haptic('light'); if (!s.done) setRest({ end: Date.now() + ex.defaultRest * 1000, total: ex.defaultRest }); }} className={cx('flex h-10 w-11 items-center justify-center rounded-[10px]', s.done ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted')}>
-                    <Check size={18} strokeWidth={3} aria-hidden="true" />
-                  </button>
-                </div>
-              );
-            })}
-            {hang && (
-              <p className="m-0 font-mono text-xs text-muted">{bw == null
-                ? 'Add your weight in Profile to see % body weight. Negative weight = pulley or band.'
-                : '% body weight: ' + e.sets.map((s) => Math.round(pctBodyWeight(bw, toKg(s.weight ?? 0, unit))) + '%').join(' · ')}</p>
-            )}
-            <div className="flex gap-2">
-              <Button size="sm" variant="secondary" className="flex-1" onClick={() => updEntry(e.id, (x) => ({ ...x, sets: [...x.sets, { ...(x.sets.at(-1) ?? {}), done: false }] }))}>+ Add set</Button>
-              {e.sets.length > 1 && <Button size="sm" variant="ghost" onClick={() => updEntry(e.id, (x) => ({ ...x, sets: x.sets.slice(0, -1) }))}>Remove last</Button>}
-            </div>
-            <input aria-label={'Notes for ' + ex.name} value={e.notes ?? ''} onChange={(ev) => updEntry(e.id, (x) => ({ ...x, notes: ev.target.value }))} placeholder="Notes (edge, grip, how it felt)" className="min-h-10 rounded-[10px] border border-transparent bg-transparent px-1 text-base text-ink placeholder:text-muted focus:border-line" />
-          </section>
+          <EntryEditor
+            key={e.id} e={e} ex={ex} prev={prevFor(ex.id)} live bw={data.user.weightKg} unit={unit}
+            onChange={(fn) => updEntry(e.id, fn)}
+            onRemove={() => upd((x) => ({ ...x, entries: x.entries.filter((y) => y.id !== e.id) }))}
+            onSetDone={(done) => { if (done) { void haptic('light'); setRest({ end: Date.now() + ex.defaultRest * 1000, total: ex.defaultRest }); } }}
+          />
         );
       })}
 
@@ -317,34 +277,125 @@ function Workout({ t }: { t: TrainingSession }) {
         </div>
       )}
 
-      <Sheet open={picker} onClose={() => { setPicker(false); setCustom(null); }} title={custom ? 'Custom exercise' : 'Add exercise'} footer={custom ? <Button variant="primary" className="w-full" disabled={!custom.name.trim()} onClick={() => { const r = addExercise(data, { name: custom.name.trim(), category: custom.category, kind: custom.kind, defaultRest: custom.rest }); replace(r.data); setCustom(null); addEntry(r.exercise); toast('Created ' + r.exercise.name); }}>Create and add</Button> : undefined}>
-        {custom ? (
-          <>
-            <label className="flex flex-col gap-1.5 text-[13px] text-muted">Name<input className={inputCls} value={custom.name} onChange={(e) => setCustom({ ...custom, name: e.target.value })} placeholder="e.g. One-arm lock-offs" /></label>
-            <label className="flex flex-col gap-1.5 text-[13px] text-muted">Category
-              <select className={inputCls} value={custom.category} onChange={(e) => setCustom({ ...custom, category: e.target.value as ExerciseCategory })}>{Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-[13px] text-muted">What you track
-              <select className={inputCls} value={custom.kind} onChange={(e) => setCustom({ ...custom, kind: e.target.value as ExerciseKind })}>{Object.entries(KIND_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-[13px] text-muted">Rest between sets (seconds)<input type="number" min={0} max={900} className={inputCls} value={custom.rest} onChange={(e) => setCustom({ ...custom, rest: Math.max(0, Math.min(900, Number(e.target.value) || 0)) })} /></label>
-          </>
-        ) : (
-          <>
-            <label className="relative block"><span className="sr-only">Search exercises</span><Search size={18} className="pointer-events-none absolute left-3.5 top-[15px] text-muted" aria-hidden="true" /><input type="search" className={cx(inputCls, 'pl-10')} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search exercises" /></label>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {lib.map((e) => (
-                <li key={e.id}><button onClick={() => addEntry(e)} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-2"><span className="flex flex-1 flex-col"><b className="text-sm">{e.name}{e.custom ? ' · custom' : ''}</b><span className="text-xs text-muted">{CATEGORY_LABEL[e.category]} · {KIND_LABEL[e.kind]}</span></span><Plus size={18} aria-hidden="true" /></button></li>
-              ))}
-            </ul>
-            <Button variant="secondary" onClick={() => setCustom({ name: q.trim(), category: 'fingers', kind: 'weight_reps', rest: 120 })}>Create custom exercise</Button>
-          </>
-        )}
-      </Sheet>
+      <ExercisePicker open={picker} onClose={() => setPicker(false)} onPick={addEntry} />
 
       <Sheet open={confirm === 'discard'} onClose={() => setConfirm(null)} title="Discard workout?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Keep going</Button><Button variant="danger" className="flex-1" onClick={() => { update((d) => discardTraining(d)); setConfirm(null); toast('Workout discarded'); }}><X size={16} aria-hidden="true" />Discard</Button></div>}>
         <p className="m-0 text-sm text-muted">The {doneSets} completed sets in this workout won’t be saved.</p>
       </Sheet>
     </div>
+  );
+}
+
+const MIN = 60000;
+const move = <T,>(list: T[], i: number, to: number) => { const a = list.slice(); const [x] = a.splice(i, 1); a.splice(to, 0, x); return a; };
+
+/** Change a finished workout: name, date, length, exercises and sets. Nothing is saved until Save. */
+function EditWorkout({ t, onClose }: { t: TrainingSession; onClose: () => void }) {
+  const { data, update } = useStore();
+  const toast = useToast();
+  const unit = data.settings.units;
+  const exById = useMemo(() => new Map(data.exercises.map((e) => [e.id, e])), [data.exercises]);
+  const [draft, setDraft] = useState<TrainingSession>(t);
+  const [when, setWhen] = useState(toLocalInput(new Date(t.startedAt)));
+  const [mins, setMins] = useState(String(Math.max(1, Math.round((new Date(t.endedAt ?? t.startedAt).getTime() - new Date(t.startedAt).getTime()) / MIN))));
+  const [picker, setPicker] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const updEntry = (eid: string, fn: (e: TrainingEntry) => TrainingEntry) => setDraft((x) => ({ ...x, entries: x.entries.map((e) => (e.id === eid ? fn(e) : e)) }));
+  const start = new Date(when);
+  const bad = Number.isNaN(start.getTime()) ? 'That date and time is not valid.' : start.getTime() > Date.now() ? 'The date and time is in the future.' : !(Number(mins) >= 1) ? 'Enter how long it took, in minutes.' : null;
+
+  const save = () => {
+    if (bad) { toast(bad); return; }
+    // Same minute as before: keep the exact time.
+    const startedAt = when === toLocalInput(new Date(t.startedAt)) ? t.startedAt : start.toISOString();
+    if (Date.parse(startedAt) + Math.min(720, Number(mins)) * MIN > Date.now() + MIN) { toast('That would end in the future. Check the start time and minutes.'); return; }
+    const next: TrainingSession = { ...draft, name: draft.name.trim() || 'Workout', startedAt, endedAt: new Date(Date.parse(startedAt) + Math.min(720, Number(mins)) * MIN).toISOString() };
+    if (!next.entries.some((e) => e.sets.some((s) => s.reps != null || s.seconds != null || s.weight != null || s.done))) { toast('Keep at least one set, or delete the workout'); return; }
+    update((d) => replaceTraining(d, next));
+    toast('Workout updated');
+    onClose();
+  };
+  const remove = () => {
+    update((d) => deleteTraining(d, t.id));
+    toast('Deleted ' + t.name, { label: 'Undo', onClick: () => update((d) => ({ ...d, training: [...d.training, t].sort((a, b) => a.startedAt.localeCompare(b.startedAt)) })) });
+    onClose();
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <header className="flex items-center gap-3">
+        <IconButton label="Back without saving" onClick={onClose}><ArrowLeft size={20} aria-hidden="true" /></IconButton>
+        <div className="min-w-0 flex-1"><H1>Edit workout</H1></div>
+        <IconButton label="Delete workout" className="text-danger" onClick={() => setConfirm(true)}><Trash2 size={18} aria-hidden="true" /></IconButton>
+      </header>
+      <Card className="flex flex-col gap-3">
+        <label className="flex flex-col gap-1.5 text-[13px] text-muted">Name<input className={inputCls} value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="flex min-w-0 flex-col gap-1.5 text-[13px] text-muted">Date and time<input type="datetime-local" className={cx(inputCls, 'min-w-0')} value={when} onChange={(e) => setWhen(e.target.value)} /></label>
+          <label className="flex min-w-0 flex-col gap-1.5 text-[13px] text-muted">Minutes<input type="number" inputMode="numeric" min={1} max={720} className={inputCls} value={mins} onChange={(e) => setMins(e.target.value)} /></label>
+        </div>
+      </Card>
+
+      {draft.entries.length === 0 && <Empty title="No exercises" body="Add an exercise, or delete the workout." />}
+      {draft.entries.map((e, i) => {
+        const ex = exById.get(e.exerciseId);
+        if (!ex) return null;
+        return (
+          <EntryEditor
+            key={e.id} e={e} ex={ex} live={false} bw={draft.bodyWeightKg ?? data.user.weightKg} unit={unit}
+            onChange={(fn) => updEntry(e.id, fn)}
+            onRemove={() => setDraft((x) => ({ ...x, entries: x.entries.filter((y) => y.id !== e.id) }))}
+            onMove={{ up: i > 0 ? () => setDraft((x) => ({ ...x, entries: move(x.entries, i, i - 1) })) : undefined, down: i < draft.entries.length - 1 ? () => setDraft((x) => ({ ...x, entries: move(x.entries, i, i + 1) })) : undefined }}
+          />
+        );
+      })}
+      <Button variant="ghost" className="border-dashed text-route" onClick={() => setPicker(true)}><Plus size={18} aria-hidden="true" />Add exercise</Button>
+
+      <div className="sticky bottom-[calc(84px+var(--sa-bottom))] z-20 -mx-5 flex gap-2.5 border-t border-line bg-bg/95 px-5 py-3 backdrop-blur lg:bottom-4 lg:mx-0 lg:rounded-2xl lg:border lg:px-3">
+        <Button variant="ghost" onClick={onClose}>Cancel</Button>
+        <Button variant="primary" className="flex-1" onClick={save}><Check size={18} aria-hidden="true" />Save changes</Button>
+      </div>
+
+      <ExercisePicker open={picker} onClose={() => setPicker(false)} onPick={(ex) => setDraft((x) => ({ ...x, entries: [...x.entries, { id: uid('te'), exerciseId: ex.id, sets: [{ done: false }] }] }))} />
+      <Sheet open={confirm} onClose={() => setConfirm(false)} title="Delete this workout?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(false)}>Keep it</Button><Button variant="danger" className="flex-1" onClick={remove}>Delete</Button></div>}>
+        <p className="m-0 text-sm text-muted">{t.name}, {fmtDayYear(t.startedAt)}, is removed from your training log and charts.</p>
+      </Sheet>
+    </div>
+  );
+}
+
+/** New routine, or change one: name, exercises and their order. */
+function RoutineSheet({ routine, onClose }: { routine: Routine | null; onClose: () => void }) {
+  const { data, update } = useStore();
+  const toast = useToast();
+  const [name, setName] = useState(routine?.name ?? '');
+  const [ids, setIds] = useState<string[]>(routine?.exerciseIds ?? []);
+  const [picker, setPicker] = useState(false);
+  const exById = useMemo(() => new Map(data.exercises.map((e) => [e.id, e])), [data.exercises]);
+  if (!routine) return null;
+  const save = () => {
+    update((d) => (routine.id ? updateRoutine(d, routine.id, name.trim(), ids) : saveRoutine(d, name.trim(), ids)));
+    toast('Saved routine ' + name.trim());
+    onClose();
+  };
+  return (
+    <>
+      <Sheet open={!picker} onClose={onClose} title={routine.id ? 'Edit routine' : 'New routine'} footer={<Button variant="primary" className="w-full" disabled={!name.trim() || ids.length === 0} onClick={save}>Save routine</Button>}>
+        <label className="flex flex-col gap-1.5 text-[13px] text-muted">Name<input className={inputCls} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="e.g. Tuesday board" /></label>
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+          {ids.map((id, i) => (
+            <li key={id + i} className="flex items-center gap-2 rounded-2xl border border-line bg-bg p-1.5">
+              <ExerciseThumb id={id} size={44} />
+              <b className="min-w-0 flex-1 text-sm leading-tight">{exById.get(id)?.name ?? 'Exercise'}</b>
+              {i > 0 && <IconButton label={'Move ' + (exById.get(id)?.name ?? '') + ' up'} className="h-10 w-9 bg-transparent text-muted" onClick={() => setIds(move(ids, i, i - 1))}><ArrowUp size={16} aria-hidden="true" /></IconButton>}
+              {i < ids.length - 1 && <IconButton label={'Move ' + (exById.get(id)?.name ?? '') + ' down'} className="h-10 w-9 bg-transparent text-muted" onClick={() => setIds(move(ids, i, i + 1))}><ArrowDown size={16} aria-hidden="true" /></IconButton>}
+              <IconButton label={'Remove ' + (exById.get(id)?.name ?? '')} className="h-10 w-10 text-muted" onClick={() => setIds(ids.filter((_, j) => j !== i))}><Trash2 size={15} aria-hidden="true" /></IconButton>
+            </li>
+          ))}
+        </ul>
+        <Button variant="ghost" className="border-dashed text-route" onClick={() => setPicker(true)}><Plus size={18} aria-hidden="true" />Add exercise</Button>
+      </Sheet>
+      <ExercisePicker open={picker} onClose={() => setPicker(false)} onPick={(ex) => setIds((x) => [...x, ex.id])} />
+    </>
   );
 }

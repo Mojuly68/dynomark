@@ -182,6 +182,23 @@ export function liveApi(): CrewApi {
       if (on) must(await sb.from('reactions').upsert({ post_id: postId, user_id: me, kind }, { onConflict: 'post_id,user_id,kind', ignoreDuplicates: true }));
       else must(await sb.from('reactions').delete().eq('post_id', postId).eq('user_id', me).eq('kind', kind));
     },
+    // Both need the 1.4 migration; without it the app shows no suggestions and no switch.
+    async suggestions() {
+      const r = await sb.rpc('suggest_friends');
+      if (r.error) return [];
+      return ((r.data as Row[] | null) ?? []).map((x) => ({ ...toProfile(x), mutual: Number(x.mutual) || 0, sameGym: !!x.same_gym }));
+    },
+    async discoverable() {
+      const me = await uid();
+      if (!me) return null;
+      const r = await sb.from('discoverable').select('id').eq('id', me).maybeSingle();
+      return r.error ? null : !!r.data;
+    },
+    async setDiscoverable(on) {
+      const me = await uid();
+      if (on) must(await sb.from('discoverable').upsert({ id: me }, { onConflict: 'id', ignoreDuplicates: true }));
+      else must(await sb.from('discoverable').delete().eq('id', me));
+    },
     async deleteAccount() { must(await sb.rpc('delete_my_account')); await sb.auth.signOut(); },
   };
 }

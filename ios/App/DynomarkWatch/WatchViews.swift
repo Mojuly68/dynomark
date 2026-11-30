@@ -101,7 +101,7 @@ struct GradePicker: View {
     @EnvironmentObject var m: WatchModel
 
     var body: some View {
-        let list = m.grades
+        let list = m.labels
         let i = m.gradeIndex
         VStack(spacing: 4) {
             Button {
@@ -128,6 +128,8 @@ struct GradePicker: View {
             } label: {
                 Text(list[i])
                     .font(.system(size: 46, weight: .heavy))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
                     .foregroundStyle(m.accent)
                     .frame(maxWidth: .infinity, minHeight: 64)
                     .background(RoundedRectangle(cornerRadius: 16).stroke(m.accent, lineWidth: 2.5))
@@ -174,7 +176,7 @@ struct OutcomePicker: View {
                 }
             }
         }
-        .navigationTitle(m.grade)
+        .navigationTitle(m.gradeShown)
     }
 }
 
@@ -204,7 +206,7 @@ struct TriesPicker: View {
         }
         .focusable(true)
         .digitalCrownRotation($m.tries, from: 1, through: 50, by: 1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
-        .navigationTitle(m.grade + " · " + choice.label)
+        .navigationTitle(m.gradeShown + " · " + choice.label)
     }
 }
 
@@ -220,7 +222,7 @@ struct LoggedView: View {
                 .background(Circle().fill(Theme.route))
             if let c = m.last {
                 HStack(spacing: 4) {
-                    Text(c.grade).foregroundStyle(c.kind == "boulder" ? Theme.boulder : Theme.route)
+                    Text(m.shown(c.grade, boulder: c.kind == "boulder")).foregroundStyle(c.kind == "boulder" ? Theme.boulder : Theme.route)
                     Text("· " + c.label + (c.attempts > 1 ? " · \(c.attempts) tries" : "")).foregroundStyle(Theme.ink)
                 }
                 .font(.system(size: 17, weight: .heavy))

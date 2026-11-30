@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, MoreHorizontal } from 'lucide-react';
+import { ArrowLeft, Flag, MoreHorizontal, Trophy } from 'lucide-react';
 import { useCrew } from '../crew/CrewProvider';
-import { CrewAvatar, DemoNote, PostCard, displayName } from '../crew/ui';
+import { Accomplishments, CrewAvatar, DemoNote, PostCard, displayName, postAccomplishments } from '../crew/ui';
+import { fmtMinutes } from '../crew/local';
+import { fmtDayYear } from '../lib/dates';
 import type { CrewPost, Person, ReactionKind } from '../crew/types';
 import { Button, Empty, IconButton, Segmented, Sheet, cx } from '../components/ui';
 import { useToast } from '../components/Toast';
@@ -82,6 +84,25 @@ export function CrewFriend({ id }: { id: string }) {
     ];
   }, [range, data.sessions, data.climbs, posts]);
 
+  // Bests from what this friend posted; earliest wins a tie.
+  const bests = useMemo(() => {
+    const old = posts.slice().sort((a, b) => a.data.at.localeCompare(b.data.at)).map((p) => p.data);
+    const out: { l: string; v: string; at: string; tone?: string }[] = [];
+    const best = (l: string, f: (d: CrewPost['data']) => number | null | undefined, fmt: (v: number) => string, tone?: string) => {
+      let top: { v: number; at: string } | null = null;
+      for (const d of old) { const v = f(d); if (v != null && v > (top?.v ?? -1)) top = { v, at: d.at }; }
+      if (top && (tone || top.v > 0)) out.push({ l, v: fmt(top.v), at: top.at, tone });
+    };
+    best('Top boulder', (d) => (d.topBoulder ? gradeIndex('boulder', d.topBoulder) : null), (v) => gradeLabel('boulder', v), 'text-boulder');
+    best('Top route', (d) => (d.topRoute ? gradeIndex('route', d.topRoute) : null), (v) => gradeLabel('route', v), 'text-route');
+    best('Most sends in a session', (d) => d.sends, String);
+    best('Most first-try sends', (d) => d.flashes, String);
+    best('Most climbs in a session', (d) => d.climbs, String);
+    best('Longest session', (d) => d.durationMin, fmtMinutes);
+    return out;
+  }, [posts]);
+  const wins = useMemo(() => posts.flatMap(postAccomplishments), [posts]);
+
   if (!crew || !api || crew.status !== 'ready') return <Empty title="Join Crew first" action={<Button variant="primary" onClick={() => navigate('/crew')}>Open Crew</Button>} />;
   if (person === undefined) return <div role="status" className="py-16 text-center text-sm text-muted">Loading…</div>;
   if (!person || person.relation !== 'friend') return <Empty title="Not in your crew" body="You can only see friends' sessions." action={<Button onClick={() => navigate('/crew')}>Back to Crew</Button>} />;
@@ -135,6 +156,28 @@ export function CrewFriend({ id }: { id: string }) {
           </div>
         )}
       </section>
+
+      {bests.length > 0 && (
+        <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-labelledby="crew-rec">
+          <h2 id="crew-rec" className="m-0 flex items-center gap-2 font-display text-lg font-black"><Trophy size={19} className="text-route" aria-hidden="true" />{name}'s records</h2>
+          <div className="grid grid-cols-2 gap-2">
+            {bests.map((b) => (
+              <span key={b.l} className="flex flex-col gap-0.5 rounded-2xl bg-bg px-3 py-2.5">
+                <b className={cx('font-display text-2xl font-black leading-none', b.tone)}>{b.v}</b>
+                <span className="text-xs">{b.l}</span>
+                <span className="text-[11px] text-muted">{fmtDayYear(b.at)}</span>
+              </span>
+            ))}
+          </div>
+          <p className="m-0 text-xs text-muted">From the sessions {name} posted.</p>
+        </section>
+      )}
+      {wins.length > 0 && (
+        <section className="flex flex-col gap-2.5 rounded-[20px] border border-line bg-surface p-4" aria-labelledby="crew-acc">
+          <h2 id="crew-acc" className="m-0 flex items-center gap-2 font-display text-lg font-black"><Flag size={18} className="text-boulder" aria-hidden="true" />Accomplishments</h2>
+          <Accomplishments items={wins.slice(0, 8)} />
+        </section>
+      )}
 
       <h2 className="m-0 font-display text-lg font-black">{name}'s sessions</h2>
       {muted && <p className="m-0 text-[13px] text-muted">Hidden from your feed. <button type="button" className="font-semibold text-route underline" onClick={() => crew.setLocal((l) => ({ ...l, muted: l.muted.filter((x) => x !== person.id) }))}>Show again</button></p>}

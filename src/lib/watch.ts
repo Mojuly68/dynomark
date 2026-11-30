@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { useStore } from '../store/Store';
 import { deleteClimb, finishSession, logClimb } from '../store/actions';
-import { gradeIndex, isSend, gradesFor } from './grades';
+import { gradeIndex, gradeLabel, gradeLabelStd, gradesFor, isSend } from './grades';
 import { workingGrade } from './warmup';
 import type { AppData, ClimbType, Outcome } from '../types';
 
@@ -48,7 +48,7 @@ export function applyWatchItems(d: AppData, items: WatchItem[], now = new Date()
       const type: ClimbType = it.type === 'route' ? 'route' : 'boulder';
       const grade = String(it.grade ?? '');
       const outcome = it.outcome as Outcome;
-      if (!gradesFor(type).includes(grade) || !(type === 'boulder' ? BOULDER_OUT : ROUTE_OUT).includes(outcome)) { done.push(it.id); continue; }
+      if (gradeIndex(type, grade) == null || !(type === 'boulder' ? BOULDER_OUT : ROUTE_OUT).includes(outcome)) { done.push(it.id); continue; }
       const last = data.sessions[data.sessions.length - 1];
       const gymId = data.settings.currentGymId ?? last?.gymId ?? null;
       if (!gymId) continue; // no gym yet: keep it waiting
@@ -62,7 +62,10 @@ export function applyWatchItems(d: AppData, items: WatchItem[], now = new Date()
       if (hit) data = deleteClimb(data, hit[1]).data;
       done.push(it.id);
     } else if (it.kind === 'end') {
-      data = finishSession(data, now).data;
+      // The session ended when the climber pressed End, not when the phone app was next opened.
+      const at = it.at && !Number.isNaN(Date.parse(it.at)) ? new Date(Math.min(Date.parse(it.at), now.getTime())) : now;
+      const open = data.activeSessionId ? data.sessions.find((x) => x.id === data.activeSessionId) : undefined;
+      if (!open || Date.parse(open.startedAt) <= at.getTime()) data = finishSession(data, at).data;
       done.push(it.id);
     } else {
       done.push(it.id);
@@ -92,7 +95,10 @@ export function watchContext(d: AppData, gymName: string | undefined, now = new 
   if (b != null) ctx.boulderIdx = b;
   if (r != null) ctx.routeIdx = r;
   if (s) ctx.sessionStart = Date.parse(s.startedAt);
-  if (topIdx >= 0) ctx.top = gradesFor('boulder')[topIdx];
+  if (topIdx >= 0) ctx.top = gradeLabelStd('boulder', topIdx); // the watch turns it into its own labels
+  // How the watch should show its V and YDS lists (it still sends the V or YDS label).
+  if (d.settings.gradeBoulder === 'font') ctx.boulderLabels = gradesFor('boulder').map((_, i) => gradeLabel('boulder', i));
+  if (d.settings.gradeRoute && d.settings.gradeRoute !== 'yds') ctx.routeLabels = gradesFor('route').map((_, i) => gradeLabel('route', i));
   return ctx;
 }
 

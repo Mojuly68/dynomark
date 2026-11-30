@@ -58,6 +58,9 @@ struct PhoneContext: Codable {
     var top: String?
     /// Watch climb ids the phone has already saved.
     var watchIds: [String]
+    /// How to show boulderGrades / routeGrades when the climber uses another grade system (same order and length).
+    var boulderLabels: [String]?
+    var routeLabels: [String]?
 }
 
 struct WatchClimb: Identifiable, Codable {
@@ -107,11 +110,27 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
     // MARK: derived
 
     var grades: [String] { kind == .boulder ? boulderGrades : routeGrades }
+    /// The grades as shown: the climber's grade system from the phone, or V and YDS.
+    var labels: [String] { kind == .boulder ? boulderLabels : routeLabels }
+    private var boulderLabels: [String] {
+        guard let l = context?.boulderLabels, l.count == boulderGrades.count else { return boulderGrades }
+        return l
+    }
+    private var routeLabels: [String] {
+        guard let l = context?.routeLabels, l.count == routeGrades.count else { return routeGrades }
+        return l
+    }
+    /// A logged grade (always V or YDS) in the climber's grade system.
+    func shown(_ grade: String, boulder: Bool) -> String {
+        if boulder { return boulderGrades.firstIndex(of: grade).map { boulderLabels[$0] } ?? grade }
+        return routeGrades.firstIndex(of: grade).map { routeLabels[$0] } ?? grade
+    }
     var gradeIndex: Int {
         let v = kind == .boulder ? boulderIdx : routeIdx
         return max(0, min(grades.count - 1, Int(v.rounded())))
     }
     var grade: String { grades[gradeIndex] }
+    var gradeShown: String { labels[gradeIndex] }
     var accent: Color { kind == .boulder ? Theme.boulder : Theme.route }
 
     var sessionStart: Date? {
@@ -127,7 +146,7 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
             let b = best.flatMap { boulderGrades.firstIndex(of: $0) } ?? -1
             if a > b { best = c.grade }
         }
-        return best
+        return best.map { shown($0, boulder: true) }
     }
     var canLog: Bool { context?.hasGym ?? true }
     var gymName: String? { context?.gym }
@@ -191,7 +210,7 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
     }
 
     func endSession() {
-        send(["kind": "end", "id": "e-" + UUID().uuidString.lowercased()])
+        send(["kind": "end", "id": "e-" + UUID().uuidString.lowercased(), "at": ISO8601DateFormatter().string(from: Date())])
         localStart = nil
         defaults.removeObject(forKey: "localStart")
         WKInterfaceDevice.current().play(.stop)

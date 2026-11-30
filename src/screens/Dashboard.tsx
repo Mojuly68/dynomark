@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ChevronRight, Flame, Plus, Repeat2, Trophy, UserRound, Users } from 'lucide-react';
+import { Check, ChevronRight, Flame, Play, Plus, Repeat2, Trophy, UserRound, Users } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { GymPicker } from '../components/GymPicker';
@@ -7,9 +7,10 @@ import { GradeChart } from '../components/charts';
 import { Bar, Button, Card, DemoBadge, Empty, H2, Segmented, cx } from '../components/ui';
 import { achievements, buckets, filterRange, pct, personalRecords, sessionInfo, streaks, totals, trendChange, type Range } from '../lib/stats';
 import { addDays, dayKey, fmtDay, fmtDayYear, fmtWeekday, startOfMonth, startOfWeek } from '../lib/dates';
-import { gradeLabel, outcomeLabel } from '../lib/grades';
-import { duplicateClimb, setCurrentGym, deleteClimb } from '../store/actions';
+import { gradeLabel, outcomeLabel, showGrade } from '../lib/grades';
+import { deleteClimb, duplicateClimb, finishSession, setCurrentGym, startSession } from '../store/actions';
 import { href, navigate } from '../lib/router';
+import { haptic } from '../lib/native';
 import type { ClimbType } from '../types';
 import { Logo } from '../components/Logo';
 import { Avatar } from '../components/Avatar';
@@ -72,12 +73,26 @@ export function Dashboard() {
     return { title: 'Start a fingerboard routine', body: 'Log a training session and DYNOMARK will suggest your next step from your own numbers.' };
   }, [data.training, data.settings.units]);
 
+  const active = data.activeSessionId ? data.sessions.find((s) => s.id === data.activeSessionId) : undefined;
+  const start = () => {
+    const gymId = data.settings.currentGymId;
+    if (!gymId) { toast('Choose your gym first, then start'); return; }
+    update((d) => startSession(d, gymId));
+    void haptic('light');
+    navigate('/log');
+  };
+  const finish = () => {
+    const r = finishSession(data);
+    replace(r.data);
+    if (r.sessionId) navigate('/session/' + r.sessionId); else toast('Session closed. No climbs were logged, so nothing was saved.');
+  };
+
   const repeatLast = () => {
     if (!last) return;
     const r = duplicateClimb(data, last.id);
     if (!r) return;
     replace(r.data);
-    toast('Logged ' + last.grade + ' ' + outcomeLabel(last.outcome) + ' at ' + (gymById(last.gymId)?.name ?? 'gym'), { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
+    toast('Logged ' + showGrade(last.type, last.grade) + ' ' + outcomeLabel(last.outcome) + ' at ' + (gymById(last.gymId)?.name ?? 'gym'), { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
   };
 
   return (
@@ -95,13 +110,20 @@ export function Dashboard() {
 
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <div className="min-w-0 flex-1"><GymPicker label="Current gym" value={data.settings.currentGymId} onChange={(id) => update((d) => setCurrentGym(d, id))} /></div>
-        <Button variant="primary" size="lg" onClick={() => navigate('/log')} className="sm:w-40"><Plus size={22} strokeWidth={2.8} aria-hidden="true" />Quick log</Button>
+        {active ? (
+          <div className="flex gap-2.5 sm:w-80">
+            <Button variant="primary" size="lg" onClick={() => navigate('/log')} className="flex-1"><Plus size={22} strokeWidth={2.8} aria-hidden="true" />Log a climb</Button>
+            <Button variant="secondary" size="lg" onClick={finish}><Check size={20} strokeWidth={2.8} aria-hidden="true" />Finish</Button>
+          </div>
+        ) : (
+          <Button variant="primary" size="lg" onClick={start} className="sm:w-48"><Play size={20} fill="currentColor" strokeWidth={2.4} aria-hidden="true" />Start session</Button>
+        )}
       </div>
       {last && (
-        <button onClick={repeatLast} className="flex min-h-12 items-center gap-2.5 rounded-[14px] border border-dashed border-line px-3.5 text-left text-sm">
-          <Repeat2 size={18} className="text-route" aria-hidden="true" />
-          <span className="flex-1">Repeat last: <b>{last.grade} {outcomeLabel(last.outcome)}</b>{last.color ? ' · ' + last.color.toLowerCase() : ''}{last.angle ? ' · ' + last.angle : ''}</span>
-          <span className="text-xs text-muted">1 tap</span>
+        <button onClick={repeatLast} className="flex min-h-14 items-center gap-3 rounded-[14px] border border-dashed border-line px-3.5 py-2.5 text-left text-sm">
+          <Repeat2 size={18} className="shrink-0 text-route" aria-hidden="true" />
+          <span className="flex min-w-0 flex-1 flex-col"><span className="truncate">Repeat last: <b>{showGrade(last.type, last.grade)} {outcomeLabel(last.outcome)}</b></span><span className="truncate text-xs text-muted">{[last.color?.toLowerCase(), last.angle, last.name].filter(Boolean).join(' · ')}</span></span>
+          <span className="shrink-0 text-xs text-muted">1 tap</span>
         </button>
       )}
       {data.user.isDemo && <p className="m-0 flex items-center gap-2 text-xs text-muted"><DemoBadge />Sample climbing history, not real activity. <a href={href('/profile')} className="text-route">Start fresh</a></p>}
@@ -177,7 +199,7 @@ export function Dashboard() {
         <div className="flex items-center gap-2">
           <Segmented label="Time range" size="sm" value={range} onChange={pickRange} options={[{ value: '30d', label: '30D' }, { value: '3m', label: <LockLabel locked={!isPro}>3M</LockLabel> }, { value: '1y', label: <LockLabel locked={!isPro}>1Y</LockLabel> }]} />
           <span className={cx('ml-auto text-xs font-semibold', disc === 'boulder' ? 'text-boulder' : 'text-route')}>
-            {trend == null ? 'Not enough data' : (trend >= 0 ? '+' : '') + trend.toFixed(1) + (disc === 'boulder' ? ' V-grades' : ' letter grades') + ' trend'}
+            {trend == null ? 'Not enough data' : (trend >= 0 ? '+' : '') + trend.toFixed(1) + ' grades trend'}
           </span>
         </div>
         {series.some((b) => (disc === 'boulder' ? b.topB : b.topR) != null)
@@ -221,7 +243,7 @@ export function Dashboard() {
               const best = Math.max(0, ...p.attempts.map((a) => a.highPoint));
               return (
                 <a key={p.id} href={href('/projects?id=' + p.id)} className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-3.5 text-ink no-underline">
-                  <span className={cx('font-display text-2xl font-black', p.type === 'boulder' ? 'text-boulder' : 'text-route')}>{p.grade}</span>
+                  <span className={cx('font-display text-2xl font-black', p.type === 'boulder' ? 'text-boulder' : 'text-route')}>{showGrade(p.type, p.grade)}</span>
                   <span className="truncate text-sm font-semibold">{p.name}</span>
                   <span className="truncate text-xs text-muted">{gymById(p.gymId)?.name} · {p.attempts.reduce((s, a) => s + a.tries, 0)} tries</span>
                   <Bar value={best} tone={p.type === 'boulder' ? 'boulder' : 'route'} />

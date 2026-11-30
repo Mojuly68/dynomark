@@ -37,7 +37,7 @@ export function GradeChart({ data, show, height = 220 }: { data: Bucket[]; show:
         <LineChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -8 }}>
           <CartesianGrid stroke={p.grid} vertical={false} />
           <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={{ stroke: p.grid }} minTickGap={24} />
-          <YAxis yAxisId="b" hide={!show.boulder} domain={dom(bVals)} allowDecimals={false} tick={axis} tickLine={false} axisLine={false} width={40} tickFormatter={(v) => 'V' + v} />
+          <YAxis yAxisId="b" hide={!show.boulder} domain={dom(bVals)} allowDecimals={false} tick={axis} tickLine={false} axisLine={false} width={44} tickFormatter={(v) => gradeLabel('boulder', v)} />
           <YAxis yAxisId="r" orientation="right" hide={!show.route} domain={dom(rVals)} allowDecimals={false} tick={axis} tickLine={false} axisLine={false} width={48} tickFormatter={(v) => gradeLabel('route', v)} />
           <Tooltip
             cursor={{ stroke: p.muted, strokeDasharray: '3 3' }}

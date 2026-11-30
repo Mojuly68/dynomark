@@ -1,5 +1,5 @@
 import type { Experience, Gender } from '../types';
-import { ROUTE_GRADES } from './grades';
+import { ROUTE_GRADES, gradeLabel, isYds, showGrade } from './grades';
 
 export const GENDERS: { value: Gender; label: string }[] = [
   { value: 'woman', label: 'Woman' },
@@ -9,12 +9,16 @@ export const GENDERS: { value: Gender; label: string }[] = [
   { value: 'undisclosed', label: 'Prefer not to say' },
 ];
 
-export const EXPERIENCE: { value: Experience; label: string; hint: string }[] = [
+const b = (i: number) => gradeLabel('boulder', i);
+const rt = (g: string) => showGrade('route', g);
+const range = (b1: number, b2: number, r1: string, r2: string, yds: string) => b(b1) + '–' + b(b2) + ' · ' + (isYds() ? yds : rt(r1) + '–' + rt(r2));
+/** Levels with their grade ranges in the climber's grade systems. */
+export const experienceLevels = (): { value: Experience; label: string; hint: string }[] => [
   { value: 'new', label: 'New', hint: 'Under 6 months of climbing' },
-  { value: 'beginner', label: 'Beginner', hint: 'V0–V2 · 5.6–5.9' },
-  { value: 'intermediate', label: 'Intermediate', hint: 'V3–V5 · 5.10–5.11' },
-  { value: 'advanced', label: 'Advanced', hint: 'V6–V8 · 5.12' },
-  { value: 'elite', label: 'Elite', hint: 'V9+ · 5.13+' },
+  { value: 'beginner', label: 'Beginner', hint: range(0, 2, '5.6', '5.9', '5.6–5.9') },
+  { value: 'intermediate', label: 'Intermediate', hint: range(3, 5, '5.10a', '5.11d', '5.10–5.11') },
+  { value: 'advanced', label: 'Advanced', hint: range(6, 8, '5.12a', '5.12d', '5.12') },
+  { value: 'elite', label: 'Elite', hint: isYds() ? b(9) + '+ · 5.13+' : 'From ' + b(9) + ' · ' + rt('5.13a') },
 ];
 
 /** The level your logged hardest sends point to, or null with nothing logged. Only a suggestion. */

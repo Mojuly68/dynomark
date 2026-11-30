@@ -5,7 +5,7 @@ import { useToast } from './Toast';
 import { Button, Card, H2, cx, inputCls } from './ui';
 import { totals } from '../lib/stats';
 import {
-  EXPERIENCE, GENDERS, HEIGHT_CM, WEIGHT_KG,
+  experienceLevels, GENDERS, HEIGHT_CM, WEIGHT_KG,
   cmToFtIn, displayToKg, ftInToCm, kgToDisplay, suggestExperience,
 } from '../lib/profile';
 import type { Experience, Gender, User } from '../types';
@@ -31,7 +31,7 @@ export function AboutYou() {
 
   const t = totals(data.climbs, data.sessions.length);
   const suggested = suggestExperience(t.topBoulder, t.topRoute);
-  const suggestedLabel = EXPERIENCE.find((e) => e.value === suggested)?.label;
+  const suggestedLabel = experienceLevels().find((e) => e.value === suggested)?.label;
 
   const commitWeight = () => {
     if (!w.trim()) { if (u.weightKg != null) set({ weightKg: undefined }); return; }
@@ -117,7 +117,7 @@ export function AboutYou() {
       <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
         <legend className="mb-2 p-0 text-[13px] text-muted">Experience level</legend>
         <div className="grid gap-2 sm:grid-cols-5">
-          {EXPERIENCE.map((e) => {
+          {experienceLevels().map((e) => {
             const on = u.experience === e.value;
             return (
               <label key={e.value} className={cx('flex min-h-14 cursor-pointer flex-col justify-center gap-0.5 rounded-[14px] border px-3.5 py-2.5 transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--c-focus)]', on ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface hover:border-muted')}>

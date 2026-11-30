@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { HandFist, Lock, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { HandFist, Lock, ShieldCheck, Trophy, UserPlus, Users } from 'lucide-react';
 import { useCrew } from '../crew/CrewProvider';
-import { CrewAvatar, DemoNote, PostCard, displayName } from '../crew/ui';
+import { Accomplishments, CrewAvatar, DemoNote, PostCard, displayName, postAccomplishments } from '../crew/ui';
 import { normalizeUsername, usernameProblem, type PostMode } from '../crew/local';
 import type { CrewPost, Person, ReactionKind } from '../crew/types';
 import { Button, Card, Empty, H1, cx, inputCls } from '../components/ui';
@@ -178,6 +178,11 @@ function Feed() {
     return { rows, sessions: thisWeek.length, sends: thisWeek.reduce((n, p) => n + p.data.sends, 0), minutes: thisWeek.reduce((n, p) => n + (p.data.durationMin ?? 0), 0) };
   }, [posts, crew.me]);
 
+  const wins = useMemo(() => {
+    const since = new Date(Date.now() - 30 * 864e5).toISOString();
+    return shown.filter((p) => p.data.at >= since).flatMap(postAccomplishments).slice(0, 5);
+  }, [shown]);
+
   const react = async (post: CrewPost, kind: ReactionKind, on: boolean) => {
     setPosts((ps) => (ps ?? []).map((p) => p.id !== post.id ? p : { ...p, mine: on ? [...p.mine, kind] : p.mine.filter((k) => k !== kind), counts: { ...p.counts, [kind]: Math.max(0, p.counts[kind] + (on ? 1 : -1)) } }));
     try { await crew.api!.react(post.id, kind, on); } catch { toast("That reaction didn't go through."); void load(); }
@@ -218,6 +223,13 @@ function Feed() {
                   </li>
                 ))}
               </ol>
+            </section>
+          )}
+          {wins.length > 0 && (
+            <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4" aria-labelledby="crew-wins">
+              <h2 id="crew-wins" className="m-0 flex items-center gap-2 font-display text-lg font-black"><Trophy size={19} className="text-route" aria-hidden="true" />Records and accomplishments</h2>
+              <Accomplishments items={wins} meId={crew.me?.id} names />
+              <span className="text-xs text-muted">Last 30 days</span>
             </section>
           )}
           {shown.map((p) => <PostCard key={p.id} post={p} meId={crew.me?.id} onReact={(k, on) => void react(p, k, on)} />)}

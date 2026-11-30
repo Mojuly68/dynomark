@@ -6,7 +6,7 @@ import { ChartTip, GradeChart, type GradeSeries } from '../components/charts';
 import { Card, Chip, DemoBadge, Empty, H1, H2, IconButton, Segmented, Stat, cx } from '../components/ui';
 import { RANGES, achievements, buckets, dailyActivity, filterRange, gymStats, linearFit, pct, personalRecords, streaks, styleAnalysis, totals, type Range } from '../lib/stats';
 import { FONT_MONO } from '../lib/fonts';
-import { gradeAvgLabel, gradeLabel } from '../lib/grades';
+import { gradeAvgLabel, gradeLabel, showGrade } from '../lib/grades';
 import { addDays, dayKey, fmtDayYear, monthShort, startOfWeek, weekKey } from '../lib/dates';
 import { usePalette } from '../lib/theme';
 import { href } from '../lib/router';
@@ -240,7 +240,7 @@ function GymInsights() {
   const flash = rows.filter((r) => r.totals.flashRate != null && r.totals.climbs >= 20).sort((a, b) => (b.totals.flashRate as number) - (a.totals.flashRate as number))[0];
   const topR = rows.filter((r) => r.totals.topRoute != null).sort((a, b) => (b.totals.topRoute as number) - (a.totals.topRoute as number))[0];
   const projGrades = new Map<string, number>();
-  data.climbs.filter((c: Climb) => c.outcome === 'project').forEach((c) => projGrades.set(c.grade, (projGrades.get(c.grade) ?? 0) + c.attempts));
+  data.climbs.filter((c: Climb) => c.outcome === 'project').forEach((c) => projGrades.set(showGrade(c.type, c.grade), (projGrades.get(showGrade(c.type, c.grade)) ?? 0) + c.attempts));
   const projTotal = Array.from(projGrades.values()).reduce((s, v) => s + v, 0);
   const topProj = Array.from(projGrades.entries()).sort((a, b) => b[1] - a[1]).slice(0, 2);
   const items = [
@@ -393,13 +393,13 @@ function ReportLinks() {
   const year = now.getMonth() === 0 && early ? now.getFullYear() - 1 : now.getFullYear();
   return (
     <div className="grid grid-cols-2 gap-2">
-      <a href={href('/report?m=' + mKey)} className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3.5 text-ink no-underline hover:border-muted">
-        <span className="flex flex-1 flex-col"><b className="flex items-center gap-1.5 text-sm">{monthShort(month.getMonth())} report{!isPro && <ProBadge />}</b><span className="text-xs text-muted">{early ? 'Last month' : 'This month so far'}</span></span>
-        <ChevronRight size={18} className="text-muted" aria-hidden="true" />
+      <a href={href('/report?m=' + mKey)} className="flex min-h-16 items-center gap-1.5 rounded-2xl border border-line bg-surface py-2.5 pl-3.5 pr-2.5 text-ink no-underline hover:border-muted">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5"><b className="flex flex-wrap items-center gap-1.5 text-sm leading-tight">{monthShort(month.getMonth())} report{!isPro && <ProBadge />}</b><span className="text-xs text-muted">{early ? 'Last month' : 'This month so far'}</span></span>
+        <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
       </a>
-      <a href={href('/report?y=' + year)} className="flex min-h-14 items-center gap-2.5 rounded-2xl border border-line bg-surface px-3.5 text-ink no-underline hover:border-muted">
-        <span className="flex flex-1 flex-col"><b className="flex items-center gap-1.5 text-sm">{year} in climbing{!isPro && <ProBadge />}</b><span className="text-xs text-muted">Year in review</span></span>
-        <ChevronRight size={18} className="text-muted" aria-hidden="true" />
+      <a href={href('/report?y=' + year)} className="flex min-h-16 items-center gap-1.5 rounded-2xl border border-line bg-surface py-2.5 pl-3.5 pr-2.5 text-ink no-underline hover:border-muted">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5"><b className="flex flex-wrap items-center gap-1.5 text-sm leading-tight">{year} in climbing{!isPro && <ProBadge />}</b><span className="text-xs text-muted">Year in review</span></span>
+        <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />
       </a>
     </div>
   );

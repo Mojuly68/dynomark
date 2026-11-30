@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Check, Flag, HandFist, Heart, Send, Zap, type LucideIcon } from 'lucide-react';
+import { Check, Flag, HandFist, Heart, Send, Trophy, Zap, type LucideIcon } from 'lucide-react';
 import { cx } from '../components/ui';
 import { haptic } from '../lib/native';
-import { fmtWeekday } from '../lib/dates';
+import { fmtDay, fmtWeekday } from '../lib/dates';
 import { href } from '../lib/router';
 import { fmtMinutes } from './local';
-import type { CrewPost, CrewProfile, ReactionKind } from './types';
+import { gradeIndex, showGrade } from '../lib/grades';
+import { recordText } from '../lib/stats';
+import type { CrewPost, CrewProfile, CrewRecord, ReactionKind } from './types';
 import { REACTIONS } from './types';
 
 export const REACTION_META: Record<ReactionKind, { label: string; icon: LucideIcon }> = {
@@ -31,6 +33,14 @@ export function CrewAvatar({ p, size = 40, me }: { p: CrewProfile; size?: number
   );
 }
 
+/** A posted record in words, or null for a kind this version doesn't know. */
+export function crewRecordText(r: CrewRecord): string | null {
+  const graded = r.k === 'boulder' || r.k === 'route' || r.k === 'lead';
+  const idx = r.g ? gradeIndex(r.k === 'boulder' ? 'boulder' : 'route', r.g) ?? undefined : undefined;
+  if (graded ? idx == null : typeof r.n !== 'number') return null;
+  return recordText({ k: r.k, idx, n: r.n }) ?? null;
+}
+
 export function DemoNote() {
   return <p className="m-0 rounded-xl border border-line px-3 py-2 text-center text-xs text-muted">Demo crew · sample friends and posts on this device. Nothing is sent anywhere.</p>;
 }
@@ -47,12 +57,35 @@ export function timeAgo(iso: string, now = Date.now()) {
   return new Date(iso).toLocaleDateString([], { day: 'numeric', month: 'short' });
 }
 
+/** Posts carry V and YDS labels only, so the label says which kind of climb it is. */
+const gradeType = (g: string): 'boulder' | 'route' => (g.startsWith('5.') ? 'route' : 'boulder');
+export interface Win { id: string; who: CrewProfile; text: string; at: string; project: boolean }
+/** Records and project sends in a post, as list rows. */
+export function postAccomplishments(p: CrewPost): Win[] {
+  const out: Win[] = [];
+  if (p.data.project) out.push({ id: p.id + '-p', who: p.author, at: p.data.at, project: true, text: 'Project sent: ' + p.data.project.name + ', ' + showGrade(gradeType(p.data.project.grade), p.data.project.grade) });
+  (p.data.records ?? []).slice(0, 5).forEach((r) => { const t = crewRecordText(r); if (t) out.push({ id: p.id + '-' + r.k, who: p.author, at: p.data.at, project: false, text: t }); });
+  return out;
+}
+export function Accomplishments({ items, meId, names }: { items: Win[]; meId?: string; names?: boolean }) {
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
+      {items.map((w) => (
+        <li key={w.id} className="flex items-center gap-3 text-sm">
+          {names ? <CrewAvatar p={w.who} size={34} me={w.who.id === meId} /> : <span className={cx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-accent-ink', w.project ? 'bg-orange' : 'bg-accent')}>{w.project ? <Flag size={17} aria-hidden="true" /> : <Trophy size={17} aria-hidden="true" />}</span>}
+          <span className="flex min-w-0 flex-1 flex-col">{names && <b className="truncate">{w.who.id === meId ? 'You' : displayName(w.who)}</b>}<span className={cx('leading-snug', names && 'text-[13px] text-muted')}>{w.text}</span></span>
+          <span className="shrink-0 font-mono text-xs text-muted">{fmtDay(w.at)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 const STYLE_LABEL = { boulder: 'Bouldering', route: 'Ropes', mixed: 'Rope + boulder' } as const;
 
 export function PostCard({ post, meId, onReact }: { post: CrewPost; meId?: string; onReact?: (kind: ReactionKind, on: boolean) => void }) {
   const d = post.data;
   const mine = post.author.id === meId;
-  const top = [d.topBoulder, d.topRoute].filter(Boolean).join(' / ');
+  const top = [d.topBoulder && showGrade('boulder', d.topBoulder), d.topRoute && showGrade('route', d.topRoute)].filter(Boolean).join(' / ');
   const maxTried = Math.max(1, ...(d.pyramid ?? []).map((p) => p.tried));
   const kv: [string, string][] = [];
   if (d.durationMin) kv.push([fmtMinutes(d.durationMin), 'Duration']);
@@ -71,8 +104,13 @@ export function PostCard({ post, meId, onReact }: { post: CrewPost; meId?: strin
       {d.project && (
         <p className="m-0 flex items-center gap-2.5 rounded-[14px] border border-orange/40 bg-orange/10 px-3 py-2.5 text-sm leading-snug">
           <Flag size={18} className="shrink-0 text-boulder" aria-hidden="true" />
-          <span><b className="text-boulder">Project sent:</b> {d.project.name}, {d.project.grade}, after {d.project.tries} tries over {d.project.sessions} session{d.project.sessions === 1 ? '' : 's'}.</span>
+          <span><b className="text-boulder">Project sent:</b> {d.project.name}, {showGrade(gradeType(d.project.grade), d.project.grade)}, after {d.project.tries} tries over {d.project.sessions} session{d.project.sessions === 1 ? '' : 's'}.</span>
         </p>
+      )}
+      {d.records && d.records.length > 0 && (
+        <ul className="m-0 flex list-none flex-col gap-1.5 rounded-[14px] border border-accent/40 bg-accent/10 px-3 py-2.5 text-sm">
+          {d.records.slice(0, 5).map((r) => { const x = crewRecordText(r); return x ? <li key={r.k} className="flex items-center gap-2.5"><Trophy size={17} className="shrink-0 text-route" aria-hidden="true" /><span>{x}</span></li> : null; })}
+        </ul>
       )}
       <div className="flex items-end gap-3">
         <span className="flex flex-1 flex-col">
@@ -80,11 +118,11 @@ export function PostCard({ post, meId, onReact }: { post: CrewPost; meId?: strin
           <span className="text-[13px] text-muted">sends{top ? ' · top grade ' + top : ''}</span>
         </span>
         {d.pyramid && d.pyramid.length > 0 && (
-          <span className="flex h-[58px] items-end gap-1" aria-label={'Grade pyramid: ' + d.pyramid.map((p) => p.g + ' ' + p.sent + ' of ' + p.tried).join(', ')} role="img">
+          <span className="flex h-[58px] items-end gap-1" aria-label={'Grade pyramid: ' + d.pyramid.map((p) => showGrade(gradeType(p.g), p.g) + ' ' + p.sent + ' of ' + p.tried).join(', ')} role="img">
             {d.pyramid.map((p) => (
               <span key={p.g} className="flex flex-col items-center gap-0.5">
-                <span className="w-3.5 rounded bg-boulder" style={{ height: Math.round((p.sent / maxTried) * 40) + 4 }} />
-                <span className="font-mono text-[9px] text-muted">{p.g}</span>
+                <span className={cx('w-3.5 rounded', gradeType(p.g) === 'route' ? 'bg-route' : 'bg-boulder')} style={{ height: Math.round((p.sent / maxTried) * 40) + 4 }} />
+                <span className="font-mono text-[9px] text-muted">{showGrade(gradeType(p.g), p.g)}</span>
               </span>
             ))}
           </span>

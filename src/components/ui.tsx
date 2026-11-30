@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import type { ClimbType } from '../types';
+import { showGrade } from '../lib/grades';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -108,7 +109,7 @@ export function Stat({ label, value, sub, tone, className }: { label: ReactNode;
 export function GradeBadge({ type, grade, size = 'md' }: { type: ClimbType; grade: string; size?: 'md' | 'lg' }) {
   return (
     <span className={cx('inline-flex shrink-0 items-center justify-center rounded-xl font-mono font-bold', size === 'md' ? 'h-10 min-w-14 px-1.5 text-sm' : 'h-13 min-w-16 px-2 font-display text-xl font-black', type === 'boulder' ? 'bg-orange/15 text-boulder' : 'bg-accent/15 text-route')}>
-      {grade}
+      {showGrade(type, grade)}
     </span>
   );
 }
@@ -182,7 +183,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
           <h2 className="m-0 font-display text-lg font-extrabold">{title}</h2>
           <IconButton label="Close" data-close onClick={onClose}><X size={18} /></IconButton>
         </div>
-        <div className={cx("flex flex-col gap-4 overflow-y-auto px-5", footer ? "pb-5" : "pb-[max(20px,var(--sa-bottom))]")}>{children}</div>
+        <div className={cx("flex flex-col gap-4 overflow-y-auto px-5 [&>*]:shrink-0", footer ? "pb-5" : "pb-[max(20px,var(--sa-bottom))]")}>{children}</div>
         {footer && <div className="border-t border-line px-5 pt-3 pb-[max(12px,var(--sa-bottom))]">{footer}</div>}
       </div>
     </div>

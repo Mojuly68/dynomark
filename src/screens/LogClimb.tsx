@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Check, ChevronDown, Copy, Flame, Minus, Pencil, Plus, Repeat2, Trash2, X } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
@@ -7,9 +7,9 @@ import { GymPicker } from '../components/GymPicker';
 import { useNow } from '../components/Layout';
 import { Button, Chip, Empty, GradeBadge, H1, IconButton, Label, Toggle, cx, inputCls } from '../components/ui';
 import type { Climb, ClimbType, Feel, Outcome, RopeStyle, WallAngle } from '../types';
-import { ANGLES, ANGLE_LABEL, BOULDER_GRADES, BOULDER_STYLES, HOLD_COLORS, OUTCOMES, ROUTE_GRADES, ROUTE_HOLDS, colorHex, gradeIndex, gradesFor, isFirstTry, isSend, mapOutcome, outcomeLabel } from '../lib/grades';
-import { deleteClimb, duplicateClimb, finishSession, logClimb, restoreClimb, updateClimb, type ClimbInput } from '../store/actions';
-import { fmtClock, fmtTime, toLocalInput } from '../lib/dates';
+import { ANGLES, ANGLE_LABEL, BOULDER_STYLES, HOLD_COLORS, OUTCOMES, ROUTE_HOLDS, colorHex, gradeIndex, gradeLabel, gradeOptions, isFirstTry, isSend, isYds, mapOutcome, outcomeLabel, showGrade, systemName } from '../lib/grades';
+import { deleteClimb, duplicateClimb, finishSession, logClimb, logClimbInto, restoreClimb, updateClimb, type ClimbInput } from '../store/actions';
+import { fmtClock, fmtDayYear, fmtTime, toLocalInput } from '../lib/dates';
 import { navigate } from '../lib/router';
 import { maxGradeIdx, warmupLadder, workingGrade } from '../lib/warmup';
 import { haptic } from '../lib/native';
@@ -40,7 +40,8 @@ interface Form {
   warmup: boolean;
 }
 
-export function LogClimb({ editId }: { editId?: string }) {
+/** `editId`: change a logged climb. `addTo`: add climbs to a finished session. */
+export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string }) {
   const { data, update, replace, gymById } = useStore();
   const toast = useToast();
   const now = useNow(1000);
@@ -48,14 +49,17 @@ export function LogClimb({ editId }: { editId?: string }) {
   const lastOf = (t: ClimbType) => data.climbs.filter((c) => c.type === t && c.gradeIdx != null).sort((a, b) => b.at.localeCompare(a.at))[0];
   const active = data.activeSessionId ? data.sessions.find((s) => s.id === data.activeSessionId) : undefined;
 
+  const target = addTo ? data.sessions.find((s) => s.id === addTo && s.endedAt) : undefined;
+
   const [f, setF] = useState<Form>(() => {
     const lb = lastOf('boulder'), lr = lastOf('route');
     const base: Form = {
       gymId: active?.gymId ?? data.settings.currentGymId, type: 'boulder', gB: lb?.grade ?? 'V3', gR: lr?.grade ?? '5.10a', custom: '', customIdx: '',
       outcome: 'flash', attempts: 1, rope: 'lead', angle: 'vertical', color: 'Yellow', tagsB: [], tagsR: [], name: '', notes: '', feel: 'on', when: '', media: [], projectId: '', highPoint: 50, warmup: false,
     };
+    if (target) return { ...base, gymId: target.gymId, when: toLocalInput(new Date(target.endedAt!)) };
     if (!editing) return base;
-    const std = (editing.type === 'boulder' ? BOULDER_GRADES : ROUTE_GRADES).includes(editing.grade);
+    const std = gradeIndex(editing.type, editing.grade) != null;
     const g = std ? editing.grade : 'Custom';
     return {
       ...base, gymId: editing.gymId, type: editing.type, ...(editing.type === 'boulder' ? { gB: g } : { gR: g }),
@@ -72,16 +76,17 @@ export function LogClimb({ editId }: { editId?: string }) {
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
 
   const isB = f.type === 'boulder';
-  const grades = isB ? [...BOULDER_GRADES, 'Custom'] : [...ROUTE_GRADES, 'Custom'];
+  const grades = [...gradeOptions(f.type), { value: 'Custom', label: 'Custom' }];
   const grade = isB ? f.gB : f.gR;
   const isCustom = grade === 'Custom';
-  const gradeText = isCustom ? f.custom.trim() || 'Custom' : grade;
+  const gradeText = isCustom ? f.custom.trim() || 'Custom' : grade; // as stored
+  const gradeShown = isCustom ? gradeText : showGrade(f.type, grade);
   const firstTry = isFirstTry(f.outcome);
   const attempts = firstTry ? 1 : f.attempts;
   const tags = isB ? f.tagsB : f.tagsR;
   const gym = gymById(f.gymId);
 
-  const sessionId = editing ? editing.sessionId : active?.id;
+  const sessionId = editing ? editing.sessionId : target ? target.id : active?.id;
   const sessionClimbs = useMemo(() => data.climbs.filter((c) => c.sessionId === sessionId).sort((a, b) => b.at.localeCompare(a.at)), [data.climbs, sessionId]);
   const session = sessionId ? data.sessions.find((s) => s.id === sessionId) : undefined;
   const projects = data.projects.filter((p) => p.status === 'active' && p.gymId === f.gymId && p.type === f.type);
@@ -122,8 +127,18 @@ export function LogClimb({ editId }: { editId?: string }) {
     if (!input) return;
     if (editing) {
       update((d) => updateClimb(d, editing.id, input));
-      toast('Saved ' + input.grade + ' ' + outcomeLabel(input.outcome));
+      toast('Saved ' + showGrade(input.type, input.grade) + ' ' + outcomeLabel(input.outcome));
       navigate(editing.sessionId === data.activeSessionId ? '/log' : '/session/' + editing.sessionId);
+      return;
+    }
+    if (target) {
+      // Inside the session's own times, whatever the clock field says.
+      const t = Math.max(Date.parse(target.startedAt), Math.min(Date.parse(target.endedAt!), Date.parse(input.at)));
+      const r = logClimbInto(data, target.id, { ...input, gymId: target.gymId, at: new Date(t).toISOString() });
+      replace(r.data);
+      setFresh(r.climb.id);
+      set({ name: '', notes: '', media: [], feel: 'on', projectId: '' });
+      toast('Added ' + showGrade(r.climb.type, r.climb.grade) + ' ' + outcomeLabel(r.climb.outcome), { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
       return;
     }
     const r = logClimb(data, input);
@@ -131,12 +146,12 @@ export function LogClimb({ editId }: { editId?: string }) {
     setFresh(r.climb.id);
     set({ name: '', notes: '', media: [], feel: 'on', projectId: '', when: '' });
     void haptic(isSend(r.climb.outcome) && !r.climb.warmup ? 'success' : 'light');
-    const label = 'Logged ' + r.climb.grade + ' ' + outcomeLabel(r.climb.outcome) + (r.climb.attempts > 1 ? ' in ' + r.climb.attempts + ' tries' : '');
+    const label = 'Logged ' + showGrade(r.climb.type, r.climb.grade) + ' ' + outcomeLabel(r.climb.outcome) + (r.climb.attempts > 1 ? ' in ' + r.climb.attempts + ' tries' : '');
     toast(r.startedNew && !f.when ? label + '. Session started.' : label, { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
     if (r.projectSent) {
       const p = r.projectSent;
       const tries = p.attempts.reduce((s, a) => s + a.tries, 0);
-      setCelebrate({ grade: p.grade, name: p.name, type: p.type, id: p.id, detail: tries + ' tries over ' + p.attempts.length + ' session' + (p.attempts.length > 1 ? 's' : '') });
+      setCelebrate({ grade: showGrade(p.type, p.grade), name: p.name, type: p.type, id: p.id, detail: tries + ' tries over ' + p.attempts.length + ' session' + (p.attempts.length > 1 ? 's' : '') });
     }
   };
 
@@ -144,19 +159,19 @@ export function LogClimb({ editId }: { editId?: string }) {
     const r = deleteClimb(data, c.id);
     replace(r.data);
     const removed = r.removed;
-    toast('Deleted ' + c.grade, { label: 'Undo', onClick: () => { if (removed) update((d) => restoreClimb(d, removed, r.index)); } });
+    toast('Deleted ' + showGrade(c.type, c.grade), { label: 'Undo', onClick: () => { if (removed) update((d) => restoreClimb(d, removed, r.index)); } });
   };
   const dup = (c: Climb) => {
     const r = duplicateClimb(data, c.id);
     if (!r) return;
     replace(r.data);
     setFresh(r.climb.id);
-    toast('Logged again: ' + c.grade + ' ' + outcomeLabel(c.outcome), { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
+    toast('Logged again: ' + showGrade(c.type, c.grade) + ' ' + outcomeLabel(c.outcome), { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
   };
   const prefill = (c: Climb) => {
-    const std = (c.type === 'boulder' ? BOULDER_GRADES : ROUTE_GRADES).includes(c.grade);
+    const std = gradeIndex(c.type, c.grade) != null;
     setF((x) => ({ ...x, type: c.type, ...(c.type === 'boulder' ? { gB: std ? c.grade : 'Custom' } : { gR: std ? c.grade : 'Custom' }), custom: std ? '' : c.grade, color: c.color ?? x.color, angle: c.angle ?? x.angle, name: c.name ?? '', rope: c.ropeStyle ?? x.rope, ...(c.type === 'boulder' ? { tagsB: c.styles } : { tagsR: c.styles }), outcome: mapOutcome(x.outcome, c.type) }));
-    toast('Filled from ' + c.grade + (c.color ? ' ' + c.color.toLowerCase() : ''));
+    toast('Filled from ' + showGrade(c.type, c.grade) + (c.color ? ' ' + c.color.toLowerCase() : ''));
   };
   const pickWarmup = (type: ClimbType, grade: string) => {
     setF((x) => ({ ...x, type, ...(type === 'boulder' ? { gB: grade } : { gR: grade }), custom: '', warmup: true, outcome: type === 'boulder' ? 'flash' : 'onsight', attempts: 1, projectId: '' }));
@@ -166,8 +181,15 @@ export function LogClimb({ editId }: { editId?: string }) {
   const finish = () => {
     const r = finishSession(data);
     replace(r.data);
-    if (r.sessionId) navigate('/session/' + r.sessionId); else { toast('Session closed'); navigate('/'); }
+    if (r.sessionId) navigate('/session/' + r.sessionId); else { toast('Session closed. No climbs were logged, so nothing was saved.'); navigate('/'); }
   };
+
+  // Bring the chosen grade into view in the sideways list.
+  const gradeRow = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = gradeRow.current, on = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (row && on) row.scrollTo({ left: on.offsetLeft - row.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2 });
+  }, [f.type, grade]);
 
   const outcomes = OUTCOMES[f.type];
   const accent = isB ? 'boulder' : 'route';
@@ -178,11 +200,13 @@ export function LogClimb({ editId }: { editId?: string }) {
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <H1 sub={editing ? 'Editing a logged climb' : active ? <span className="font-mono text-route">● Session · {fmtClock((now - new Date(active.startedAt).getTime()) / 1000)}</span> : 'Your first log starts a session'}>
-          {editing ? 'Edit climb' : 'Log a climb'}
+        <H1 sub={editing ? 'Editing a logged climb' : target ? 'To your session on ' + fmtDayYear(target.startedAt) : active ? <span className="font-mono text-route">● Session · {fmtClock((now - new Date(active.startedAt).getTime()) / 1000)}</span> : 'Your first log starts a session'}>
+          {editing ? 'Edit climb' : target ? 'Add a climb' : 'Log a climb'}
         </H1>
         {editing ? (
           <Button variant="ghost" onClick={() => history.back()}><X size={18} aria-hidden="true" />Cancel</Button>
+        ) : target ? (
+          <Button variant="ink" onClick={() => navigate('/session/' + target.id)}><Check size={18} aria-hidden="true" />Done</Button>
         ) : active ? (
           <Button variant="ink" onClick={finish}><Check size={18} aria-hidden="true" />Finish session</Button>
         ) : null}
@@ -190,7 +214,7 @@ export function LogClimb({ editId }: { editId?: string }) {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <form className="flex min-w-0 flex-col gap-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-          <GymPicker value={f.gymId} onChange={(id) => set({ gymId: id, projectId: '' })} />
+          {target ? <p className="m-0 text-sm text-muted">{gym?.name ?? 'Gym'}</p> : <GymPicker value={f.gymId} onChange={(id) => set({ gymId: id, projectId: '' })} />}
 
           <div role="group" aria-label="Climbing type" className="grid grid-cols-2 gap-2.5">
             {(['route', 'boulder'] as ClimbType[]).map((t) => {
@@ -198,19 +222,19 @@ export function LogClimb({ editId }: { editId?: string }) {
               return (
                 <button key={t} type="button" aria-pressed={on} onClick={() => setType(t)} className={cx('flex min-h-[76px] flex-col items-start justify-center gap-0.5 rounded-[18px] border-2 px-4 text-left transition-colors', on ? (t === 'boulder' ? 'border-orange bg-orange text-accent-ink' : 'border-accent bg-accent text-accent-ink') : 'border-line bg-surface')}>
                   <span className="font-display text-xl font-extrabold">{t === 'route' ? 'Routes' : 'Bouldering'}</span>
-                  <span className="text-xs opacity-80">{t === 'route' ? 'YDS · lead or top rope' : 'V-scale'}</span>
+                  <span className="text-xs opacity-80">{t === 'route' ? (isYds() ? 'YDS' : systemName('route')) + ' · lead or top rope' : systemName('boulder')}</span>
                 </button>
               );
             })}
           </div>
 
-          {!editing && onlyWarmups && <WarmupPlan type={f.type} sessionClimbs={sessionClimbs} onPick={pickWarmup} />}
+          {!editing && !target && onlyWarmups && <WarmupPlan type={f.type} sessionClimbs={sessionClimbs} onPick={pickWarmup} />}
 
           <div className="flex flex-col gap-2.5">
-            <div className="flex items-baseline justify-between"><Label>Grade</Label><span className="text-xs text-muted">{isB ? 'V-scale' : 'Yosemite Decimal System'}</span></div>
-            <div role="group" aria-label="Grade" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 lg:mx-0 lg:flex-wrap lg:px-0">
+            <div className="flex items-baseline justify-between"><Label>Grade</Label><span className="text-xs text-muted">{isB ? systemName('boulder') + (systemName('boulder') === 'Font' ? ' (Fontainebleau)' : '') : isYds() ? 'Yosemite Decimal System' : systemName('route')}</span></div>
+            <div ref={gradeRow} role="group" aria-label="Grade" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 lg:mx-0 lg:flex-wrap lg:px-0">
               {grades.map((g) => (
-                <button key={g} type="button" aria-pressed={g === grade} onClick={() => set(isB ? { gB: g } : { gR: g })} className={cx('h-[52px] shrink-0 rounded-[14px] border px-2.5 font-mono text-[15px] font-bold transition-colors', g === 'Custom' ? 'min-w-[84px]' : isB ? 'min-w-14' : 'min-w-[66px]', sel(g === grade))}>{g}</button>
+                <button key={g.value} type="button" aria-pressed={(!isCustom && g.label === gradeShown) || g.value === grade} onClick={() => set(isB ? { gB: g.value } : { gR: g.value })} className={cx('h-[52px] shrink-0 rounded-[14px] border px-2.5 font-mono text-[15px] font-bold transition-colors', g.value === 'Custom' ? 'min-w-[84px]' : isB ? 'min-w-14' : 'min-w-[66px]', sel((!isCustom && g.label === gradeShown) || g.value === grade))}>{g.label}</button>
               ))}
             </div>
             {isCustom && (
@@ -221,7 +245,7 @@ export function LogClimb({ editId }: { editId?: string }) {
                 <label className="flex flex-col gap-1.5 text-[13px] text-muted">Counts as (for stats)
                   <select className={inputCls} value={f.customIdx} onChange={(e) => set({ customIdx: e.target.value })}>
                     <option value="">Don’t include in grade stats</option>
-                    {(isB ? BOULDER_GRADES : ROUTE_GRADES).map((g, i) => <option key={g} value={i}>{g}</option>)}
+                    {gradeOptions(f.type).map((g) => <option key={g.value} value={String(gradeIndex(f.type, g.value))}>{g.label}</option>)}
                   </select>
                 </label>
               </div>
@@ -282,12 +306,12 @@ export function LogClimb({ editId }: { editId?: string }) {
                 <select className={inputCls} value={f.projectId} onChange={(e) => {
                   const pr = projects.find((x) => x.id === e.target.value);
                   if (!pr) { set({ projectId: '' }); return; }
-                  const std = (pr.type === 'boulder' ? BOULDER_GRADES : ROUTE_GRADES).includes(pr.grade);
+                  const std = gradeIndex(pr.type, pr.grade) != null;
                   const best = Math.max(0, ...pr.attempts.map((a) => a.highPoint));
                   set({ projectId: pr.id, warmup: false, highPoint: Math.min(99, best), name: pr.name, ...(pr.type === 'boulder' ? { gB: std ? pr.grade : 'Custom' } : { gR: std ? pr.grade : 'Custom' }), ...(std ? {} : { custom: pr.grade }) });
                 }}>
                   <option value="">No</option>
-                  {projects.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.grade}</option>)}
+                  {projects.map((p) => <option key={p.id} value={p.id}>{p.name} · {showGrade(p.type, p.grade)}</option>)}
                 </select>
               </label>
               {f.projectId && !isSend(f.outcome) && (
@@ -345,7 +369,7 @@ export function LogClimb({ editId }: { editId?: string }) {
                 <label className="flex flex-col gap-1.5 text-[13px] text-muted">Date and time
                   <span className="flex gap-2">
                     <input type="datetime-local" className={inputCls} value={f.when || toLocalInput(new Date(now))} max={toLocalInput(new Date(now + 5 * 60000))} onChange={(e) => set({ when: e.target.value })} />
-                    {f.when && !editing && <Button type="button" size="sm" variant="ghost" onClick={() => set({ when: '' })}>Now</Button>}
+                    {f.when && !editing && !target && <Button type="button" size="sm" variant="ghost" onClick={() => set({ when: '' })}>Now</Button>}
                   </span>
                 </label>
               </div>
@@ -368,7 +392,7 @@ export function LogClimb({ editId }: { editId?: string }) {
                 {suggestions.map((c) => (
                   <button key={c.id} type="button" onClick={() => prefill(c)} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[13px]">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: colorHex(c.color) }} aria-hidden="true" />
-                    <b className="font-mono">{c.grade}</b>{c.color} · {ANGLE_LABEL[c.angle ?? 'vertical']}{c.name ? ' · ' + c.name : ''}
+                    <b className="font-mono">{showGrade(c.type, c.grade)}</b>{c.color} · {ANGLE_LABEL[c.angle ?? 'vertical']}{c.name ? ' · ' + c.name : ''}
                   </button>
                 ))}
               </div>
@@ -382,21 +406,21 @@ export function LogClimb({ editId }: { editId?: string }) {
           )}
 
           <div className="sticky bottom-[calc(84px+var(--sa-bottom))] z-20 -mx-5 flex gap-2.5 border-t border-line bg-bg/95 px-5 py-3 backdrop-blur lg:bottom-4 lg:mx-0 lg:rounded-2xl lg:border lg:px-3">
-            {!editing && lastClimb && (
-              <IconButton type="button" label={'Log again: ' + lastClimb.grade + ' ' + outcomeLabel(lastClimb.outcome)} onClick={() => dup(lastClimb)} className="h-[58px] w-[58px] rounded-[18px] border border-line bg-surface">
+            {!editing && !target && lastClimb && (
+              <IconButton type="button" label={'Log again: ' + showGrade(lastClimb.type, lastClimb.grade) + ' ' + outcomeLabel(lastClimb.outcome)} onClick={() => dup(lastClimb)} className="h-[58px] w-[58px] rounded-[18px] border border-line bg-surface">
                 <Repeat2 size={22} aria-hidden="true" />
               </IconButton>
             )}
             <button type="submit" className={cx('flex min-h-[58px] flex-1 items-center justify-center gap-2 rounded-[18px] font-display text-lg font-extrabold text-accent-ink active:scale-[0.99]', isB ? 'bg-orange' : 'bg-accent')}>
               {editing ? <Check size={22} strokeWidth={2.8} aria-hidden="true" /> : <Plus size={22} strokeWidth={2.8} aria-hidden="true" />}
-              {(editing ? 'Save ' : 'Log ') + (f.warmup && !f.projectId ? 'warm-up ' : '') + gradeText + ' · ' + outcomeLabel(f.outcome)}
+              {(editing ? 'Save ' : target ? 'Add ' : 'Log ') + (f.warmup && !f.projectId ? 'warm-up ' : '') + gradeShown + ' · ' + outcomeLabel(f.outcome)}
             </button>
           </div>
         </form>
 
         <aside className="flex flex-col gap-3 lg:sticky lg:top-6 lg:self-start" aria-labelledby="session-list">
           <div className="flex items-baseline justify-between">
-            <h2 id="session-list" className="m-0 font-display text-[17px] font-extrabold">{editing ? 'That session' : 'This session'}</h2>
+            <h2 id="session-list" className="m-0 font-display text-[17px] font-extrabold">{editing || target ? 'That session' : 'This session'}</h2>
             <span className="font-mono text-xs text-muted">{sessionClimbs.length} climbs · {sends} sends · {tries} tries</span>
           </div>
           {session && <p className="m-0 text-xs text-muted">{gymById(session.gymId)?.name} · started {fmtTime(session.startedAt)}</p>}
@@ -411,9 +435,9 @@ export function LogClimb({ editId }: { editId?: string }) {
                     <span className="truncate text-xs text-muted">{c.warmup ? 'Warm-up · ' : ''}{c.attempts} {c.attempts === 1 ? 'try' : 'tries'} · {ANGLE_LABEL[c.angle ?? 'vertical']}{c.ropeStyle ? ' · ' + (c.ropeStyle === 'lead' ? 'Lead' : 'TR') : ''}{c.name ? ' · ' + c.name : ''}</span>
                   </span>
                 </div>
-                <IconButton label={'Edit ' + c.grade} onClick={() => navigate('/log/edit/' + c.id)}><Pencil size={16} aria-hidden="true" /></IconButton>
-                <IconButton label={'Duplicate ' + c.grade} onClick={() => dup(c)}><Copy size={16} aria-hidden="true" /></IconButton>
-                <IconButton label={'Delete ' + c.grade} onClick={() => remove(c)} className="text-danger"><Trash2 size={16} aria-hidden="true" /></IconButton>
+                <IconButton label={'Edit ' + showGrade(c.type, c.grade)} onClick={() => navigate('/log/edit/' + c.id)}><Pencil size={16} aria-hidden="true" /></IconButton>
+                {!target && <IconButton label={'Duplicate ' + showGrade(c.type, c.grade)} onClick={() => dup(c)}><Copy size={16} aria-hidden="true" /></IconButton>}
+                <IconButton label={'Delete ' + showGrade(c.type, c.grade)} onClick={() => remove(c)} className="text-danger"><Trash2 size={16} aria-hidden="true" /></IconButton>
               </li>
             ))}
           </ul>
@@ -436,10 +460,10 @@ function WarmupPlan({ type, sessionClimbs, onPick }: { type: ClimbType; sessionC
   if (base == null) return null;
   const target = Math.max(1, Math.min(maxGradeIdx(type), base + shift));
   const steps = warmupLadder(type, target);
-  const doneAt = (g: string) => sessionClimbs.filter((c) => c.warmup && c.type === type && c.grade === g).length;
+  const doneAt = (g: string) => sessionClimbs.filter((c) => c.warmup && c.type === type && showGrade(type, c.grade) === showGrade(type, g)).length;
   const total = steps.reduce((n, st) => n + st.count, 0);
   const done = steps.reduce((n, st) => n + Math.min(st.count, doneAt(st.grade)), 0);
-  const targetLabel = gradesFor(type)[target];
+  const targetLabel = gradeLabel(type, target);
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-3.5" aria-label="Warm-up plan">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex items-center gap-2.5 text-left">
@@ -457,15 +481,15 @@ function WarmupPlan({ type, sessionClimbs, onPick }: { type: ClimbType; sessionC
               const n = doneAt(st.grade);
               const complete = n >= st.count;
               return (
-                <button key={st.idx} type="button" onClick={() => onPick(type, st.grade)} aria-label={'Warm-up ' + st.grade + ', ' + Math.min(n, st.count) + ' of ' + st.count + ' done'} className={cx('flex min-h-12 items-center gap-2 rounded-[14px] border px-3.5 font-mono text-[15px] font-bold', complete ? 'border-line bg-surface-2 text-muted' : 'border-line bg-bg text-ink hover:border-muted')}>
+                <button key={st.idx} type="button" onClick={() => onPick(type, st.grade)} aria-label={'Warm-up ' + showGrade(type, st.grade) + ', ' + Math.min(n, st.count) + ' of ' + st.count + ' done'} className={cx('flex min-h-12 items-center gap-2 rounded-[14px] border px-3.5 font-mono text-[15px] font-bold', complete ? 'border-line bg-surface-2 text-muted' : 'border-line bg-bg text-ink hover:border-muted')}>
                   {complete && <Check size={15} strokeWidth={3} className="text-route" aria-hidden="true" />}
-                  {st.grade}<span className="font-sans text-xs font-semibold text-muted">{Math.min(n, st.count)}/{st.count}</span>
+                  {showGrade(type, st.grade)}<span className="font-sans text-xs font-semibold text-muted">{Math.min(n, st.count)}/{st.count}</span>
                 </button>
               );
             })}
           </div>
           <div className="flex items-center gap-2 text-xs text-muted">
-            <span className="flex-1">Your working grade lately: {gradesFor(type)[base]}. Adjust if today feels different.</span>
+            <span className="flex-1">Your working grade lately: {gradeLabel(type, base)}. Adjust if today feels different.</span>
             <IconButton type="button" label="Lower target grade" className="h-10 w-10" disabled={target <= 1} onClick={() => setShift(shift - 1)}><Minus size={16} aria-hidden="true" /></IconButton>
             <IconButton type="button" label="Raise target grade" className="h-10 w-10" disabled={target >= maxGradeIdx(type)} onClick={() => setShift(shift + 1)}><Plus size={16} aria-hidden="true" /></IconButton>
           </div>

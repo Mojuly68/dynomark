@@ -11,6 +11,15 @@ export interface CrewProfile {
   homeGym?: string | null;
 }
 
+/** A record set in this session. Grades are V or YDS; each reader sees their own system. */
+export interface CrewRecord {
+  k: 'boulder' | 'route' | 'climbs' | 'sends' | 'flashes' | 'lead' | 'streak';
+  /** Grade, for boulder, route and lead. */
+  g?: string;
+  /** Count, for the rest. */
+  n?: number;
+}
+
 export interface PyramidRow { g: string; sent: number; tried: number }
 
 /** What a post can contain. Every field except the counts is optional: it is only there if the climber shared it. */
@@ -29,6 +38,8 @@ export interface PostData {
   attempts?: number;
   pyramid?: PyramidRow[];
   project?: { name: string; grade: string; tries: number; sessions: number };
+  /** Personal records and firsts from this session (1.4). Older versions ignore it. */
+  records?: CrewRecord[];
 }
 
 export interface CrewPost {
@@ -43,6 +54,8 @@ export interface CrewPost {
 export type Relation = 'self' | 'friend' | 'incoming' | 'outgoing' | 'none';
 
 export interface Person extends CrewProfile { relation: Relation }
+
+export interface Suggestion extends CrewProfile { mutual: number; sameGym: boolean }
 
 export type ClaimResult = { ok: true } | { ok: false; reason: 'taken' | 'reserved' | 'invalid' | 'error' };
 
@@ -72,5 +85,10 @@ export interface CrewApi {
   publish(localRef: string, data: PostData): Promise<string>;
   unpublish(postId: string): Promise<void>;
   react(postId: string, kind: ReactionKind, on: boolean): Promise<void>;
+  /** People you may know: friends of friends and climbers at your home gym who chose to be suggested. Empty if the server doesn't offer it. */
+  suggestions(): Promise<Suggestion[]>;
+  /** Whether this climber can be suggested to others; null if the server doesn't offer it. */
+  discoverable(): Promise<boolean | null>;
+  setDiscoverable(on: boolean): Promise<void>;
   deleteAccount(): Promise<void>;
 }

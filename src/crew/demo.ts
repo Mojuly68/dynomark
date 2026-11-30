@@ -12,6 +12,7 @@ interface DemoState {
   rel: Record<string, 'friend' | 'incoming' | 'outgoing' | 'none'>;
   blocked: string[];
   mine: Record<string, ReactionKind[]>;
+  discoverable?: boolean;
   myPosts: { id: string; ref: string; createdAt: string; data: PostData }[];
 }
 
@@ -22,12 +23,13 @@ const PEOPLE: CrewProfile[] = [
   { id: 'd-mei', username: 'mei_crimps', firstName: 'Mei', homeGym: 'Dogpatch Boulders' },
   { id: 'd-theo', username: 'theo_v', firstName: 'Theo', homeGym: 'Pacific Pipe' },
   { id: 'd-ana', username: 'ana_onsight', firstName: 'Ana', homeGym: 'Mission Cliffs' },
+  { id: 'd-luis', username: 'luis_slab', firstName: 'Luis', homeGym: 'Dogpatch Boulders' },
 ];
 
 const fresh = (): DemoState => ({
   me: null,
   signedIn: false,
-  rel: { 'd-priya': 'friend', 'd-sam': 'friend', 'd-jonah': 'friend', 'd-mei': 'incoming', 'd-theo': 'incoming', 'd-ana': 'none' },
+  rel: { 'd-priya': 'friend', 'd-sam': 'friend', 'd-jonah': 'friend', 'd-mei': 'incoming', 'd-theo': 'incoming', 'd-ana': 'none', 'd-luis': 'none' },
   blocked: [],
   mine: {},
   myPosts: [],
@@ -44,8 +46,8 @@ const counts = (a: number, b: number, c: number, d: number, e: number): Record<R
 /** Sample posts, dated relative to today so the feed always looks current. */
 function samplePosts(): { id: string; author: string; createdAt: string; data: PostData; counts: Record<ReactionKind, number> }[] {
   const out: { id: string; author: string; createdAt: string; data: PostData; counts: Record<ReactionKind, number> }[] = [
-    { id: 'p1', author: 'd-priya', createdAt: ago(0, 2), counts: counts(4, 2, 5, 0, 3), data: { at: ago(0, 4), gym: 'Dogpatch Boulders', durationMin: 98, style: 'boulder', climbs: 12, sends: 9, topBoulder: 'V6', flashes: 3, attempts: 27, pyramid: [{ g: 'V3', sent: 3, tried: 3 }, { g: 'V4', sent: 3, tried: 4 }, { g: 'V5', sent: 2, tried: 4 }, { g: 'V6', sent: 1, tried: 1 }], project: { name: 'Yellow Arete', grade: 'V6', tries: 14, sessions: 4 } } },
-    { id: 'p2', author: 'd-sam', createdAt: ago(1, 3), counts: counts(2, 1, 0, 3, 1), data: { at: ago(1, 5), gym: 'Pacific Pipe', durationMin: 125, style: 'mixed', climbs: 17, sends: 14, topBoulder: 'V4', topRoute: '5.11b', flashes: 6, attempts: 33, pyramid: [{ g: '5.10a', sent: 5, tried: 5 }, { g: '5.10c', sent: 4, tried: 5 }, { g: '5.11b', sent: 2, tried: 3 }] } },
+    { id: 'p1', author: 'd-priya', createdAt: ago(0, 2), counts: counts(4, 2, 5, 0, 3), data: { at: ago(0, 4), gym: 'Dogpatch Boulders', durationMin: 98, style: 'boulder', climbs: 12, sends: 9, topBoulder: 'V6', flashes: 3, attempts: 27, pyramid: [{ g: 'V3', sent: 3, tried: 3 }, { g: 'V4', sent: 3, tried: 4 }, { g: 'V5', sent: 2, tried: 4 }, { g: 'V6', sent: 1, tried: 1 }], project: { name: 'Yellow Arete', grade: 'V6', tries: 14, sessions: 4 }, records: [{ k: 'boulder', g: 'V6' }, { k: 'streak', n: 8 }] } },
+    { id: 'p2', author: 'd-sam', createdAt: ago(1, 3), counts: counts(2, 1, 0, 3, 1), data: { at: ago(1, 5), gym: 'Pacific Pipe', durationMin: 125, style: 'mixed', climbs: 17, sends: 14, topBoulder: 'V4', topRoute: '5.11b', flashes: 6, attempts: 33, pyramid: [{ g: '5.10a', sent: 5, tried: 5 }, { g: '5.10c', sent: 4, tried: 5 }, { g: '5.11b', sent: 2, tried: 3 }], records: [{ k: 'lead', g: '5.10c' }] } },
     { id: 'p3', author: 'd-jonah', createdAt: ago(2, 1), counts: counts(3, 0, 4, 0, 2), data: { at: ago(2, 3), gym: 'Berkeley Ironworks', durationMin: 140, style: 'boulder', climbs: 22, sends: 18, topBoulder: 'V7', flashes: 7, attempts: 41, pyramid: [{ g: 'V4', sent: 6, tried: 6 }, { g: 'V5', sent: 6, tried: 7 }, { g: 'V6', sent: 4, tried: 6 }, { g: 'V7', sent: 2, tried: 3 }] } },
   ];
   // Older history so "You vs" has something to compare over 30 days and 3 months.
@@ -129,6 +131,13 @@ export function demoApi(): CrewApi {
       s.mine[postId] = Array.from(cur);
       commit();
     },
+    async suggestions() {
+      await wait();
+      if (!s.discoverable) return [];
+      return PEOPLE.filter((p) => visible(p.id) && (s.rel[p.id] ?? 'none') === 'none').map((p, i) => ({ ...p, mutual: 2 - (i % 2), sameGym: i % 2 === 1 }));
+    },
+    async discoverable() { return !!s.discoverable; },
+    async setDiscoverable(on) { s.discoverable = on; commit(); },
     async deleteAccount() { s = fresh(); commit(); },
   };
 }

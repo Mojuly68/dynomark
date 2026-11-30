@@ -5,7 +5,7 @@ import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { ChartTip } from '../components/charts';
 import { Bar, Button, Card, DemoBadge, Empty, H2, IconButton, Segmented, Stat, cx } from '../components/ui';
-import { ANGLE_LABEL, outcomeLabel } from '../lib/grades';
+import { ANGLE_LABEL, outcomeLabel, showGrade } from '../lib/grades';
 import { fmtDay, monthShort } from '../lib/dates';
 import { href, navigate } from '../lib/router';
 import { usePalette } from '../lib/theme';
@@ -37,7 +37,7 @@ export function Report({ m, y }: { m: string | null; y: string | null }) {
   const t = r.totals;
 
   const share = async () => {
-    const top = (type: 'boulder' | 'route') => r.hardest.find((h) => h.type === type)?.climb.grade ?? '—';
+    const top = (type: 'boulder' | 'route') => { const h = r.hardest.find((x) => x.type === type); return h ? showGrade(type, h.climb.grade) : '—'; };
     const spec: CardSpec = period.kind === 'year'
       ? { kicker: period.label + ' IN CLIMBING', label: 'Year in climbing', big: String(t.sends), sub: 'sends in ' + r.sessions + ' sessions, ' + r.days + ' days on the wall.', stats: [{ v: top('boulder'), l: 'Boulder' }, { v: top('route'), l: 'Route' }, { v: String(r.gyms.length), l: 'Gyms' }], accent: '#C6F432', spark: r.perMonth.map((x) => x.sends), demo: r.isDemo }
       : { kicker: period.label.toUpperCase(), label: period.short + (isCurrent ? ' so far' : ' report'), big: String(t.sends), sub: 'sends in ' + r.sessions + ' sessions.', stats: [{ v: top('boulder'), l: 'Boulder' }, { v: top('route'), l: 'Route' }, { v: t.flashRate == null ? '—' : Math.round(t.flashRate * 100) + '%', l: 'Flash' }], accent: '#C6F432', demo: r.isDemo };
@@ -90,7 +90,7 @@ export function Report({ m, y }: { m: string | null; y: string | null }) {
               {r.hardest.length === 0 && <p className="m-0 text-sm text-muted">No sends logged in this {period.kind}.</p>}
               {r.hardest.map((h) => (
                 <div key={h.type} className="flex items-center gap-3 border-t border-surface-2 pt-3 first:border-0 first:pt-0">
-                  <span className={cx('flex h-14 min-w-16 items-center justify-center rounded-2xl px-2 font-display text-2xl font-black text-accent-ink', h.type === 'boulder' ? 'bg-orange' : 'bg-accent')}>{h.climb.grade}</span>
+                  <span className={cx('flex h-14 min-w-16 items-center justify-center rounded-2xl px-2 font-display text-2xl font-black text-accent-ink', h.type === 'boulder' ? 'bg-orange' : 'bg-accent')}>{showGrade(h.type, h.climb.grade)}</span>
                   <span className="flex min-w-0 flex-1 flex-col">
                     <b className="truncate text-[15px]">{h.climb.name ?? (h.type === 'boulder' ? 'Boulder' : 'Route')} · {outcomeLabel(h.climb.outcome)}</b>
                     <span className="truncate text-xs text-muted">{gymById(h.climb.gymId)?.name} · {fmtDay(h.climb.at)}</span>
@@ -130,7 +130,7 @@ export function Report({ m, y }: { m: string | null; y: string | null }) {
                 <H2>Milestones and projects</H2>
                 <ul className="m-0 flex list-none flex-col gap-2 p-0">
                   {r.milestones.map((a) => <li key={a.id} className="flex items-center gap-2.5 text-sm"><Sparkles size={16} className="shrink-0 text-route" aria-hidden="true" /><span className="flex-1"><b>{a.label}</b>{a.detail ? ' · ' + a.detail : ''}</span><span className="font-mono text-xs text-muted">{fmtDay(a.date)}</span></li>)}
-                  {r.projectsSent.map((x) => <li key={x.id} className="flex items-center gap-2.5 text-sm"><Flag size={16} className="shrink-0 text-boulder" aria-hidden="true" /><span className="flex-1">Sent project <b>{x.name}</b> · {x.grade}</span><span className="font-mono text-xs text-muted">{x.sentAt ? fmtDay(x.sentAt) : ''}</span></li>)}
+                  {r.projectsSent.map((x) => <li key={x.id} className="flex items-center gap-2.5 text-sm"><Flag size={16} className="shrink-0 text-boulder" aria-hidden="true" /><span className="flex-1">Sent project <b>{x.name}</b> · {showGrade(x.type, x.grade)}</span><span className="font-mono text-xs text-muted">{x.sentAt ? fmtDay(x.sentAt) : ''}</span></li>)}
                   {r.projectsStarted.length > 0 && <li className="text-xs text-muted">{r.projectsStarted.length} project{r.projectsStarted.length === 1 ? '' : 's'} started this {period.kind}.</li>}
                 </ul>
               </Card>

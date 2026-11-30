@@ -3,7 +3,7 @@ import { ArrowLeft, Search, Share2, X } from 'lucide-react';
 import qrcode from 'qrcode-generator';
 import { useCrew } from '../crew/CrewProvider';
 import { CrewAvatar, DemoNote, displayName } from '../crew/ui';
-import type { Person } from '../crew/types';
+import type { Person, Suggestion } from '../crew/types';
 import { Button, Empty, H1, IconButton, Label, cx } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { navigate } from '../lib/router';
@@ -36,9 +36,16 @@ export function CrewAdd({ prefill }: { prefill?: string | null }) {
   const [results, setResults] = useState<Person[]>([]);
   const [people, setPeople] = useState<Person[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  const [suggested, setSuggested] = useState<Suggestion[]>([]);
+  const [findable, setFindable] = useState<boolean | null>(null);
   const api = crew?.api;
 
-  const loadPeople = useCallback(async () => { if (api) setPeople(await api.people()); }, [api]);
+  const loadPeople = useCallback(async () => {
+    if (!api) return;
+    setPeople(await api.people());
+    setFindable(await api.discoverable().catch(() => null));
+    setSuggested(await api.suggestions().catch(() => []));
+  }, [api]);
   useEffect(() => { void loadPeople(); }, [loadPeople]);
   useEffect(() => {
     if (!api) return;
@@ -70,6 +77,7 @@ export function CrewAdd({ prefill }: { prefill?: string | null }) {
   const incoming = people.filter((p) => p.relation === 'incoming');
   const outgoing = people.filter((p) => p.relation === 'outgoing');
   const t = q.trim().replace(/^@/, '');
+  const ideas = suggested.filter((p) => !crew.local.dismissed.includes(p.id));
 
   return (
     <div className="flex flex-col gap-5">
@@ -112,6 +120,26 @@ export function CrewAdd({ prefill }: { prefill?: string | null }) {
               <Button size="sm" variant="primary" disabled={busy === p.id} onClick={() => act(p.id, () => api.accept(p.id), displayName(p) + ' is in your crew')}>Accept</Button>
             </div>
           ))}
+        </section>
+      )}
+
+      {ideas.length > 0 && (
+        <section className="flex flex-col gap-2" aria-labelledby="crew-ideas">
+          <h2 id="crew-ideas" className="m-0"><Label>People you may know</Label></h2>
+          {ideas.map((p) => (
+            <div key={p.id} className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-2.5">
+              <CrewAvatar p={p} />
+              <span className="flex min-w-0 flex-1 flex-col"><b className="truncate font-mono text-sm">@{p.username}</b><span className="truncate text-xs text-muted">{[p.mutual > 0 ? p.mutual + ' friend' + (p.mutual === 1 ? '' : 's') + ' in common' : '', p.sameGym ? 'Same home gym' : ''].filter(Boolean).join(' · ') || p.homeGym}</span></span>
+              <IconButton label={'Hide @' + p.username} onClick={() => crew.setLocal((l) => ({ ...l, dismissed: [...l.dismissed, p.id] }))}><X size={16} aria-hidden="true" /></IconButton>
+              <Button size="sm" variant="primary" disabled={busy === p.id} onClick={() => act(p.id, () => api.request(p.id), 'Request sent to @' + p.username)}>Add</Button>
+            </div>
+          ))}
+        </section>
+      )}
+      {findable === false && (
+        <section className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3">
+          <span className="flex flex-1 flex-col gap-0.5"><b className="text-[15px]">See people you may know</b><span className="text-xs leading-snug text-muted">Turn it on and friends of friends and climbers with your home gym can see your username, and you see theirs. Off by default.</span></span>
+          <Button size="sm" variant="secondary" onClick={() => void api.setDiscoverable(true).then(loadPeople).catch(() => toast("Couldn't save that. Try again."))}>Turn on</Button>
         </section>
       )}
 

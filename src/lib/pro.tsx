@@ -158,7 +158,7 @@ export function UpsellProvider({ children }: { children: ReactNode }) {
 /** A label with a small lock for free users, e.g. a locked time range. */
 export function LockLabel({ children, locked }: { children: ReactNode; locked: boolean }) {
   return useMemo(() => (
-    <span className="inline-flex items-center gap-1">
+    <span className="relative inline-flex items-center gap-1 whitespace-nowrap">
       {children}
       {locked && <><Lock size={11} strokeWidth={2.6} aria-hidden="true" /><span className="sr-only"> (Pro)</span></>}
     </span>

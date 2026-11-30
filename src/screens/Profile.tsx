@@ -6,7 +6,7 @@ import { Button, Card, DemoBadge, H1, H2, Segmented, Sheet, inputCls } from '../
 import { climbsCsv, downloadText } from '../lib/csv';
 import { createDemoData, createEmptyData } from '../data/demo';
 import { streaks, totals } from '../lib/stats';
-import { gradeLabel } from '../lib/grades';
+import { BOULDER_SYSTEMS, ROUTE_SYSTEMS, gradeLabel, type BoulderSystem, type RouteSystem } from '../lib/grades';
 import { fmtDayYear } from '../lib/dates';
 import { navigate } from '../lib/router';
 import { useInstall } from '../lib/pwa';
@@ -80,7 +80,17 @@ export function Profile() {
           <div className="flex min-h-11 items-center justify-between gap-3"><span className="flex flex-col"><span>Units</span><span className="text-xs text-muted">kg and cm, or lb and ft/in. Body weight and height convert; training weights are labels only.</span></span>
             <Segmented label="Units" value={data.settings.units} onChange={(v) => update((d) => ({ ...d, settings: { ...d.settings, units: v } }))} options={[{ value: 'kg', label: 'Metric' }, { value: 'lb', label: 'Imperial' }]} />
           </div>
-          <div className="flex min-h-11 items-center justify-between gap-3"><span className="flex flex-col"><span>Grade scales</span><span className="text-xs text-muted">YDS for routes, V-scale for boulders. Custom gym grades are allowed when logging.</span></span></div>
+          <label className="flex min-h-11 flex-col gap-1.5"><span>Route grades</span>
+            <select className={inputCls} value={data.settings.gradeRoute ?? 'yds'} onChange={(e) => update((d) => ({ ...d, settings: { ...d.settings, gradeRoute: e.target.value as RouteSystem } }))}>
+              {ROUTE_SYSTEMS.map((s) => <option key={s.id} value={s.id}>{s.label} · {s.note}</option>)}
+            </select>
+          </label>
+          <label className="flex min-h-11 flex-col gap-1.5"><span>Boulder grades</span>
+            <select className={inputCls} value={data.settings.gradeBoulder ?? 'v'} onChange={(e) => update((d) => ({ ...d, settings: { ...d.settings, gradeBoulder: e.target.value as BoulderSystem } }))}>
+              {BOULDER_SYSTEMS.map((s) => <option key={s.id} value={s.id}>{s.label} · {s.note}</option>)}
+            </select>
+            <span className="text-xs text-muted">Every grade in the app switches over, past climbs included. Your log itself doesn’t change, so you can switch back anytime. Conversions are approximate, and crew friends see grades in their own system.</span>
+          </label>
         </Card>
       </div>
 
@@ -115,10 +125,10 @@ export function Profile() {
         </p>
       </Card>
 
-      <Sheet open={confirm === 'fresh'} onClose={() => setConfirm(null)} title="Clear sample data?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="primary" className="flex-1" onClick={() => { replace({ ...createEmptyData(name.trim()), settings: { ...createEmptyData().settings, theme: data.settings.theme, pro: data.settings.pro } }); setConfirm(null); toast('Fresh start. Log your first climb.'); navigate('/log'); }}>Clear and start</Button></div>}>
+      <Sheet open={confirm === 'fresh'} onClose={() => setConfirm(null)} title="Clear sample data?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="primary" className="flex-1" onClick={() => { replace({ ...createEmptyData(name.trim()), settings: { ...createEmptyData().settings, theme: data.settings.theme, pro: data.settings.pro, gradeRoute: data.settings.gradeRoute, gradeBoulder: data.settings.gradeBoulder } }); setConfirm(null); toast('Fresh start. Log your first climb.'); navigate('/log'); }}>Clear and start</Button></div>}>
         <p className="m-0 text-sm text-muted">All demo sessions, climbs, projects and workouts will be removed from this device. You can load the demo again later.</p>
       </Sheet>
-      <Sheet open={confirm === 'demo'} onClose={() => setConfirm(null)} title="Replace your data with the demo?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="danger" className="flex-1" onClick={() => { { const demo = createDemoData(); replace({ ...demo, settings: { ...demo.settings, pro: data.settings.pro } }); } setConfirm(null); toast('Demo account loaded'); navigate('/'); }}>Replace</Button></div>}>
+      <Sheet open={confirm === 'demo'} onClose={() => setConfirm(null)} title="Replace your data with the demo?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Cancel</Button><Button variant="danger" className="flex-1" onClick={() => { { const demo = createDemoData(); replace({ ...demo, settings: { ...demo.settings, pro: data.settings.pro, gradeRoute: data.settings.gradeRoute, gradeBoulder: data.settings.gradeBoulder } }); } setConfirm(null); toast('Demo account loaded'); navigate('/'); }}>Replace</Button></div>}>
         <p className="m-0 text-sm text-muted">Your {data.climbs.length} logged climbs will be deleted from this device and replaced with sample data. Export a CSV first if you want to keep them.</p>
       </Sheet>
     </div>

@@ -11,13 +11,14 @@ export type ClimbInput = Omit<Climb, 'id' | 'sessionId' | 'isDemo'> & { highPoin
 
 const H = 3600000;
 
-/** End sessions left open for more than 12 hours (e.g. the app was closed at the gym). */
+/** End sessions left open for more than 6 hours (e.g. the app was closed at the gym). */
 export function normalize(d: AppData, now = new Date()): AppData {
   if (!d.activeSessionId) return d;
   const s = d.sessions.find((x) => x.id === d.activeSessionId);
   if (!s) return { ...d, activeSessionId: null };
   const last = lastActivity(d, s);
-  if (now.getTime() - last.getTime() > 12 * H) {
+  if (now.getTime() - last.getTime() > 6 * H) {
+    if (!d.climbs.some((c) => c.sessionId === s.id)) return { ...d, activeSessionId: null, sessions: d.sessions.filter((x) => x.id !== s.id) };
     return { ...d, activeSessionId: null, sessions: d.sessions.map((x) => (x.id === s.id ? { ...x, endedAt: new Date(last.getTime() + 10 * 60000).toISOString() } : x)) };
   }
   return d;
@@ -37,7 +38,9 @@ function endActive(d: AppData, now: Date): AppData {
   if (climbsIn.length === 0) {
     return { ...d, activeSessionId: null, sessions: d.sessions.filter((x) => x.id !== id) };
   }
-  const end = new Date(Math.max(now.getTime(), lastActivity(d, s).getTime()));
+  // Finished long after the last climb (forgot to tap Finish): end it shortly after that climb, not hours later.
+  const last = lastActivity(d, s).getTime();
+  const end = new Date(now.getTime() - last > 2 * H ? last + 10 * 60000 : Math.max(now.getTime(), last));
   return { ...d, activeSessionId: null, sessions: d.sessions.map((x) => (x.id === id ? { ...x, endedAt: end.toISOString() } : x)) };
 }
 
@@ -104,6 +107,38 @@ export function duplicateClimb(d: AppData, id: ID, now = new Date()) {
   const { id: _i, sessionId: _s, isDemo: _x, projectId: _p, ...rest } = src;
   void _i; void _s; void _x; void _p;
   return logClimb(d, { ...rest, styles: [...src.styles], at: now.toISOString() }, now);
+}
+
+/** Start the session clock now at a gym. Keeps the open session if it is already there today. */
+export function startSession(d: AppData, gymId: ID, now = new Date()): AppData {
+  return { ...resolveSession(d, gymId, now, now).d, settings: { ...d.settings, currentGymId: gymId } };
+}
+
+/** Correct a session's gym and times. Its climbs move with it: they keep their place in the session. */
+export function updateSession(d: AppData, id: ID, p: { gymId: ID; startedAt: string; endedAt: string | null }): AppData {
+  const s = d.sessions.find((x) => x.id === id);
+  if (!s) return d;
+  const start = Date.parse(p.startedAt), end = p.endedAt ? Date.parse(p.endedAt) : null;
+  const shift = start - Date.parse(s.startedAt);
+  const clamp = (t: number) => Math.max(start, end == null ? t : Math.min(end, t));
+  return {
+    ...d,
+    sessions: d.sessions.map((x) => (x.id === id ? { ...x, ...p } : x)),
+    climbs: d.climbs.map((c) => {
+      if (c.sessionId !== id) return c;
+      // A moved day shifts every climb; small time corrections only pull in climbs left outside the new times.
+      const t = Date.parse(c.at) + (Math.abs(shift) >= 12 * H ? shift : 0);
+      return { ...c, gymId: p.gymId, at: new Date(clamp(t)).toISOString() };
+    }),
+  };
+}
+
+/** Log a climb into one particular (finished) session. */
+export function logClimbInto(d: AppData, sessionId: ID, input: ClimbInput): { data: AppData; climb: Climb; projectSent?: Project } {
+  const { highPoint, ...rest } = input;
+  const climb: Climb = { ...rest, id: uid('c'), sessionId };
+  const r = applyToProject({ ...d, climbs: [...d.climbs, climb] }, climb, highPoint);
+  return { data: r.d, climb, projectSent: r.sent };
 }
 
 export function finishSession(d: AppData, now = new Date()): { data: AppData; sessionId: ID | null } {
@@ -184,6 +219,17 @@ export function addExercise(d: AppData, e: Omit<Exercise, 'id' | 'custom'>): { d
 }
 export function saveRoutine(d: AppData, name: string, exerciseIds: ID[]): AppData {
   return { ...d, routines: [...d.routines, { id: uid('rt'), name, exerciseIds }] };
+}
+export function updateRoutine(d: AppData, id: ID, name: string, exerciseIds: ID[]): AppData {
+  return { ...d, routines: d.routines.map((r) => (r.id === id ? { ...r, name, exerciseIds } : r)) };
+}
+/** Save an edited workout from the history. Empty exercises are dropped. */
+export function replaceTraining(d: AppData, t: TrainingSession): AppData {
+  const entries = t.entries.map((e) => ({ ...e, sets: e.sets.filter((s) => s.reps != null || s.seconds != null || s.weight != null || s.done).map((s) => ({ ...s, done: true })) })).filter((e) => e.sets.length);
+  return updateTraining(d, t.id, () => ({ ...t, entries }));
+}
+export function deleteTraining(d: AppData, id: ID): AppData {
+  return { ...d, training: d.training.filter((t) => t.id !== id), activeTrainingId: d.activeTrainingId === id ? null : d.activeTrainingId };
 }
 export function deleteRoutine(d: AppData, id: ID): AppData {
   return { ...d, routines: d.routines.filter((r) => r.id !== id) };

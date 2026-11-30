@@ -13,21 +13,106 @@ export const ROUTE_GRADES = [
 
 export const gradesFor = (t: ClimbType) => (t === 'boulder' ? BOULDER_GRADES : ROUTE_GRADES);
 
+// ---------------------------------------------------------------------------
+// Grade systems. Climbs are always stored on one scale (V for boulders, YDS for routes: the label and its
+// index), and shown in the system the climber picked in Profile. Friends in Crew each see their own system.
+// Routes: 6a/5.10a and up follow the conversion table in a European guidebook (France, UIAA, USA, Australia,
+// Scandinavia); below 6a the usual published equivalents. Conversions between systems are never exact.
+// ---------------------------------------------------------------------------
+export type RouteSystem = 'yds' | 'french' | 'uiaa' | 'scand' | 'aus';
+export type BoulderSystem = 'v' | 'font';
+
+export const ROUTE_SYSTEMS: { id: RouteSystem; label: string; note: string }[] = [
+  { id: 'yds', label: 'YDS (USA)', note: '5.10a, 5.11c, 5.12d' },
+  { id: 'french', label: 'French', note: '6a, 6c+, 7b' },
+  { id: 'uiaa', label: 'UIAA', note: 'VI+, VIII-, IX' },
+  { id: 'scand', label: 'Scandinavian', note: '6-, 7+, 8' },
+  { id: 'aus', label: 'Australian', note: '19, 22, 26' },
+];
+export const BOULDER_SYSTEMS: { id: BoulderSystem; label: string; note: string }[] = [
+  { id: 'v', label: 'V-scale', note: 'V3, V5, V8' },
+  { id: 'font', label: 'Font', note: '6A, 6C+, 7B' },
+];
+
+/** Same order and length as ROUTE_GRADES. */
+const ROUTE_LABELS: Record<RouteSystem, string[]> = {
+  yds: ROUTE_GRADES,
+  french: ['4b', '4c', '5a', '5b', '5c', '6a', '6a+', '6b', '6b+', '6c', '6c+', '6c+', '7a', '7a+', '7b', '7b+', '7c', '7c+', '8a', '8a+', '8b', '8b+', '8c', '8c+', '9a', '≥9a+'],
+  uiaa: ['IV+', 'V', 'V+', 'VI-', 'VI', 'VI+', 'VII-', 'VII', 'VII+', 'VII+/VIII-', 'VIII-', 'VIII-', 'VIII', 'VIII/VIII+', 'VIII+', 'IX-', 'IX', 'IX/IX+', 'IX+', 'X-', 'X', 'X+', 'XI-', 'XI', 'XI+', '≥XII-'],
+  scand: ['4', '4+', '5-', '5', '5+', '6-', '6-/6', '6', '6+', '7-', '7', '7', '7+', '7+/8-', '8-', '8', '8/8+', '8+', '9-', '9-/9', '9', '9/9+', '9+', '>9+', '>9+', '>9+'],
+  aus: ['13', '14', '15', '16', '17', '19', '19/20', '20', '21', '21/22', '22', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '≥36'],
+};
+const FONT_LABELS = ['4', '5', '5+', '6A', '6B', '6C', '7A', '7A+', '7B', '7C', '7C+', '8A', '≥8A+'];
+/** Font splits some V grades in two. The upper half sits just above its V grade: 6A+ is index 3.4, which still rounds to V3. */
+const FONT_HALVES: Record<string, number> = { '6A+': 3.4, '6B+': 4.4, '6C+': 5.4, '7B+': 8.4 };
+const FONT_POINTS: { idx: number; label: string }[] = [
+  ...FONT_LABELS.map((label, idx) => ({ idx, label })),
+  ...Object.entries(FONT_HALVES).map(([label, idx]) => ({ idx, label })),
+].sort((a, b) => a.idx - b.idx);
+
+let routeSystem: RouteSystem = 'yds';
+let boulderSystem: BoulderSystem = 'v';
+/** Called by the store before every render, so labels follow the setting everywhere. */
+export function setGradeSystems(route?: RouteSystem, boulder?: BoulderSystem) {
+  routeSystem = route && ROUTE_LABELS[route] ? route : 'yds';
+  boulderSystem = boulder === 'font' ? 'font' : 'v';
+}
+export const systemName = (t: ClimbType) => (t === 'boulder' ? BOULDER_SYSTEMS.find((s) => s.id === boulderSystem)! : ROUTE_SYSTEMS.find((s) => s.id === routeSystem)!).label;
+export const isYds = () => routeSystem === 'yds';
+
+/** Index on the standard scale of a stored grade ("V5", "5.11a", or a Font half like "6A+"); null for gym grades. */
 export function gradeIndex(t: ClimbType, grade: string): number | null {
   const i = gradesFor(t).indexOf(grade);
-  return i < 0 ? null : i;
+  if (i >= 0) return i;
+  return t === 'boulder' ? FONT_HALVES[grade] ?? null : null;
 }
 
+const clampIdx = (t: ClimbType, idx: number) => Math.max(0, Math.min(gradesFor(t).length - 1, idx));
+
+/** The V or YDS label, whatever the climber's setting: for anything stored or sent (Crew posts, the watch). */
+export function gradeLabelStd(t: ClimbType, idx: number | null | undefined): string {
+  if (idx == null || Number.isNaN(idx)) return '—';
+  return gradesFor(t)[clampIdx(t, Math.round(idx))];
+}
+
+/** Grade at an index, in the climber's system. */
 export function gradeLabel(t: ClimbType, idx: number | null | undefined): string {
   if (idx == null || Number.isNaN(idx)) return '—';
-  const list = gradesFor(t);
-  return list[Math.max(0, Math.min(list.length - 1, Math.round(idx)))];
+  if (t === 'route') return ROUTE_LABELS[routeSystem][clampIdx(t, Math.round(idx))];
+  if (boulderSystem === 'v') return gradeLabelStd(t, idx);
+  const v = clampIdx(t, idx);
+  return FONT_POINTS.reduce((best, x) => (Math.abs(x.idx - v) < Math.abs(best.idx - v) ? x : best)).label;
 }
 
-/** Average grade label: V3.6 for boulders, ≈5.10c for routes. */
+/** A stored grade in the climber's system; custom gym grades stay as typed. */
+export function showGrade(t: ClimbType, grade: string): string {
+  const i = gradeIndex(t, grade);
+  return i == null ? grade : gradeLabel(t, i);
+}
+
+/** A stored grade as its V or YDS label (a Font half becomes its V grade). */
+export function stdGrade(t: ClimbType, grade: string): string {
+  const i = gradeIndex(t, grade);
+  return i == null ? grade : gradeLabelStd(t, i);
+}
+
+/** What the grade pickers offer: one button per label in the climber's system, with the value to store. */
+export function gradeOptions(t: ClimbType): { value: string; label: string }[] {
+  if (t === 'boulder' && boulderSystem === 'font') {
+    return FONT_POINTS.map((x) => ({ value: Number.isInteger(x.idx) ? BOULDER_GRADES[x.idx] : x.label, label: x.label }));
+  }
+  const out: { value: string; label: string }[] = [];
+  gradesFor(t).forEach((value, i) => {
+    const label = gradeLabel(t, i);
+    if (!out.some((o) => o.label === label)) out.push({ value, label });
+  });
+  return out;
+}
+
+/** Average grade label: V3.6 for boulders, ≈5.10c for routes; the nearest grade in other systems. */
 export function gradeAvgLabel(t: ClimbType, v: number | null | undefined): string {
   if (v == null || Number.isNaN(v)) return '—';
-  return t === 'boulder' ? 'V' + v.toFixed(1) : '≈' + gradeLabel('route', v);
+  return t === 'boulder' && boulderSystem === 'v' ? 'V' + v.toFixed(1) : '≈' + gradeLabel(t, v);
 }
 
 export interface OutcomeDef {

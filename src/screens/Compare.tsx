@@ -107,7 +107,7 @@ export function Compare({ a: qa, b: qb }: { a: string | null; b: string | null }
       <p className="m-0 rounded-xl bg-orange/10 p-3 text-xs leading-relaxed text-boulder">Each gym sets its own grades, so a V5 at one isn’t the same climb as a V5 at another. These numbers compare only your own logs.</p>
 
       <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3.5">
-        <span className="flex flex-1 flex-col"><span className="text-sm font-semibold">Apply my grade adjustments</span><span className="text-xs text-muted">{nameA}: {(override(a).gradeAdjust ?? 0) >= 0 ? '+' : ''}{override(a).gradeAdjust ?? 0} · {nameB}: {(override(b).gradeAdjust ?? 0) >= 0 ? '+' : ''}{override(b).gradeAdjust ?? 0} V-grades. Change them on each gym’s page.</span></span>
+        <span className="flex flex-1 flex-col"><span className="text-sm font-semibold">Apply my grade adjustments</span><span className="text-xs text-muted">{nameA}: {(override(a).gradeAdjust ?? 0) >= 0 ? '+' : ''}{override(a).gradeAdjust ?? 0} · {nameB}: {(override(b).gradeAdjust ?? 0) >= 0 ? '+' : ''}{override(b).gradeAdjust ?? 0} grade steps. Change them on each gym’s page.</span></span>
         <Toggle checked={useAdj} onChange={setUseAdj} label="Apply my grade adjustments" />
       </div>
 

@@ -54,7 +54,7 @@ function Screens() {
   const [a, b] = path;
   let section = 'home';
   let el = <Dashboard />;
-  if (a === 'log') { section = 'log'; el = <LogClimb editId={b === 'edit' ? path[2] : undefined} key={path.join('/')} />; }
+  if (a === 'log') { section = 'log'; el = <LogClimb editId={b === 'edit' ? path[2] : undefined} addTo={b === 'add' ? path[2] : undefined} key={path.join('/')} />; }
   else if (a === 'session' && b) { section = 'home'; el = <SessionSummary id={b} key={b} />; }
   else if (a === 'sessions') { section = 'home'; el = <Sessions />; }
   else if (a === 'progress') { section = 'progress'; el = <Progress />; }

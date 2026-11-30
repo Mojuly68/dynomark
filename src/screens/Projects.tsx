@@ -5,7 +5,7 @@ import { useToast } from '../components/Toast';
 import { Celebration } from '../components/Celebration';
 import { GymPicker } from '../components/GymPicker';
 import { Bar, Button, Empty, GradeBadge, H1, IconButton, Segmented, Sheet, cx, inputCls } from '../components/ui';
-import { BOULDER_GRADES, ROUTE_GRADES, gradeIndex, isSend } from '../lib/grades';
+import { gradeIndex, gradeOptions, isSend, showGrade } from '../lib/grades';
 import { fmtDay, fmtDayYear } from '../lib/dates';
 import { projectOutlook, totals } from '../lib/stats';
 import { addProject, addProjectAttempt, deleteProject, updateProject } from '../store/actions';
@@ -83,7 +83,7 @@ export function Projects({ focus }: { focus: string | null }) {
         <Segmented label="Type" value={nf.type} onChange={(t) => setNf({ ...nf, type: t, grade: t === 'boulder' ? 'V5' : '5.11a' })} options={[{ value: 'boulder', label: 'Boulder' }, { value: 'route', label: 'Route' }]} />
         <label className="flex flex-col gap-1.5 text-[13px] text-muted">Grade
           <select className={inputCls} value={nf.grade} onChange={(e) => setNf({ ...nf, grade: e.target.value })}>
-            {(nf.type === 'boulder' ? BOULDER_GRADES : ROUTE_GRADES).map((g) => <option key={g}>{g}</option>)}
+            {gradeOptions(nf.type).map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}
           </select>
         </label>
         <GymPicker compact value={nf.gymId} onChange={(id) => setNf({ ...nf, gymId: id })} />
@@ -98,7 +98,7 @@ export function Projects({ focus }: { focus: string | null }) {
       </Sheet>
 
       {celebrate && (
-        <Celebration grade={celebrate.grade} name={celebrate.name} accent={celebrate.type === 'boulder' ? '#FF8A3D' : '#C6F432'} detail={celebrate.attempts.reduce((s, a) => s + a.tries, 0) + ' tries over ' + celebrate.attempts.length + ' sessions, since ' + fmtDay(celebrate.startedAt)} onClose={() => { setCelebrate(null); setTab('sent'); }} />
+        <Celebration grade={showGrade(celebrate.type, celebrate.grade)} name={celebrate.name} accent={celebrate.type === 'boulder' ? '#FF8A3D' : '#C6F432'} detail={celebrate.attempts.reduce((s, a) => s + a.tries, 0) + ' tries over ' + celebrate.attempts.length + ' sessions, since ' + fmtDay(celebrate.startedAt)} onClose={() => { setCelebrate(null); setTab('sent'); }} />
       )}
     </div>
   );

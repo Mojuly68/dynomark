@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, Download, Pencil, Share2, Trash2, Trophy } from 'lucide-react';
+import { ArrowLeft, Download, Pencil, Plus, Share2, Trash2, Trophy } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { Button, Card, Empty, GradeBadge, H2, IconButton, Segmented, Sheet, cx, inputCls } from '../components/ui';
 import { achievements, buckets, pyramid, sessionSummary, totals } from '../lib/stats';
-import { colorHex, gradeLabel, outcomeLabel } from '../lib/grades';
-import { fmtDayYear, fmtDuration, fmtTime, fmtWeekday, monthShort, startOfMonth } from '../lib/dates';
+import { colorHex, gradeLabel, outcomeLabel, showGrade } from '../lib/grades';
+import { fmtDayYear, fmtDuration, fmtTime, fmtWeekday, monthShort, startOfMonth, toLocalInput } from '../lib/dates';
 import { renderCard, type CardSpec, shareCardImage } from '../lib/shareCard';
 import { isNative } from '../lib/native';
-import { deleteSession } from '../store/actions';
+import { deleteClimb, deleteSession, restoreClimb, updateSession } from '../store/actions';
+import { GymPicker } from '../components/GymPicker';
 import { href, navigate } from '../lib/router';
-import type { ClimbType } from '../types';
+import type { Climb, ClimbType, Session } from '../types';
 import { LockLabel, usePro, useUpsell } from '../lib/pro';
 import { PostToCrew } from '../crew/PostToCrew';
 
@@ -25,6 +26,7 @@ export function SessionSummary({ id }: { id: string }) {
   const [kind, setKind] = useState<CardKind>('session');
   const [img, setImg] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [notes, setNotes] = useState(() => data.sessions.find((s) => s.id === id)?.notes ?? '');
 
   const spec = useMemo<CardSpec | null>(() => {
@@ -48,11 +50,11 @@ export function SessionSummary({ id }: { id: string }) {
     }
     if (kind === 'project') {
       const p = data.projects.filter((x) => x.status === 'sent').sort((a, b) => (b.sentAt ?? '').localeCompare(a.sentAt ?? ''))[0];
-      return p ? { kicker: p.name.toUpperCase(), label: 'Project sent', big: 'SENT.', sub: p.grade + ' after ' + p.attempts.reduce((x, a) => x + a.tries, 0) + ' tries over ' + p.attempts.length + ' sessions.', stats: [{ v: p.grade, l: 'Grade' }, { v: String(p.attempts.length), l: 'Sessions' }], accent: p.type === 'route' ? '#C6F432' : '#FF8A3D', demo } : null;
+      return p ? { kicker: p.name.toUpperCase(), label: 'Project sent', big: 'SENT.', sub: showGrade(p.type, p.grade) + ' after ' + p.attempts.reduce((x, a) => x + a.tries, 0) + ' tries over ' + p.attempts.length + ' sessions.', stats: [{ v: showGrade(p.type, p.grade), l: 'Grade' }, { v: String(p.attempts.length), l: 'Sessions' }], accent: p.type === 'route' ? '#C6F432' : '#FF8A3D', demo } : null;
     }
     const b = buckets(data.climbs, data.sessions, '1y');
     const vals = b.map((x) => x.topB).filter((v): v is number => v != null);
-    return vals.length > 1 ? { kicker: '12 MONTHS', label: 'Grade progression', big: 'V' + vals[0] + '→V' + vals[vals.length - 1], sub: 'Top boulder send per month.', stats: [{ v: String(data.sessions.length), l: 'Sessions' }, { v: gradeLabel('route', totals(data.climbs, 0).topRoute), l: 'Top route' }], accent: '#C6F432', spark: vals, demo } : null;
+    return vals.length > 1 ? { kicker: '12 MONTHS', label: 'Grade progression', big: gradeLabel('boulder', vals[0]) + '→' + gradeLabel('boulder', vals[vals.length - 1]), sub: 'Top boulder send per month.', stats: [{ v: String(data.sessions.length), l: 'Sessions' }, { v: gradeLabel('route', totals(data.climbs, 0).topRoute), l: 'Top route' }], accent: '#C6F432', spark: vals, demo } : null;
   }, [kind, sum, data, gymById]);
 
   useEffect(() => {
@@ -68,6 +70,12 @@ export function SessionSummary({ id }: { id: string }) {
   const dur = s.endedAt ? new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime() : Date.now() - new Date(s.startedAt).getTime();
   const types: ClimbType[] = (['boulder', 'route'] as ClimbType[]).filter((t) => sum.info.climbs.some((c) => c.type === t));
 
+  const removeClimb = (c: Climb) => {
+    const r = deleteClimb(data, c.id);
+    update((d) => deleteClimb(d, c.id).data);
+    toast('Deleted ' + showGrade(c.type, c.grade), { label: 'Undo', onClick: () => { if (r.removed) update((d) => restoreClimb(d, r.removed!, r.index)); } });
+  };
+
   const share = async () => {
     if (!spec) return;
     const name = 'dynomark-' + kind + '.png';
@@ -80,9 +88,10 @@ export function SessionSummary({ id }: { id: string }) {
       <header className="flex items-center gap-3">
         <IconButton label="Back" onClick={() => history.length > 1 ? history.back() : navigate('/')}><ArrowLeft size={20} aria-hidden="true" /></IconButton>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-xs uppercase tracking-[0.08em] text-muted">{s.endedAt ? 'Session summary' : 'Session in progress'}{s.isDemo ? ' · sample data' : ''}</span>
-          <span className="truncate text-sm">{gym?.name} · {fmtWeekday(s.startedAt)} {fmtDayYear(s.startedAt)} · {fmtTime(s.startedAt)} · {fmtDuration(dur)}</span>
+          <span className="truncate text-sm font-semibold">{gym?.name}{s.endedAt ? '' : ' · in progress'}{s.isDemo ? ' · sample data' : ''}</span>
+          <span className="text-xs text-muted">{fmtWeekday(s.startedAt)} {fmtDayYear(s.startedAt)} · {fmtTime(s.startedAt)} · {fmtDuration(dur)}</span>
         </div>
+        {s.endedAt && <IconButton label="Edit session" onClick={() => setEditing(true)}><Pencil size={18} aria-hidden="true" /></IconButton>}
         <IconButton label="Delete session" onClick={() => setConfirm(true)} className="text-danger"><Trash2 size={18} aria-hidden="true" /></IconButton>
       </header>
 
@@ -157,7 +166,7 @@ export function SessionSummary({ id }: { id: string }) {
       </div>
 
       <Card className="flex flex-col gap-2.5">
-        <H2 right={!s.endedAt ? <a href={href('/log')} className="text-[13px] text-route">Keep logging</a> : undefined}>Climbs</H2>
+        <H2 right={!s.endedAt ? <a href={href('/log')} className="text-[13px] text-route">Keep logging</a> : <a href={href('/log/add/' + id)} className="inline-flex min-h-9 items-center gap-1 text-[13px] font-semibold text-route no-underline"><Plus size={15} aria-hidden="true" />Add a climb</a>}>Climbs</H2>
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {sum.info.climbs.slice().sort((a, b) => a.at.localeCompare(b.at)).map((c) => (
             <li key={c.id} className="flex items-center gap-3 border-t border-surface-2 py-1.5 first:border-0">
@@ -166,7 +175,8 @@ export function SessionSummary({ id }: { id: string }) {
                 <span className="flex items-center gap-1.5 text-sm font-semibold">{outcomeLabel(c.outcome)}<span className="h-2 w-2 rounded-full" style={{ background: colorHex(c.color) }} aria-label={c.color} /></span>
                 <span className="truncate text-xs text-muted">{fmtTime(c.at)} · {c.attempts} {c.attempts === 1 ? 'try' : 'tries'}{c.angle ? ' · ' + c.angle : ''}{c.name ? ' · ' + c.name : ''}{c.feel ? ' · felt ' + c.feel : ''}</span>
               </span>
-              <IconButton label={'Edit ' + c.grade} onClick={() => navigate('/log/edit/' + c.id)}><Pencil size={16} aria-hidden="true" /></IconButton>
+              <IconButton label={'Edit ' + showGrade(c.type, c.grade)} onClick={() => navigate('/log/edit/' + c.id)}><Pencil size={16} aria-hidden="true" /></IconButton>
+              <IconButton label={'Delete ' + showGrade(c.type, c.grade)} className="text-danger" onClick={() => removeClimb(c)}><Trash2 size={16} aria-hidden="true" /></IconButton>
             </li>
           ))}
         </ul>
@@ -192,9 +202,44 @@ export function SessionSummary({ id }: { id: string }) {
         </div>
       </section>
 
+      {editing && <EditSession s={s} onClose={() => setEditing(false)} />}
       <Sheet open={confirm} onClose={() => setConfirm(false)} title="Delete this session?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(false)}>Keep it</Button><Button variant="danger" className="flex-1" onClick={() => { update((d) => deleteSession(d, id)); toast('Session deleted'); navigate('/sessions'); }}>Delete</Button></div>}>
         <p className="m-0 text-sm text-muted">This removes the session and its {sum.info.climbs.length} climbs from this device. It can’t be undone.</p>
       </Sheet>
     </div>
+  );
+}
+
+/** Correct a finished session's gym, start and length (e.g. a session that was left running). */
+function EditSession({ s, onClose }: { s: Session; onClose: () => void }) {
+  const { update } = useStore();
+  const toast = useToast();
+  const [gymId, setGymId] = useState(s.gymId);
+  const [when, setWhen] = useState(toLocalInput(new Date(s.startedAt)));
+  const mins0 = Math.max(1, Math.round((new Date(s.endedAt ?? s.startedAt).getTime() - new Date(s.startedAt).getTime()) / 60000));
+  const [h, setH] = useState(String(Math.floor(mins0 / 60)));
+  const [m, setM] = useState(String(mins0 % 60));
+  const mins = (Number(h) || 0) * 60 + (Number(m) || 0);
+  const save = () => {
+    const start = new Date(when);
+    if (Number.isNaN(start.getTime())) { toast('That date and time is not valid.'); return; }
+    if (mins < 1) { toast('Enter how long you climbed.'); return; }
+    const startedAt = when === toLocalInput(new Date(s.startedAt)) ? s.startedAt : start.toISOString();
+    const end = Date.parse(startedAt) + Math.min(mins, 18 * 60) * 60000;
+    if (end > Date.now() + 60000) { toast('That would end in the future.'); return; }
+    update((d) => updateSession(d, s.id, { gymId, startedAt, endedAt: new Date(end).toISOString() }));
+    toast('Session updated');
+    onClose();
+  };
+  return (
+    <Sheet open onClose={onClose} title="Edit session" footer={<div className="flex gap-2"><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" className="flex-1" onClick={save}>Save changes</Button></div>}>
+      <GymPicker label="Gym" value={gymId} onChange={setGymId} />
+      <label className="flex min-w-0 flex-col gap-1.5 text-[13px] text-muted">Started<input type="datetime-local" className={cx(inputCls, 'min-w-0')} value={when} onChange={(e) => setWhen(e.target.value)} /></label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className="flex flex-col gap-1.5 text-[13px] text-muted">Hours<input type="number" inputMode="numeric" min={0} max={18} className={inputCls} value={h} onChange={(e) => setH(e.target.value)} /></label>
+        <label className="flex flex-col gap-1.5 text-[13px] text-muted">Minutes<input type="number" inputMode="numeric" min={0} max={59} className={inputCls} value={m} onChange={(e) => setM(e.target.value)} /></label>
+      </div>
+      <p className="m-0 text-xs text-muted">Add, change or delete climbs in the list on the session page.</p>
+    </Sheet>
   );
 }

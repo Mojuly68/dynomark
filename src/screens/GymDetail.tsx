@@ -102,9 +102,9 @@ export function GymDetail({ id }: { id: string }) {
               <Card className="flex flex-col gap-2.5">
                 <H2>Most climbed grades</H2>
                 {stats.topGrades.map((x) => (
-                  <div key={x.grade} className="flex items-center gap-3">
+                  <div key={x.type + x.grade} className="flex items-center gap-3">
                     <span className="w-14 font-mono text-[13px] font-bold">{x.grade}</span>
-                    <Bar value={(x.n / maxG) * 100} tone={x.grade.startsWith('V') ? 'boulder' : 'route'} className="h-2.5 flex-1" />
+                    <Bar value={(x.n / maxG) * 100} tone={x.type} className="h-2.5 flex-1" />
                     <span className="w-8 text-right font-mono text-xs text-muted">{x.n}</span>
                   </div>
                 ))}

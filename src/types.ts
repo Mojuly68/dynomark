@@ -130,6 +130,8 @@ export interface Exercise {
   kind: ExerciseKind;
   defaultRest: number;
   custom?: boolean;
+  /** The climber's own description, for custom exercises. */
+  about?: string;
 }
 
 export interface TrainingSet {
@@ -184,6 +186,9 @@ export interface Achievement {
 export interface Settings {
   theme: 'dark' | 'light';
   units: 'lb' | 'kg';
+  /** Grade systems to show. Absent = YDS and V-scale. Stored climbs never change. */
+  gradeRoute?: 'yds' | 'french' | 'uiaa' | 'scand' | 'aus';
+  gradeBoulder?: 'v' | 'font';
   currentGymId: ID | null;
   favorites: ID[];
   /** Two-letter US state the climber picked; the gym picker shows this state's gyms. */

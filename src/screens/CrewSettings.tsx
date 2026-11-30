@@ -8,21 +8,26 @@ import { PostModePicker } from './Crew';
 import { Button, Card, Empty, H1, IconButton, Label, Sheet, Toggle, inputCls } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { navigate } from '../lib/router';
+import { useStore } from '../store/Store';
 import { Capacitor } from '@capacitor/core';
 
 export function CrewSettings() {
   const crew = useCrew();
   const toast = useToast();
+  const { data, gymById } = useStore();
   const [blocked, setBlocked] = useState<CrewProfile[]>([]);
   const [first, setFirst] = useState(crew?.me?.firstName ?? '');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [findable, setFindable] = useState<boolean | null>(null);
   const api = crew?.api;
+  useEffect(() => { if (api && crew?.status === 'ready') api.discoverable().then(setFindable).catch(() => setFindable(null)); }, [api, crew?.status]);
   useEffect(() => { if (api && crew?.status === 'ready') api.blocked().then(setBlocked).catch(() => undefined); }, [api, crew?.status]);
 
   if (!crew || !api || crew.status !== 'ready' || !crew.me) return <Empty title="Join Crew first" action={<Button variant="primary" onClick={() => navigate('/crew')}>Open Crew</Button>} />;
   const me = crew.me;
   const L = crew.local;
+  const homeGyms = Array.from(new Set([me.homeGym ?? '', ...[data.settings.currentGymId, ...data.settings.favorites, ...data.sessions.map((s) => s.gymId)].map((id) => gymById(id)?.name ?? '')].filter(Boolean))).map((n) => n.slice(0, 60)).slice(0, 25);
 
   const signOut = async () => { await api.signOut(); crew.forget(); toast('Signed out of Crew'); navigate('/'); };
   const del = async () => {
@@ -52,6 +57,15 @@ export function CrewSettings() {
         <input id="crew-first-edit" value={first} onChange={(e) => setFirst(e.target.value)} onBlur={() => { if ((first.trim() || null) !== (me.firstName ?? null)) api.updateProfile({ firstName: first.trim() || null }).then(() => crew.refresh()).catch(() => toast("Couldn't save the name")); }} placeholder="Enter name" maxLength={30} autoComplete="given-name" className={inputCls} />
       </div>
 
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="crew-home-gym" className="text-[13px] text-muted">Home gym (optional)</label>
+        <select id="crew-home-gym" className={inputCls} value={me.homeGym ?? ''} onChange={(e) => { api.updateProfile({ homeGym: e.target.value || null }).then(() => crew.refresh()).catch(() => toast("Couldn't save the gym")); }}>
+          <option value="">Don't show a gym</option>
+          {homeGyms.map((g) => <option key={g} value={g}>{g}</option>)}
+        </select>
+        <span className="text-xs text-muted">Shown under your username when climbers look you up. Pick from your favorites and the gyms you've logged.</span>
+      </div>
+
       <section className="flex flex-col gap-2">
         <Label>After each session</Label>
         <PostModePicker value={L.postMode} onChange={(m) => crew.setLocal((l) => ({ ...l, postMode: m }))} />
@@ -69,6 +83,16 @@ export function CrewSettings() {
         </div>
         <p className="m-0 text-xs leading-relaxed text-muted">Always shared with a post: the date, how many climbs and sends. Never shared: notes, body weight, height, photos and the rest of your log, which stay on this phone.</p>
       </section>
+
+      {findable != null && (
+        <section className="flex flex-col gap-2">
+          <Label>Friend suggestions</Label>
+          <div className="flex items-center gap-3 rounded-[18px] border border-line bg-surface px-3.5 py-3">
+            <span className="flex flex-1 flex-col gap-0.5"><span className="text-[15px] font-semibold">Suggest me to people I may know</span><span className="text-xs leading-snug text-muted">Off unless you turn it on. Friends of your friends, and climbers with your home gym, can see your username, first name and home gym, and you see theirs. Never your posts.</span></span>
+            <Toggle label="Suggest me to people I may know" checked={findable} onChange={(v) => { setFindable(v); api.setDiscoverable(v).catch(() => { setFindable(!v); toast("Couldn't save that. Try again."); }); }} />
+          </div>
+        </section>
+      )}
 
       {blocked.length > 0 && (
         <section className="flex flex-col gap-2">

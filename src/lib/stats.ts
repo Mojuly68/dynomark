@@ -1,5 +1,5 @@
 import type { Achievement, Climb, ClimbType, PersonalRecord, Project, Session, TrainingSession, ID } from '../types';
-import { gradeLabel, isNewSend, isSend } from './grades';
+import { gradeAvgLabel, gradeLabel, isNewSend, isSend, isYds, showGrade } from './grades';
 import { addDays, dayKey, fmtDay, monthKey, monthShort, startOfDay, startOfMonth, startOfWeek, weekKey } from './dates';
 
 export type Range = '7d' | '30d' | '3m' | '6m' | '1y' | 'all';
@@ -192,9 +192,9 @@ export function gymStats(gymId: ID, climbs: Climb[], sessions: Session[]) {
   const cs = climbs.filter((c) => c.gymId === gymId);
   const ss = sessions.filter((s) => s.gymId === gymId).sort((a, b) => b.startedAt.localeCompare(a.startedAt));
   const t = totals(cs, ss.length);
-  const counts = new Map<string, number>();
-  cs.forEach((c) => counts.set(c.grade, (counts.get(c.grade) ?? 0) + 1));
-  const topGrades = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([grade, n]) => ({ grade, n }));
+  const counts = new Map<string, { grade: string; type: ClimbType; n: number }>();
+  cs.forEach((c) => { const grade = showGrade(c.type, c.grade), k = c.type + grade, v = counts.get(k) ?? { grade, type: c.type, n: 0 }; v.n++; counts.set(k, v); });
+  const topGrades = Array.from(counts.values()).sort((a, b) => b.n - a.n).slice(0, 6);
   const perSession = ss.map((s) => {
     const list = cs.filter((c) => c.sessionId === s.id);
     return { session: s, climbs: list.length, sends: list.filter((c) => isSend(c.outcome)).length, topB: maxOrNull(list.filter((c) => c.type === 'boulder' && isSend(c.outcome) && c.gradeIdx != null).map((c) => c.gradeIdx as number)), topR: maxOrNull(list.filter((c) => c.type === 'route' && isSend(c.outcome) && c.gradeIdx != null).map((c) => c.gradeIdx as number)) };
@@ -219,28 +219,31 @@ export function sessionInfo(s: Session, climbs: Climb[]): SessionInfo {
   return { session: s, climbs: list, sends: t.sends, topB: t.topBoulder, topR: t.topRoute, flashes: list.filter((c) => !c.warmup && (c.outcome === 'flash' || c.outcome === 'onsight')).length, attempts: t.attempts };
 }
 
-/** Milestones in order: first send of each V-grade from V3, first of each route number grade from 5.10. */
+/** Milestones in order: each new hardest boulder from V3, first of each route number grade from 5.10. */
 export function achievements(climbs: Climb[], sessions: Session[]): Achievement[] {
   const out: Achievement[] = [];
   const sorted = climbs.slice().sort((a, b) => a.at.localeCompare(b.at));
-  const firstSession = sessions.slice().sort((a, b) => a.startedAt.localeCompare(b.startedAt))[0];
+  const firstSession = sessions.filter((s) => climbs.some((c) => c.sessionId === s.id)).sort((a, b) => a.startedAt.localeCompare(b.startedAt))[0];
   if (firstSession) out.push({ id: 'first-session', label: 'First logged session', detail: '', date: firstSession.startedAt, type: 'session' });
-  let topB = -1, topRGroup = -1;
+  let topB = -1, topRGroup = -1, lastB = '';
   let firstLead = false;
   const groupOf = (idx: number) => (idx >= 25 ? 15 : idx >= 21 ? 14 : idx >= 17 ? 13 : idx >= 13 ? 12 : idx >= 9 ? 11 : idx >= 5 ? 10 : 9);
   for (const c of sorted) {
     if (!isSend(c.outcome) || c.gradeIdx == null) continue;
     if (c.type === 'boulder' && c.gradeIdx > topB) {
-      for (let g = Math.max(topB + 1, 3); g <= c.gradeIdx; g++) out.push({ id: 'first-v' + g, label: 'First V' + g, detail: c.name ?? '', date: c.at, type: 'boulder' });
+      // Only the grade that was sent: a first V7 is not also a first V3, V4, V5 and V6.
+      const label = 'First ' + gradeLabel('boulder', c.gradeIdx);
+      if (c.gradeIdx >= 3 && label !== lastB) { out.push({ id: 'first-b' + c.gradeIdx, label, detail: c.name ?? '', date: c.at, type: 'boulder' }); lastB = label; }
       topB = c.gradeIdx;
     }
     if (c.type === 'route') {
       const grp = groupOf(c.gradeIdx);
       if (grp > topRGroup) {
-        for (let g = Math.max(topRGroup + 1, 10); g <= grp; g++) out.push({ id: 'first-5.' + g, label: 'First 5.' + g, detail: c.grade + (c.name ? ' · ' + c.name : ''), date: c.at, type: 'route' });
+        const g = showGrade('route', c.grade);
+        if (grp >= 10) out.push({ id: 'first-5.' + grp, label: 'First ' + (isYds() ? '5.' + grp : g), detail: (isYds() ? [g, c.name] : [c.name]).filter(Boolean).join(' · '), date: c.at, type: 'route' });
         topRGroup = grp;
       }
-      if (!firstLead && c.ropeStyle === 'lead') { firstLead = true; out.push({ id: 'first-lead', label: 'First lead send', detail: c.grade, date: c.at, type: 'route' }); }
+      if (!firstLead && c.ropeStyle === 'lead') { firstLead = true; out.push({ id: 'first-lead', label: 'First lead send', detail: showGrade('route', c.grade), date: c.at, type: 'route' }); }
     }
   }
   return out.map((a) => ({ ...a, detail: a.detail })).sort((a, b) => a.date.localeCompare(b.date));
@@ -255,8 +258,8 @@ export function personalRecords(climbs: Climb[], sessions: Session[], gymName: (
     return best;
   };
   const hb = hardest('boulder'), hr = hardest('route');
-  if (hb) prs.push({ id: 'hardest-boulder', label: 'Hardest boulder', value: hb.grade, date: hb.at, gymId: hb.gymId });
-  if (hr) prs.push({ id: 'hardest-route', label: 'Hardest route', value: hr.grade, date: hr.at, gymId: hr.gymId });
+  if (hb) prs.push({ id: 'hardest-boulder', label: 'Hardest boulder', value: showGrade('boulder', hb.grade), date: hb.at, gymId: hb.gymId });
+  if (hr) prs.push({ id: 'hardest-route', label: 'Hardest route', value: showGrade('route', hr.grade), date: hr.at, gymId: hr.gymId });
   const infos = sessions.map((s) => sessionInfo(s, climbs)).filter((i) => i.climbs.length);
   const top = (f: (i: SessionInfo) => number, id: string, label: string, unit: string) => {
     const best = infos.slice().sort((a, b) => f(b) - f(a) || a.session.startedAt.localeCompare(b.session.startedAt))[0];
@@ -271,6 +274,48 @@ export function personalRecords(climbs: Climb[], sessions: Session[], gymName: (
   return prs;
 }
 
+export interface SessionRecord { k: 'boulder' | 'route' | 'climbs' | 'sends' | 'flashes' | 'lead' | 'streak'; idx?: number; n?: number }
+
+/** Personal records and firsts set in one session, compared with everything logged before it. */
+export function sessionRecords(sessionId: ID, climbs: Climb[], sessions: Session[]): SessionRecord[] {
+  const s = sessions.find((x) => x.id === sessionId);
+  if (!s) return [];
+  const info = sessionInfo(s, climbs);
+  const prevClimbs = climbs.filter((c) => c.at < s.startedAt && c.sessionId !== s.id);
+  if (!prevClimbs.length) return [];
+  const prevInfos = sessions.filter((x) => x.startedAt < s.startedAt).map((x) => sessionInfo(x, climbs)).filter((i) => i.climbs.length);
+  const prevT = totals(prevClimbs, 0);
+  const out: SessionRecord[] = [];
+  if (info.topB != null && (prevT.topBoulder == null || info.topB > prevT.topBoulder)) out.push({ k: 'boulder', idx: info.topB });
+  if (info.topR != null && (prevT.topRoute == null || info.topR > prevT.topRoute)) out.push({ k: 'route', idx: info.topR });
+  const lead = (c: Climb) => c.ropeStyle === 'lead' && isSend(c.outcome) && c.gradeIdx != null;
+  const firstLead = info.climbs.filter(lead).sort((x, y) => (y.gradeIdx as number) - (x.gradeIdx as number))[0];
+  if (firstLead && !prevClimbs.some(lead)) out.push({ k: 'lead', idx: firstLead.gradeIdx as number });
+  if (prevInfos.length) {
+    if (info.climbs.length > Math.max(...prevInfos.map((i) => i.climbs.length))) out.push({ k: 'climbs', n: info.climbs.length });
+    if (info.sends > Math.max(...prevInfos.map((i) => i.sends))) out.push({ k: 'sends', n: info.sends });
+    if (info.flashes > Math.max(...prevInfos.map((i) => i.flashes))) out.push({ k: 'flashes', n: info.flashes });
+  }
+  const now = new Date(s.startedAt);
+  const before = streaks(sessions.filter((x) => x.startedAt < s.startedAt), now).longest;
+  const st = streaks(sessions.filter((x) => x.startedAt <= s.startedAt), now);
+  if (st.longest > before && st.longest % 4 === 0) out.push({ k: 'streak', n: st.longest });
+  return out;
+}
+
+/** One record in words, in the climber's grade system. */
+export function recordText(r: SessionRecord): string {
+  switch (r.k) {
+    case 'boulder': return 'Hardest boulder ever: ' + gradeLabel('boulder', r.idx);
+    case 'route': return 'Hardest route ever: ' + gradeLabel('route', r.idx);
+    case 'lead': return 'First lead send: ' + gradeLabel('route', r.idx);
+    case 'climbs': return 'Most climbs in a session: ' + r.n;
+    case 'sends': return 'Most sends in a session: ' + r.n;
+    case 'flashes': return 'Best flash session: ' + r.n;
+    case 'streak': return 'Longest streak: ' + r.n + ' weeks in a row';
+  }
+}
+
 /** Summary + what's new in one session compared with the climber's history before it. */
 export function sessionSummary(sessionId: ID, climbs: Climb[], sessions: Session[]) {
   const s = sessions.find((x) => x.id === sessionId);
@@ -281,16 +326,7 @@ export function sessionSummary(sessionId: ID, climbs: Climb[], sessions: Session
   const last5 = prevInfos.slice(0, 5);
   const avg = (f: (i: SessionInfo) => number | null) => mean(last5.map(f).filter((v): v is number => v != null));
   const t = totals(info.climbs, 1);
-  const prevClimbs = climbs.filter((c) => c.at < s.startedAt && c.sessionId !== s.id);
-  const prevT = totals(prevClimbs, 0);
-  const records: string[] = [];
-  if (t.topBoulder != null && (prevT.topBoulder == null || t.topBoulder > prevT.topBoulder) && prevClimbs.length) records.push('Hardest boulder ever: ' + gradeLabel('boulder', t.topBoulder));
-  if (t.topRoute != null && (prevT.topRoute == null || t.topRoute > prevT.topRoute) && prevClimbs.length) records.push('Hardest route ever: ' + gradeLabel('route', t.topRoute));
-  if (prevInfos.length) {
-    if (info.climbs.length > Math.max(...prevInfos.map((i) => i.climbs.length))) records.push('Most climbs in a session: ' + info.climbs.length);
-    if (info.sends > Math.max(...prevInfos.map((i) => i.sends))) records.push('Most sends in a session: ' + info.sends);
-    if (info.flashes > Math.max(...prevInfos.map((i) => i.flashes))) records.push('Best flash session: ' + info.flashes);
-  }
+  const records = sessionRecords(sessionId, climbs, sessions).map(recordText);
   const sameGym = prevInfos.filter((i) => i.session.gymId === s.gymId);
   if (sameGym.length && info.sends > Math.max(...sameGym.map((i) => i.sends)) && !records.some((r) => r.startsWith('Most sends'))) records.push('Most sends at this gym: ' + info.sends);
   const rate = (i: SessionInfo) => { const tt = totals(i.climbs, 1); return tt.flashRate == null ? null : tt.flashRate * 100; };
@@ -301,21 +337,24 @@ export function sessionSummary(sessionId: ID, climbs: Climb[], sessions: Session
         { label: 'Sends', now: info.sends, avg: avg((i) => i.sends), better: 'higher' as const, fmt: (v: number) => v.toFixed(v % 1 ? 1 : 0) },
         { label: 'Flash rate', now: t.flashRate == null ? null : t.flashRate * 100, avg: avg(rate), better: 'higher' as const, fmt: (v: number) => Math.round(v) + '%' },
         { label: 'Attempts per send', now: t.attemptsPerSend, avg: avg(aps), better: 'lower' as const, fmt: (v: number) => v.toFixed(1) },
-        { label: 'Top boulder', now: t.topBoulder, avg: avg((i) => i.topB), better: 'higher' as const, fmt: (v: number) => 'V' + v.toFixed(v % 1 ? 1 : 0) },
+        { label: 'Top boulder', now: t.topBoulder, avg: avg((i) => i.topB), better: 'higher' as const, fmt: (v: number) => (v % 1 ? gradeAvgLabel('boulder', v) : gradeLabel('boulder', v)) },
       ]
     : [];
   return { info, totals: t, records, compare, comparedWith: last5.length };
 }
 
 export function pyramid(climbs: Climb[], type: ClimbType) {
-  const m = new Map<number, { sent: number; tried: number }>();
+  // Grouped by label, so grades that share one in the climber's system (5.11b and 5.11c are both 6c+) share a row.
+  const m = new Map<string, { idx: number; sent: number; tried: number }>();
   climbs.filter((c) => c.type === type && c.gradeIdx != null).forEach((c) => {
-    const v = m.get(c.gradeIdx as number) ?? { sent: 0, tried: 0 };
+    const g = gradeLabel(type, c.gradeIdx);
+    const v = m.get(g) ?? { idx: c.gradeIdx as number, sent: 0, tried: 0 };
+    v.idx = Math.min(v.idx, c.gradeIdx as number);
     v.tried++;
     if (isSend(c.outcome)) v.sent++;
-    m.set(c.gradeIdx as number, v);
+    m.set(g, v);
   });
-  return Array.from(m.entries()).sort((a, b) => b[0] - a[0]).map(([idx, v]) => ({ idx, grade: gradeLabel(type, idx), ...v }));
+  return Array.from(m.entries()).map(([grade, v]) => ({ grade, ...v })).sort((a, b) => b.idx - a.idx);
 }
 
 export const STYLE_KEYS = [

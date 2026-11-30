@@ -1,19 +1,20 @@
 import type { AppData, ID } from '../types';
-import { sessionInfo, pyramid } from '../lib/stats';
-import { gradeLabel, isSend } from '../lib/grades';
+import { pyramid, sessionInfo, sessionRecords } from '../lib/stats';
+import { gradeLabelStd, isSend, stdGrade } from '../lib/grades';
 import type { PostData } from './types';
 
 // Crew settings and bookkeeping kept on this device, in their own key (never inside the climbing log).
 const KEY = 'dynomark.crew';
 
 export type PostMode = 'ask' | 'auto' | 'never';
-export type ShareField = 'gym' | 'duration' | 'grades' | 'attempts' | 'projects';
+export type ShareField = 'gym' | 'duration' | 'grades' | 'attempts' | 'projects' | 'records';
 export const SHARE_FIELDS: { id: ShareField; label: string; note: string }[] = [
   { id: 'gym', label: 'Gym', note: 'Where the session was' },
   { id: 'duration', label: 'Session duration', note: 'How long you climbed' },
   { id: 'grades', label: 'Grades', note: 'Top grade and grade pyramid' },
   { id: 'attempts', label: 'Attempts and flashes', note: 'Tries and first-try sends' },
   { id: 'projects', label: 'Project sends', note: 'When you send one of your projects' },
+  { id: 'records', label: 'Records and firsts', note: 'New personal records from the session' },
 ];
 
 export interface CrewLocal {
@@ -25,6 +26,8 @@ export interface CrewLocal {
   skipped: ID[];
   /** Friends whose posts are hidden from this feed (they stay friends). */
   muted: string[];
+  /** Suggested people the climber dismissed. */
+  dismissed: string[];
   /** Friends whose project sends should be highlighted. */
   watch: string[];
   onboarded: boolean;
@@ -32,10 +35,11 @@ export interface CrewLocal {
 
 const DEFAULTS: CrewLocal = {
   postMode: 'ask',
-  share: { gym: true, duration: true, grades: true, attempts: true, projects: true },
+  share: { gym: true, duration: true, grades: true, attempts: true, projects: true, records: true },
   posted: {},
   skipped: [],
   muted: [],
+  dismissed: [],
   watch: [],
   onboarded: false,
 };
@@ -45,7 +49,10 @@ export function loadLocal(): CrewLocal {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { ...DEFAULTS, share: { ...DEFAULTS.share } };
     const v = JSON.parse(raw) as Partial<CrewLocal>;
-    return { ...DEFAULTS, ...v, share: { ...DEFAULTS.share, ...(v.share ?? {}) } };
+    const share = { ...DEFAULTS.share, ...(v.share ?? {}) };
+    // Set up before records existed and posting automatically: don't start sharing something new without asking.
+    if (v.share && v.share.records === undefined && v.postMode === 'auto') share.records = false;
+    return { ...DEFAULTS, ...v, share };
   } catch {
     return { ...DEFAULTS, share: { ...DEFAULTS.share } };
   }
@@ -92,15 +99,22 @@ export function buildPost(d: AppData, sessionId: ID, share: Record<ShareField, b
   if (share.gym) out.gym = gymName(s.gymId);
   if (share.duration && s.endedAt) out.durationMin = Math.max(1, Math.round((new Date(s.endedAt).getTime() - new Date(s.startedAt).getTime()) / 60000));
   if (share.grades) {
-    if (info.topB != null) out.topBoulder = gradeLabel('boulder', info.topB);
-    if (info.topR != null) out.topRoute = gradeLabel('route', info.topR);
+    if (info.topB != null) out.topBoulder = gradeLabelStd('boulder', info.topB);
+    if (info.topR != null) out.topRoute = gradeLabelStd('route', info.topR);
     const main = style === 'route' ? 'route' : 'boulder';
-    out.pyramid = pyramid(info.climbs.filter((c) => !c.warmup), main).slice(0, 5).reverse().map((p) => ({ g: p.grade, sent: p.sent, tried: p.tried }));
+    out.pyramid = pyramid(info.climbs.filter((c) => !c.warmup), main).slice(0, 5).reverse().map((p) => ({ g: gradeLabelStd(main, p.idx), sent: p.sent, tried: p.tried }));
   }
   if (share.attempts) { out.flashes = info.flashes; out.attempts = info.attempts; }
   if (share.projects) {
     const sentHere = d.projects.find((p) => p.status === 'sent' && p.sentAt && info.climbs.some((c) => c.projectId === p.id && isSend(c.outcome)));
-    if (sentHere) out.project = { name: sentHere.name, grade: sentHere.grade, tries: sentHere.attempts.reduce((n, a) => n + a.tries, 0), sessions: sentHere.attempts.length };
+    if (sentHere) out.project = { name: sentHere.name, grade: stdGrade(sentHere.type, sentHere.grade), tries: sentHere.attempts.reduce((n, a) => n + a.tries, 0), sessions: sentHere.attempts.length };
+  }
+  if (share.records) {
+    // Grades and tries stay out if the climber switched those off.
+    const rec = sessionRecords(sessionId, d.climbs, d.sessions)
+      .filter((x) => (x.k === 'boulder' || x.k === 'route' || x.k === 'lead' ? share.grades : x.k === 'flashes' ? share.attempts : true))
+      .map(({ k, idx, n }) => ({ k, ...(idx != null ? { g: gradeLabelStd(k === 'boulder' ? 'boulder' : 'route', idx) } : {}), ...(n != null ? { n } : {}) }));
+    if (rec.length) out.records = rec.slice(0, 5);
   }
   return out;
 }

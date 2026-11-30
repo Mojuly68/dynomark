@@ -5,6 +5,7 @@ import { DIRECTORY } from '../data/gyms';
 import { createEmptyData } from '../data/demo';
 import { localStore, type DataStore } from './storage';
 import { normalize } from './actions';
+import { setGradeSystems } from '../lib/grades';
 import { markInstall } from '../lib/membership';
 
 interface StoreValue {
@@ -25,6 +26,8 @@ export function StoreProvider({ children, store = localStore }: { children: Reac
     // New installs start with an empty log and no name; the demo account is one tap away in Profile.
     return normalize(saved ?? createEmptyData(''));
   });
+  // Before children render: every grade label on screen follows the setting.
+  setGradeSystems(data.settings.gradeRoute, data.settings.gradeBoulder);
   const first = useRef(true);
 
   useEffect(() => {
