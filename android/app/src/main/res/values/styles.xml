@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Shows behind the system bars on older WebViews (AppThemePlugin keeps it in step with the app's theme). -->
+        <item name="android:windowBackground">@color/splash_background</item>
     </style>
 
 

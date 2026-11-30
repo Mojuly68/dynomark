@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { HandFist, Lock, ShieldCheck, Trophy, UserPlus, Users } from 'lucide-react';
 import { useCrew } from '../crew/CrewProvider';
 import { Accomplishments, CrewAvatar, DemoNote, PostCard, displayName, postAccomplishments } from '../crew/ui';
+import { MyCrewPhoto } from '../crew/CrewPhoto';
 import { normalizeUsername, usernameProblem, type PostMode } from '../crew/local';
 import type { CrewPost, Person, ReactionKind } from '../crew/types';
 import { Button, Card, Empty, H1, cx, inputCls } from '../components/ui';
@@ -206,8 +207,8 @@ function Feed() {
           {friends.length === 0 && (
             <Empty title="Your crew is empty" body="Add friends with an invite link or their username. They see your posts once you're friends." action={<Button variant="primary" onClick={() => navigate('/crew/add')}>Add friends</Button>} />
           )}
-          {friends.length > 0 && (
             <nav aria-label="Your crew" className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto px-5 pb-1">
+              <MyCrewPhoto />
               {friends.map((f) => (
                 <a key={f.id} href={href('/crew/u/' + f.id)} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-ink no-underline">
                   <CrewAvatar p={f} size={72} />
@@ -219,7 +220,6 @@ function Feed() {
                 <span className="text-[13px] font-semibold text-muted">Add</span>
               </a>
             </nav>
-          )}
           {week.sessions > 0 && (
             <section className="flex flex-col gap-3 rounded-[20px] border border-accent/30 bg-[linear-gradient(135deg,#2B3510,var(--c-surface)_70%)] p-4" aria-labelledby="crew-week">
               <div className="flex items-baseline justify-between"><h2 id="crew-week" className="m-0 font-display text-lg font-black">Crew this week</h2><span className="text-xs text-muted">sends</span></div>
