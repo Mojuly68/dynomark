@@ -116,8 +116,11 @@ export function CrewSettings() {
           <Label>Blocked climbers</Label>
           {blocked.map((b) => (
             <div key={b.id} className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-2.5">
-              <b className="min-w-0 flex-1 truncate font-mono text-sm">@{b.username}</b>
-              <Button size="sm" variant="ghost" onClick={async () => { await api.unblock(b.id); setBlocked((xs) => xs.filter((x) => x.id !== b.id)); toast('@' + b.username + ' is unblocked'); }}>Unblock</Button>
+              <b className="min-w-0 flex-1 truncate font-mono text-sm">{b.username ? '@' + b.username : 'Blocked climber'}</b>
+              <Button size="sm" variant="ghost" onClick={async () => {
+                try { await api.unblock(b.id); setBlocked((xs) => xs.filter((x) => x.id !== b.id)); toast((b.username ? '@' + b.username : 'That climber') + ' is unblocked'); }
+                catch { toast("Couldn't unblock. Try again."); }
+              }}>Unblock</Button>
             </div>
           ))}
         </section>

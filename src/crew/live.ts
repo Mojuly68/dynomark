@@ -138,7 +138,10 @@ export function liveApi(): CrewApi {
       if (!me || t.length < 2) return [];
       const rows = must(await sb.from('profiles').select(PROFILE).ilike('username', t + '%').limit(10)) as Row[];
       const rel = await relations(me);
-      return rows.map((r): Person => ({ ...toProfile(r), relation: String(r.id) === me ? 'self' : rel.get(String(r.id)) ?? 'none' }));
+      // You can read the profiles you blocked (for the blocked list), but they stay out of search.
+      const mine = must(await sb.from('blocks').select('blocked')) as Row[];
+      const blocked = new Set(mine.map((b) => String(b.blocked)));
+      return rows.filter((r) => !blocked.has(String(r.id))).map((r): Person => ({ ...toProfile(r), relation: String(r.id) === me ? 'self' : rel.get(String(r.id)) ?? 'none' }));
     },
     async request(id) {
       const me = await uid();
@@ -154,8 +157,9 @@ export function liveApi(): CrewApi {
     async block(id) { const me = await uid(); must(await sb.from('blocks').insert({ blocker: me, blocked: id })); },
     async unblock(id) { const me = await uid(); must(await sb.from('blocks').delete().eq('blocker', me).eq('blocked', id)); },
     async blocked() {
-      const rows = must(await sb.from('blocks').select('blocked:profiles!blocks_blocked_fkey(' + PROFILE + ')')) as Row[];
-      return rows.map((r) => toProfile(r.blocked as Row));
+      // The id comes from the block itself, so Unblock works even if the server hides the profile (empty username).
+      const rows = must(await sb.from('blocks').select('blocked, profile:profiles!blocks_blocked_fkey(' + PROFILE + ')')) as Row[];
+      return rows.map((r) => ({ ...toProfile(r.profile as Row | null), id: String(r.blocked) }));
     },
     async report(id, reason, postId) { const me = await uid(); must(await sb.from('reports').insert({ reporter: me, reported: id, reason, post_id: postId ?? null })); },
     async feed() {
