@@ -21,9 +21,9 @@ const SHOTS = [
   { name: 'projects', route: '#/projects', title: ['Chase every', 'project'], sub: 'High points by session and an honest outlook' },
   { name: 'report', route: '#/report', title: ['Your month', 'in climbing'], sub: 'Monthly reports and your year in review' },
   { name: 'training', route: '#/training', title: ['Train fingers', 'with purpose'], sub: 'Hangboard load as % of body weight, rest timer' },
-  // 1.3: Crew (demo crew in the dev build, labelled on screen) and gyms by state.
+  // 1.3: Crew (demo crew in the dev build, labelled on screen). 1.5: gyms worldwide, on the map.
   { name: 'crew', route: '#/crew', title: ['Climb with', 'your crew'], sub: 'Friends only. Cheers, no comments', prep: 'crew' },
-  { name: 'gyms', route: '#/gyms', title: ['Your gyms,', 'your state'], sub: '168 gyms in 23 states. Star your favorites' },
+  { name: 'gyms', route: '#/gyms', title: ['Your gym,', 'anywhere'], sub: '3,300+ gyms in 94 countries and territories', prep: 'map' },
 ];
 // ONLY=crew,gyms renders just those shots (numbered as in the full set).
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
@@ -90,6 +90,7 @@ try {
       await app.goto(BASE + shot.route, { waitUntil: 'networkidle0' });
       await app.waitForFunction(() => !document.getElementById('launch'), { timeout: 10000 });
       await new Promise((r) => setTimeout(r, 900));
+      if (shot.prep === 'map') { await clickText('Map'); await pause(2500); if (set.mobile) { await app.evaluate(() => { const c = document.querySelector('main input'); window.scrollBy(0, c.getBoundingClientRect().top - 34); }); await pause(600); } }
       await app.bringToFront();
       const raw = await app.screenshot({ encoding: 'base64' });
       await comp.bringToFront();
