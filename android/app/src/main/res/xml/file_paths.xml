@@ -2,4 +2,6 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-path name="my_images" path="." />
     <cache-path name="my_cache_images" path="." />
+    <!-- Photos and videos on climbs (src/lib/files.ts): shared only when the climber taps Share. -->
+    <files-path name="dynomark_media" path="dynomark/media/" />
 </paths>

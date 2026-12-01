@@ -6,7 +6,7 @@ import { Button, Chip, Sheet, cx, inputCls } from './ui';
 import { DISCIPLINE_LABEL } from '../data/gyms';
 import { addCustomGym } from '../store/actions';
 import { countryName, normText, placeLine, possibleDuplicates, useDirectory, type DirGym } from '../lib/gymdir';
-import { currentPlace, locationMessage } from '../lib/location';
+import { PRECISE_PLACE, currentPlace, locationMessage } from '../lib/location';
 import { useChooseGym } from './GymFinder';
 import type { Discipline, ID } from '../types';
 
@@ -72,7 +72,7 @@ export function AddGym({ open, name: startName, onClose, onDone }: { open: boole
           <label className={lbl}>Address (optional)<input className={inputCls} value={f.address} maxLength={120} onChange={(e) => setF({ ...f, address: e.target.value })} /></label>
           <label className={lbl}>Website (optional)<input type="url" inputMode="url" autoCapitalize="none" className={inputCls} value={f.website} maxLength={160} onChange={(e) => setF({ ...f, website: e.target.value })} placeholder="https://" /></label>
           <div className="flex flex-col gap-2"><span className="text-[13px] text-muted">Climbing types</span><div className="flex flex-wrap gap-2">{TYPES.map((d) => <Chip key={d} selected={f.disc.includes(d)} onClick={() => setF({ ...f, disc: f.disc.includes(d) ? f.disc.filter((x) => x !== d) : [...f.disc, d] })}>{DISCIPLINE_LABEL[d]}</Chip>)}</div></div>
-          <Button variant="ghost" disabled={busy} onClick={() => void here()}><LocateFixed size={18} aria-hidden="true" />{f.lat != null ? 'Position added' : busy ? 'Finding you…' : 'I’m at the gym now: add its position'}</Button>
+          {PRECISE_PLACE && <Button variant="ghost" disabled={busy} onClick={() => void here()}><LocateFixed size={18} aria-hidden="true" />{f.lat != null ? 'Position added' : busy ? 'Finding you…' : 'I’m at the gym now: add its position'}</Button>}
           <p className="m-0 text-xs text-muted">Saved on this phone as “not confirmed”. After adding it you can suggest it for everyone by email; we check it on the gym’s own website first.</p>
         </>
       )}

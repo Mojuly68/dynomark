@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         // App-local plugins must be registered before the bridge starts.
         registerPlugin(WatchBridgePlugin.class); // Wear OS link (src/lib/watch.ts)
         registerPlugin(AppThemePlugin.class); // system bar colors (src/lib/native.ts)
+        registerPlugin(GymLocationPlugin.class); // Nearby gyms (src/lib/location.ts)
         super.onCreate(savedInstanceState);
     }
 }

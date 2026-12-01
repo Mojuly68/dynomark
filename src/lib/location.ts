@@ -3,13 +3,17 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 
 interface GymLocationPlugin { current(): Promise<{ lat: number; lng: number }> }
 // iPhone: GymLocationPlugin in ios/App/App/GymLocation.swift, so iOS asks once, in the app's own words.
+// Android: GymLocationPlugin.java, approximate location only.
 const GymLocation = registerPlugin<GymLocationPlugin>('GymLocation');
 
 export type Place = { lat: number; lng: number };
+/** Android asks for approximate location only (off by up to a few km): enough for Nearby, not for a gym's own position. */
+export const PRECISE_PLACE = Capacitor.getPlatform() !== 'android';
+
 export type LocationError = 'denied' | 'unavailable';
 
 export async function currentPlace(): Promise<Place> {
-  if (Capacitor.getPlatform() === 'ios') {
+  if (Capacitor.getPlatform() !== 'web') {
     try { return await GymLocation.current(); }
     catch (e) { throw (String((e as { code?: string; message?: string })?.code ?? (e as Error)?.message).includes('denied') ? 'denied' : 'unavailable') as LocationError; }
   }
