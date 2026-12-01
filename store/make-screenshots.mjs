@@ -1,5 +1,6 @@
 // Store screenshots from the real app (demo account) with a headline above each screen.
 // Usage: start the dev server (npm run dev, port 5180), then: node store/make-screenshots.mjs
+// Pro screens without the lock: APP_URL of a build made with VITE_PRO_PREVIEW=false and no purchase keys.
 // Output: store/screenshots/<set>/NN-name.png, plus store/play-icon-512.png and store/play-feature-1024x500.png.
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -24,6 +25,9 @@ const SHOTS = [
   // 1.3: Crew (demo crew in the dev build, labelled on screen). 1.5: gyms worldwide, on the map.
   { name: 'crew', route: '#/crew', title: ['Climb with', 'your crew'], sub: 'Friends only. Cheers, no comments', prep: 'crew' },
   { name: 'gyms', route: '#/gyms', title: ['Your gym,', 'anywhere'], sub: '3,300+ gyms in 94 countries and territories', prep: 'map' },
+  // 1.5.1: the grade chart and the exercise drawings. 10 is the most Apple takes.
+  { name: 'trends', route: '#/progress', title: ['Your season', 'in one chart'], sub: 'Streaks, climbing days, 3-month trends with Pro', prep: 'trends' },
+  { name: 'exercises', route: '#/training', title: ['Every exercise,', 'drawn for you'], sub: '16 exercises with simple steps and a tip', prep: 'exercises' },
 ];
 // ONLY=crew,gyms renders just those shots (numbered as in the full set).
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
@@ -91,6 +95,15 @@ try {
       await app.waitForFunction(() => !document.getElementById('launch'), { timeout: 10000 });
       await new Promise((r) => setTimeout(r, 900));
       if (shot.prep === 'map') { await clickText('Map'); await pause(2500); if (set.mobile) { await app.evaluate(() => { const c = document.querySelector('main input'); window.scrollBy(0, c.getBoundingClientRect().top - 34); }); await pause(600); } }
+      if (shot.prep === 'trends') {
+        await clickText('3M');
+        // The newest month with a full calendar.
+        if (!set.mobile) await app.evaluate(() => document.querySelector('[aria-label="Previous month"]')?.click());
+        await pause(900);
+        await app.evaluate((top) => { const e = [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Top send'); const card = e.closest('section, .card') ?? e.parentElement.parentElement; window.scrollBy(0, card.getBoundingClientRect().top - top); }, set.mobile ? 16 : 24);
+        await pause(1200);
+      }
+      if (shot.prep === 'exercises') { await clickText('Empty workout'); await pause(900); await clickText('Add exercise'); await pause(1200); await app.evaluate(() => document.activeElement?.blur()); await pause(300); }
       await app.bringToFront();
       const raw = await app.screenshot({ encoding: 'base64' });
       await comp.bringToFront();
@@ -98,6 +111,12 @@ try {
       await comp.evaluate(() => document.fonts.ready);
       const file = `${OUT}screenshots/${set.dir}/${String(i + 1).padStart(2, '0')}-${shot.name}.png`;
       await comp.screenshot({ path: file });
+      // Leave no workout running for the next size.
+      if (shot.prep === 'exercises') {
+        await app.evaluate(() => document.querySelector('[aria-label="Close"]')?.click()); await pause(700);
+        await clickText('Discard'); await pause(700);
+        await app.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => x.innerText.trim() === 'Discard').pop(); b?.click(); }); await pause(700);
+      }
       console.log(set.dir, shot.name);
     }
     await app.close(); await comp.close();
