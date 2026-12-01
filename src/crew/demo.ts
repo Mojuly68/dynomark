@@ -1,4 +1,4 @@
-import type { ClaimResult, CrewApi, CrewPost, CrewProfile, Person, PostData, ReactionKind } from './types';
+import type { ChallengeKind, ClaimResult, CrewApi, CrewPost, CrewProfile, Person, PostData, ReactionKind } from './types';
 import { REACTIONS } from './types';
 
 // Demo Crew for the web preview and design reviews: sample friends and posts on this device only.
@@ -14,6 +14,10 @@ interface DemoState {
   mine: Record<string, ReactionKind[]>;
   discoverable?: boolean;
   photo?: string | null;
+  plans?: { id: string; gym: string; at: string }[];
+  joins?: string[];
+  ch?: Record<string, number>;
+  myCh?: { id: string; kind: ChallengeKind; starts: string; ends: string }[];
   myPosts: { id: string; ref: string; createdAt: string; data: PostData }[];
 }
 
@@ -73,6 +77,7 @@ export function demoApi(): CrewApi {
   const byId = (id: string) => PEOPLE.find((p) => p.id === id) ?? (s.me && s.me.id === id ? s.me : undefined);
   const person = (p: CrewProfile): Person => ({ ...p, relation: s.me && p.id === s.me.id ? 'self' : s.rel[p.id] ?? 'none' });
   const visible = (id: string) => !s.blocked.includes(id);
+  let nearbyOpen = false;
 
   const toPost = (p: { id: string; author: string; createdAt: string; data: PostData; counts: Record<ReactionKind, number> }): CrewPost => {
     const mine = s.mine[p.id] ?? [];
@@ -141,6 +146,30 @@ export function demoApi(): CrewApi {
     },
     async discoverable() { return !!s.discoverable; },
     async setDiscoverable(on) { s.discoverable = on; commit(); },
+    async plans() {
+      await wait();
+      const at = (h: number) => { const d = new Date(); d.setHours(h, 0, 0, 0); if (d.getTime() < Date.now()) d.setDate(d.getDate() + 1); return d.toISOString(); };
+      const samples = [{ id: 'pl1', author: 'd-priya', gym: 'Dogpatch Boulders', at: at(18), who: ['d-sam'] }, { id: 'pl2', author: 'd-jonah', gym: 'Berkeley Ironworks', at: at(20), who: [] as string[] }];
+      const mine = (s.plans ?? []).filter((p) => Date.parse(p.at) > Date.now() - 6 * 36e5).map((p) => ({ ...p, author: 'me', who: ['d-priya'] }));
+      return [...mine, ...samples.filter((p) => s.rel[p.author] === 'friend' && visible(p.author))].map((p) => ({ id: p.id, gym: p.gym, at: p.at, author: p.author === 'me' ? s.me! : byId(p.author)!, joined: [...p.who.map((id) => byId(id)!), ...(s.joins?.includes(p.id) && s.me ? [s.me] : [])] })).sort((a, b) => a.at.localeCompare(b.at));
+    },
+    async addPlan(gym, at) { s.plans = [...(s.plans ?? []), { id: 'mp' + Date.now(), gym, at }]; commit(); },
+    async removePlan(id) { s.plans = (s.plans ?? []).filter((p) => p.id !== id); commit(); },
+    async joinPlan(id, on) { s.joins = on ? [...new Set([...(s.joins ?? []), id])] : (s.joins ?? []).filter((x) => x !== id); commit(); },
+    async challenges() {
+      await wait();
+      const left = s.ch ?? {};
+      const base = [{ id: 'ch1', owner: 'd-sam', kind: 'elcap' as ChallengeKind, starts: ago(12), ends: ago(-18), other: 431, members: 4, friends: ['d-priya', 'd-sam', 'd-jonah'] }, ...(s.myCh ?? []).map((c) => ({ ...c, owner: s.me?.id ?? 'd-me', other: 0, members: 0, friends: [] as string[] }))];
+      return base.map((c) => { const joined = left[c.id] != null; return { id: c.id, owner: c.owner, kind: c.kind, starts: c.starts, ends: c.ends, joined, mine: joined ? left[c.id]! : 0, total: c.other + (joined ? left[c.id]! : 0), members: c.members + (joined ? 1 : 0), friends: c.friends }; });
+    },
+    async startChallenge(kind, days) { const id = 'mc' + Date.now(); s.myCh = [...(s.myCh ?? []), { id, kind, starts: new Date().toISOString(), ends: ago(-days) }]; s.ch = { ...s.ch, [id]: 0 }; commit(); },
+    async joinChallenge(id) { s.ch = { ...s.ch, [id]: 0 }; commit(); },
+    async leaveChallenge(id) { const n = { ...s.ch }; delete n[id]; s.ch = n; s.myCh = (s.myCh ?? []).filter((c) => c.id !== id); commit(); },
+    async setMetres(id, m) { if (s.ch?.[id] != null) { s.ch = { ...s.ch, [id]: m }; commit(); } },
+    async nearbyReady() { return true; },
+    async nearbyStart(open) { await wait(); nearbyOpen = open; return '0123456789abcdef'; },
+    async nearbyFind(codes) { await wait(); return PEOPLE.filter((p) => codes.includes(p.id) && visible(p.id) && (nearbyOpen || s.rel[p.id] === 'friend')).map((p) => ({ ...p, code: p.id })); },
+    async nearbyStop() { nearbyOpen = false; },
     async deleteAccount() { s = fresh(); commit(); },
   };
 }

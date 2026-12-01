@@ -57,6 +57,21 @@ export interface Person extends CrewProfile { relation: Relation }
 
 export interface Suggestion extends CrewProfile { mutual: number; sameGym: boolean }
 
+/** "At this gym at this time." Seen by friends, gone that night. */
+export interface CrewPlan { id: string; author: CrewProfile; gym: string; at: string; joined: CrewProfile[] }
+
+export type ChallengeKind = 'eiffel' | 'burj' | 'elcap' | 'everest';
+export const CHALLENGES: { id: ChallengeKind; label: string; metres: number }[] = [
+  { id: 'eiffel', label: 'The Eiffel Tower', metres: 330 },
+  { id: 'burj', label: 'Burj Khalifa', metres: 828 },
+  { id: 'elcap', label: 'El Capitan', metres: 900 },
+  { id: 'everest', label: 'Everest from the sea', metres: 8849 },
+];
+/** Team total and your own part. `friends` = members you are friends with. */
+export interface CrewChallenge { id: string; owner: string; kind: ChallengeKind; starts: string; ends: string; joined: boolean; mine: number; total: number; members: number; friends: string[] }
+/** Someone close by, with the code their phone sends out. */
+export type NearbyPerson = CrewProfile & { code: string };
+
 export type ClaimResult = { ok: true } | { ok: false; reason: 'taken' | 'reserved' | 'invalid' | 'error' };
 
 /** Everything the Crew screens need from a backend. Two implementations: Supabase (live) and a local demo. */
@@ -93,5 +108,22 @@ export interface CrewApi {
   /** Whether this climber can be suggested to others; null if the server doesn't offer it. */
   discoverable(): Promise<boolean | null>;
   setDiscoverable(on: boolean): Promise<void>;
+  /** Plans you may see; null if the server doesn't offer them. */
+  plans(): Promise<CrewPlan[] | null>;
+  addPlan(gym: string, at: string): Promise<void>;
+  removePlan(id: string): Promise<void>;
+  joinPlan(id: string, on: boolean): Promise<void>;
+  /** Challenges you are in or can join; null if the server doesn't offer them. */
+  challenges(): Promise<CrewChallenge[] | null>;
+  startChallenge(kind: ChallengeKind, days: number): Promise<void>;
+  joinChallenge(id: string): Promise<void>;
+  leaveChallenge(id: string): Promise<void>;
+  setMetres(id: string, metres: number): Promise<void>;
+  /** Whether the server offers Nearby. */
+  nearbyReady(): Promise<boolean>;
+  /** A fresh code to send out; `open` = also to climbers who aren't friends. */
+  nearbyStart(open: boolean): Promise<string>;
+  nearbyFind(codes: string[]): Promise<NearbyPerson[]>;
+  nearbyStop(): Promise<void>;
   deleteAccount(): Promise<void>;
 }

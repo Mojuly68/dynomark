@@ -1,3 +1,5 @@
+import { CHALLENGES_OUT } from '../lib/metres';
+import { GymReset } from '../components/GymReset';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, BadgeCheck, ExternalLink, House, MapPin, Navigation, Star, Trash2 } from 'lucide-react';
 import { Bar as RBar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -108,6 +110,8 @@ export function GymDetail({ id }: { id: string }) {
               {o.disciplines && g.disciplines && <Button size="sm" variant="ghost" onClick={() => update((x) => setGymOverride(x, id, { disciplines: undefined }))}>Use the gym site’s list again</Button>}
             </div>
           )}
+          <GymReset gymId={id} />
+          {CHALLENGES_OUT && <label className="flex items-center justify-between gap-3 border-t border-line pt-3 text-sm"><span className="flex flex-col"><b className="font-semibold">Route wall height</b><span className="text-xs text-muted">For Crew challenges. 12 m if you leave it empty.</span></span><span className="flex items-center gap-2"><input aria-label="Route wall height in metres" inputMode="numeric" className={cx(inputCls, '!w-20 text-center')} defaultValue={o.wallM ?? ''} placeholder="12" onBlur={(e) => { const v = parseInt(e.target.value, 10); update((x) => setGymOverride(x, id, { wallM: v >= 4 && v <= 40 ? v : undefined })); if (!(v >= 4 && v <= 40)) e.target.value = ''; }} />m</span></label>}
           <div className="flex flex-col gap-2 border-t border-line pt-3">
             <span className="flex items-center gap-1.5 text-sm font-semibold">Grading at this gym{!isPro && <ProBadge />}</span>
             <div className="flex flex-wrap items-center gap-3">

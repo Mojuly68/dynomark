@@ -23,6 +23,7 @@
 		D1A000000000000000000015 /* DynomarkWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = D1A000000000000000000009 /* DynomarkWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D1A000000000000000000017 /* WatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A000000000000000000016 /* WatchBridge.swift */; };
 		D1A0000000000000000000A9 /* CloudBackup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A0000000000000000000A8 /* CloudBackup.swift */; };
+		D1A0000000000000000000B7 /* Nearby.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A0000000000000000000B6 /* Nearby.swift */; };
 		D1A0000000000000000000A7 /* GymLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A0000000000000000000A6 /* GymLocation.swift */; };
 		D1A000000000000000000019 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A000000000000000000018 /* MainViewController.swift */; };
 /* End PBXBuildFile section */
@@ -69,6 +70,7 @@
 		D1A000000000000000000008 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D1A000000000000000000009 /* DynomarkWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DynomarkWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1A0000000000000000000A8 /* CloudBackup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudBackup.swift; sourceTree = "<group>"; };
+		D1A0000000000000000000B6 /* Nearby.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Nearby.swift; sourceTree = "<group>"; };
 		D1A0000000000000000000A6 /* GymLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymLocation.swift; sourceTree = "<group>"; };
 		D1A000000000000000000016 /* WatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchBridge.swift; sourceTree = "<group>"; };
 		D1A000000000000000000018 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
@@ -119,6 +121,7 @@
 				D1A000000000000000000018 /* MainViewController.swift */,
 				D1A000000000000000000016 /* WatchBridge.swift */,
 				D1A0000000000000000000A8 /* CloudBackup.swift */,
+				D1A0000000000000000000B6 /* Nearby.swift */,
 				D1A0000000000000000000A6 /* GymLocation.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
@@ -259,6 +262,7 @@
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				D1A000000000000000000017 /* WatchBridge.swift in Sources */,
 				D1A0000000000000000000A9 /* CloudBackup.swift in Sources */,
+				D1A0000000000000000000B7 /* Nearby.swift in Sources */,
 				D1A0000000000000000000A7 /* GymLocation.swift in Sources */,
 				D1A000000000000000000019 /* MainViewController.swift in Sources */,
 			);
@@ -427,7 +431,7 @@
 					"@executable_path/Frameworks",
 				);
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
-				MARKETING_VERSION = 1.5.1;
+				MARKETING_VERSION = 1.6;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = com.studiovektor.dynomark;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -450,7 +454,7 @@
 					"@executable_path/Frameworks",
 				);
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
-				MARKETING_VERSION = 1.5.1;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.studiovektor.dynomark;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
@@ -476,7 +480,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.1;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.studiovektor.dynomark.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
@@ -506,7 +510,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.5.1;
+				MARKETING_VERSION = 1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = com.studiovektor.dynomark.watchkitapp;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;

@@ -1,4 +1,4 @@
-import type { AppData, Climb, Gym, GymOverride, ID, Project, ProjectAttempt, Session, TrainingEntry, TrainingSession, Exercise, Routine } from '../types';
+import type { AppData, Climb, Gym, GymOverride, ID, Project, ProjectAttempt, Session, SessionPlan, TrainingEntry, TrainingSession, TrainingSet, Exercise, Routine } from '../types';
 import { isSend } from '../lib/grades';
 import { dayKey } from '../lib/dates';
 
@@ -114,6 +114,10 @@ export function startSession(d: AppData, gymId: ID, now = new Date()): AppData {
   return { ...resolveSession(d, gymId, now, now).d, settings: { ...d.settings, currentGymId: gymId } };
 }
 
+export function setSessionPlan(d: AppData, id: ID, plan: SessionPlan | undefined): AppData {
+  return { ...d, sessions: d.sessions.map((s) => (s.id === id ? { ...s, plan } : s)) };
+}
+
 /** Correct a session's gym and times. Its climbs move with it: they keep their place in the session. */
 export function updateSession(d: AppData, id: ID, p: { gymId: ID; startedAt: string; endedAt: string | null }): AppData {
   const s = d.sessions.find((x) => x.id === id);
@@ -162,6 +166,15 @@ export function updateProject(d: AppData, id: ID, patch: Partial<Project>): AppD
 export function addProjectAttempt(d: AppData, id: ID, a: Omit<ProjectAttempt, 'id'>): AppData {
   return { ...d, projects: d.projects.map((p) => (p.id === id ? { ...p, attempts: [...p.attempts, { ...a, id: uid('pa') }] } : p)) };
 }
+/** A wall was reset: note it, and shelve the projects that are gone. */
+export function noteReset(d: AppData, gymId: ID, wall: string | undefined, projectIds: ID[], now = new Date()): AppData {
+  const at = now.toISOString(), gone = new Set(projectIds), o = d.gymOverrides[gymId] ?? {};
+  return {
+    ...d,
+    gymOverrides: { ...d.gymOverrides, [gymId]: { ...o, resets: [...(o.resets ?? []), { at, wall }].slice(-20) } },
+    projects: d.projects.map((p) => (gone.has(p.id) ? { ...p, status: 'abandoned' as const, resetAt: at } : p)),
+  };
+}
 /** Takes one photo or video off whatever it's attached to. */
 export function removeMedia(d: AppData, mediaId: ID): AppData {
   const drop = <T extends { clips?: { id: ID }[] }>(x: T): T => (x.clips?.some((m) => m.id === mediaId) ? { ...x, clips: x.clips.filter((m) => m.id !== mediaId) } : x);
@@ -208,6 +221,9 @@ export function deleteCustomGym(d: AppData, gymId: ID): AppData {
 }
 
 // Training
+/** Empty sets for a new workout: as many as last time (or three), with no numbers filled in. */
+export const blankSets = (last: TrainingEntry | null | undefined): TrainingSet[] => Array.from({ length: last?.sets.length || 3 }, () => ({ done: false }));
+
 export function startTraining(d: AppData, routine: Routine | null, name?: string): { data: AppData; id: ID } {
   const prev = (exId: ID) => {
     for (let i = d.training.length - 1; i >= 0; i--) {
@@ -217,8 +233,7 @@ export function startTraining(d: AppData, routine: Routine | null, name?: string
     return null;
   };
   const entries: TrainingEntry[] = (routine?.exerciseIds ?? []).map((exId) => {
-    const p = prev(exId);
-    return { id: uid('te'), exerciseId: exId, sets: p ? p.sets.map((s) => ({ ...s, done: false })) : [{ done: false }, { done: false }, { done: false }] };
+    return { id: uid('te'), exerciseId: exId, sets: blankSets(prev(exId)) };
   });
   const t: TrainingSession = { id: uid('t'), name: name || routine?.name || 'Workout', routineId: routine?.id, startedAt: new Date().toISOString(), endedAt: null, entries };
   return { data: { ...d, training: [...d.training, t], activeTrainingId: t.id }, id: t.id };

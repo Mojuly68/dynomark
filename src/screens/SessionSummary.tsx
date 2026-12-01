@@ -12,6 +12,7 @@ import { deleteClimb, deleteSession, restoreClimb, updateSession } from '../stor
 import { GymPicker } from '../components/GymPicker';
 import { href, navigate } from '../lib/router';
 import type { Climb, ClimbType, Media, Session } from '../types';
+import { useHeart } from '../lib/health';
 import { MediaThumb, MediaViewer } from '../components/MediaStrip';
 import { LockLabel, usePro, useUpsell } from '../lib/pro';
 import { PostToCrew } from '../crew/PostToCrew';
@@ -28,6 +29,7 @@ export function SessionSummary({ id }: { id: string }) {
   const [img, setImg] = useState<string | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [editing, setEditing] = useState(false);
+  const heart = useHeart(data.sessions.find((x) => x.id === id));
   const [showing, setShowing] = useState<Media | null>(null);
   const [notes, setNotes] = useState(() => data.sessions.find((s) => s.id === id)?.notes ?? '');
 
@@ -116,6 +118,8 @@ export function SessionSummary({ id }: { id: string }) {
           </div>
         ))}
       </div>
+
+      {heart && <p className="m-0 rounded-2xl border border-line bg-surface p-3 text-sm">Heart rate <b>{heart.avg}</b> average · <b>{heart.max}</b> highest <span className="text-muted">bpm, from Apple Health. Only you see this.</span></p>}
 
       <PostToCrew sessionId={id} />
 

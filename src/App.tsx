@@ -6,8 +6,12 @@ import { useRoute } from './lib/router';
 import { hideLaunch } from './lib/pwa';
 import { ALL_FREE, UpsellProvider, useProSync } from './lib/pro';
 import { CREW_ON, CrewProvider } from './crew/CrewProvider';
+import { NearbyProvider } from './crew/Nearby';
 import { useWatchSync } from './lib/watch';
 import { useAutoBackup } from './lib/autoBackup';
+import { useLiveSession } from './lib/live';
+import { useGoals } from './components/GoalsCard';
+import { useHealthSync } from './lib/health';
 
 // Each screen is its own chunk, so the first launch only downloads what it shows.
 const Dashboard = lazy(() => import('./screens/Dashboard').then((m) => ({ default: m.Dashboard })));
@@ -59,6 +63,14 @@ function AutoBackup() {
   return null;
 }
 
+/** Lock Screen session, widget, Siri and Apple Health (iPhone), and goals. */
+function Iphone() {
+  useLiveSession();
+  useHealthSync();
+  useGoals();
+  return null;
+}
+
 function Screens() {
   const { path, query } = useRoute();
   const [a, b] = path;
@@ -86,7 +98,7 @@ function Screens() {
     else if (b === 'settings') el = <CrewSettings />;
     else el = <Crew />;
   }
-  return <Layout section={section}><ProSync /><WatchSync /><AutoBackup /><Suspense fallback={<Loading />}><Ready />{el}</Suspense></Layout>;
+  return <Layout section={section}><ProSync /><WatchSync /><AutoBackup /><Iphone /><Suspense fallback={<Loading />}><Ready />{el}</Suspense></Layout>;
 }
 
 export function App() {
@@ -95,7 +107,9 @@ export function App() {
       <ToastProvider>
         <UpsellProvider>
           <CrewProvider>
-            <Screens />
+            <NearbyProvider>
+              <Screens />
+            </NearbyProvider>
           </CrewProvider>
         </UpsellProvider>
       </ToastProvider>

@@ -71,7 +71,7 @@ export function Projects({ focus }: { focus: string | null }) {
           <ProjectCard key={p.id} p={p} open={open === p.id} onToggle={() => setOpen(open === p.id ? null : p.id)} userTop={tops[p.type]} gymName={gymById(p.gymId)?.name ?? 'Gym'}
             onSend={() => send(p)}
             onShelve={() => { update((d) => updateProject(d, p.id, { status: 'abandoned' })); toast('Shelved ' + p.name, { label: 'Undo', onClick: () => update((d) => updateProject(d, p.id, { status: 'active' })) }); }}
-            onReopen={() => { update((d) => updateProject(d, p.id, { status: 'active', sentAt: undefined, attempts: p.status === 'sent' ? p.attempts.filter((a) => a.highPoint < 100) : p.attempts })); setTab('active'); }}
+            onReopen={() => { update((d) => updateProject(d, p.id, { status: 'active', sentAt: undefined, resetAt: undefined, attempts: p.status === 'sent' ? p.attempts.filter((a) => a.highPoint < 100) : p.attempts })); setTab('active'); }}
             onDelete={() => setConfirmDel(p)}
           />
         ))}
@@ -133,7 +133,7 @@ function ProjectCard({ p, open, onToggle, userTop, gymName, onSend, onShelve, on
           <GradeBadge type={p.type} grade={p.grade} size="lg" />
           <span className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="font-display text-lg font-extrabold">{p.name}</span>
-            <span className="text-xs text-muted">{gymName} · since {fmtDay(p.startedAt)} · {total} tries · {atts.length} session{atts.length === 1 ? '' : 's'}{p.sentAt ? ' · sent ' + fmtDay(p.sentAt) : ''}</span>
+            <span className="text-xs text-muted">{gymName} · since {fmtDay(p.startedAt)} · {total} tries · {atts.length} session{atts.length === 1 ? '' : 's'}{p.sentAt ? ' · sent ' + fmtDay(p.sentAt) : ''}{p.resetAt && p.status === 'abandoned' ? ' · wall reset ' + fmtDay(p.resetAt) : ''}</span>
           </span>
           <span className={cx('pt-1 font-mono text-xs', tone === 'boulder' ? 'text-boulder' : 'text-route')}>{p.status === 'sent' ? 'SENT' : best + '%'}</span>
           <ChevronDown size={18} className={cx('mt-0.5 shrink-0 transition-transform', open && 'rotate-180')} aria-hidden="true" />

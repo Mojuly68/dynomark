@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect } from 'react';
+import { GoalsCard } from '../components/GoalsCard';
 import { cloudCopies, type CloudFile } from '../lib/cloud';
 import { Check, ChevronRight, Flame, Play, Plus, Repeat2, Trophy, UserRound, Users } from 'lucide-react';
 import { useStore } from '../store/Store';
@@ -180,6 +181,8 @@ export function Dashboard() {
           </div>
         </div>
       </div>
+
+      {(data.goals?.length ?? 0) > 0 && <GoalsCard />}
 
       {latestAch && (
         <a href={href('/progress')} className="flex items-center gap-3.5 rounded-[18px] border border-line bg-surface-2 p-3.5 text-ink no-underline">

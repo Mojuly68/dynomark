@@ -1,7 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { Capacitor } from '@capacitor/core';
 import { isNative } from '../lib/native';
-import { REACTIONS, type ClaimResult, type CrewApi, type CrewPost, type CrewProfile, type Person, type PostData, type ReactionKind, type Relation } from './types';
+import { CHALLENGES, REACTIONS, type ChallengeKind, type ClaimResult, type CrewApi, type CrewPost, type CrewProfile, type Person, type PostData, type ReactionKind, type Relation } from './types';
 
 // Crew on Supabase. Row-level security in supabase/migrations decides who can read what; this file only
 // asks. The URL and anon key are public by design (they identify the project, not a secret).
@@ -105,7 +105,11 @@ export function liveApi(): CrewApi {
       must(await sb.auth.signInWithOAuth({ provider: 'apple', options: { redirectTo: window.location.href } }));
       return 'ok';
     },
-    async signOut() { await sb.auth.signOut(); },
+    async signOut() {
+      // Off the air first; signed out, the server would no longer know whose code to remove.
+      try { await sb.rpc('nearby_stop'); } catch { /* it runs out by itself */ }
+      await sb.auth.signOut();
+    },
     async claimUsername(username, firstName): Promise<ClaimResult> {
       const id = await uid();
       if (!id) return { ok: false, reason: 'error' };
@@ -216,6 +220,33 @@ export function liveApi(): CrewApi {
       if (on) must(await sb.from('discoverable').upsert({ id: me }, { onConflict: 'id', ignoreDuplicates: true }));
       else must(await sb.from('discoverable').delete().eq('id', me));
     },
+    // Both need the 1.7 migration; without it the app hides plans and challenges.
+    async plans() {
+      const r = await sb.from('crew_plans').select('id, gym, at, author:profiles!crew_plans_author_fkey(' + PROFILE + '), joins:crew_plan_joins(who:profiles!crew_plan_joins_user_id_fkey(' + PROFILE + '))').order('at').limit(40);
+      if (r.error) return null;
+      return (r.data as unknown as Row[]).filter((x) => x.author).map((x) => ({ id: String(x.id), gym: String(x.gym), at: String(x.at), author: toProfile(x.author as Row), joined: ((x.joins as Row[] | null) ?? []).filter((j) => j.who).map((j) => toProfile(j.who as Row)) }));
+    },
+    async addPlan(gym, at) { must(await sb.from('crew_plans').insert({ gym: gym.slice(0, 80), at })); },
+    async removePlan(id) { must(await sb.from('crew_plans').delete().eq('id', id)); },
+    async joinPlan(id, on) {
+      const me = await uid();
+      if (on) must(await sb.from('crew_plan_joins').insert({ plan: id }));
+      else must(await sb.from('crew_plan_joins').delete().eq('plan', id).eq('user_id', me));
+    },
+    async challenges() {
+      const r = await sb.rpc('my_challenges');
+      if (r.error) return null;
+      return ((r.data as Row[] | null) ?? []).filter((x) => CHALLENGES.some((c) => c.id === x.kind)).map((x) => ({ id: String(x.id), owner: String(x.owner), kind: x.kind as ChallengeKind, starts: String(x.starts), ends: String(x.ends), joined: !!x.joined, mine: Number(x.mine) || 0, total: Number(x.total) || 0, members: Number(x.members) || 0, friends: ((x.friends as string[] | null) ?? []).map(String) }));
+    },
+    async startChallenge(kind, days) { must(await sb.rpc('start_challenge', { k: kind, days })); },
+    async joinChallenge(id) { must(await sb.rpc('join_challenge', { c: id })); },
+    async leaveChallenge(id) { must(await sb.rpc('leave_challenge', { c: id })); },
+    async setMetres(id, metres) { must(await sb.rpc('set_challenge_metres', { c: id, m: metres })); },
+    // Needs the 1.6 nearby migration; without it the app shows no Nearby.
+    async nearbyReady() { return !!(await uid()) && !(await sb.rpc('nearby_find', { codes: [] })).error; },
+    async nearbyStart(open) { return String(must(await sb.rpc('nearby_start', { open_to_all: open }))); },
+    async nearbyFind(codes) { return ((must(await sb.rpc('nearby_find', { codes })) as Row[] | null) ?? []).map((r) => ({ ...toProfile(r), code: String(r.code) })); },
+    async nearbyStop() { must(await sb.rpc('nearby_stop')); },
     async deleteAccount() { must(await sb.rpc('delete_my_account')); await sb.auth.signOut(); },
   };
 }

@@ -32,6 +32,7 @@ class AppBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(WatchBridgePlugin())
         bridge?.registerPluginInstance(GymLocationPlugin())
         bridge?.registerPluginInstance(CloudBackupPlugin())
+        bridge?.registerPluginInstance(NearbyPlugin())
     }
 }
 

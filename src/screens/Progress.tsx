@@ -8,6 +8,8 @@ import { RANGES, achievements, buckets, dailyActivity, filterRange, gymStats, li
 import { FONT_MONO } from '../lib/fonts';
 import { gradeAvgLabel, gradeLabel, showGrade } from '../lib/grades';
 import { addDays, dayKey, fmtDayYear, monthShort, startOfWeek, weekKey } from '../lib/dates';
+import { GoalsCard } from '../components/GoalsCard';
+import { LoadCard } from '../components/LoadCard';
 import { usePalette } from '../lib/theme';
 import { href } from '../lib/router';
 import type { Climb } from '../types';
@@ -71,6 +73,7 @@ export function Progress() {
         <Segmented label="Discipline" value={disc} onChange={setDisc} options={[{ value: 'all', label: 'All' }, { value: 'route', label: 'Routes' }, { value: 'boulder', label: 'Boulders' }]} />
       </header>
       <ReportLinks />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2"><GoalsCard /><LoadCard /></div>
       <div className="no-scrollbar -mx-5 overflow-x-auto px-5">
         <Segmented label="Time range" value={range} onChange={pickRange} options={RANGES.map((r) => ({ value: r.id, label: <LockLabel locked={!isPro && r.id !== '7d' && r.id !== '30d'}>{r.id === 'all' ? 'All time' : r.label}</LockLabel> }))} />
       </div>

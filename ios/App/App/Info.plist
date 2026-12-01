@@ -55,6 +55,8 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>DYNOMARK uses Bluetooth to find your crew nearby, only after you turn that on and while the app is open. Your location isn't used.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>DYNOMARK uses the camera only when you take a photo or video for your profile, a climb or a project.</string>
 	<key>NSMicrophoneUsageDescription</key>

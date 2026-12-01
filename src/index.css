@@ -148,9 +148,11 @@ input[type="number"] {
 .anim-grow { transform-origin: left; animation: grow-x 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 .anim-pop { animation: pop 0.3s ease-out; }
+@keyframes live { 50% { box-shadow: 0 0 0 6px rgb(198 244 50 / 24%); } }
+.anim-live { animation: live 1.6s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .anim-rise, .anim-fade, .anim-flash, .anim-slam, .anim-grow, .anim-pop { animation: none; }
+  .anim-rise, .anim-fade, .anim-flash, .anim-slam, .anim-grow, .anim-pop, .anim-live { animation: none; }
   .anim-burst { animation: none; opacity: 0; }
 }
 

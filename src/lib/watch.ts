@@ -10,7 +10,7 @@ import { gradeIndex, gradeLabel, gradeLabelStd, gradesFor, isSend } from './grad
 import { workingGrade } from './warmup';
 import type { AppData, ClimbType, Outcome } from '../types';
 
-interface WatchItem { id: string; kind?: string; type?: string; grade?: string; outcome?: string; attempts?: number; at?: string; target?: string }
+export interface WatchItem { id: string; kind?: string; type?: string; grade?: string; outcome?: string; attempts?: number; at?: string; target?: string }
 interface WatchBridgePlugin {
   pending(): Promise<{ items: WatchItem[] }>;
   ack(o: { ids: string[] }): Promise<void>;

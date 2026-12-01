@@ -72,6 +72,24 @@ export interface GymOverride {
   /** Grade steps to add when comparing this gym with others (e.g. -1 = soft). */
   gradeAdjust?: number;
   gradeNote?: string;
+  /** Wall resets the climber noted, newest last. */
+  resets?: { at: ISODate; wall?: string }[];
+  /** Height of the route walls in metres, for Crew challenges. */
+  wallM?: number;
+}
+
+export interface Goal {
+  id: ID;
+  kind: 'grade' | 'project' | 'sends' | 'weekly';
+  createdAt: ISODate;
+  /** Day (YYYY-MM-DD) to reach it by. */
+  by?: string;
+  doneAt?: ISODate;
+  type?: ClimbType;
+  idx?: number;
+  target?: number;
+  projectId?: ID;
+  name?: string;
 }
 
 export interface Session {
@@ -80,8 +98,26 @@ export interface Session {
   startedAt: ISODate;
   endedAt: ISODate | null;
   notes?: string;
+  plan?: SessionPlan;
+  /** Saved to Apple Health as a workout. */
+  inHealth?: boolean;
   isDemo?: boolean;
 }
+
+export type PlanKind = 'project' | 'hard' | 'volume' | 'easy';
+export interface PlanItem {
+  id: string;
+  /** grade = exactly this grade, upto = this grade or easier, project = tries on one project. */
+  match: 'grade' | 'upto' | 'project';
+  idx: number;
+  count: number;
+  projectId?: ID;
+  warmup?: boolean;
+  /** Counts tries instead of climbs. */
+  tries?: boolean;
+  note?: string;
+}
+export interface SessionPlan { kind: PlanKind; type: ClimbType; base: number; items: PlanItem[] }
 
 export interface Climb {
   id: ID;
@@ -141,6 +177,8 @@ export interface Project {
   startedAt: ISODate;
   status: 'active' | 'sent' | 'abandoned';
   sentAt?: ISODate;
+  /** Shelved because the wall was reset. */
+  resetAt?: ISODate;
   notes?: string;
   attempts: ProjectAttempt[];
   /** File names from versions before 1.5, which didn't keep the files. */
@@ -250,6 +288,7 @@ export interface AppData {
   exercises: Exercise[];
   routines: Routine[];
   training: TrainingSession[];
+  goals?: Goal[];
   settings: Settings;
   activeSessionId: ID | null;
   activeTrainingId: ID | null;

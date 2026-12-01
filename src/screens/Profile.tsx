@@ -15,6 +15,7 @@ import { isNative } from '../lib/native';
 import { squarePhoto } from '../lib/image';
 import { Avatar } from '../components/Avatar';
 import { AboutYou } from '../components/AboutYou';
+import { IphoneExtras } from '../components/IphoneExtras';
 import { WatchStatusCard } from '../components/WatchStatusCard';
 import { ALL_FREE, PLANS, PRO_PREVIEW, ProBadge, endPro, grantPro, manageSubscriptionUrl, usePro } from '../lib/pro';
 
@@ -102,6 +103,7 @@ export function Profile() {
       <InstallCard />
 
       <WatchStatusCard />
+      <IphoneExtras />
       <Card className="flex flex-col gap-3">
         <H2>Your data</H2>
         <p className="m-0 text-sm text-muted">{isNative()

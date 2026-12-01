@@ -4,6 +4,7 @@ import { useCrew } from '../crew/CrewProvider';
 import { CrewAvatar, DemoNote } from '../crew/ui';
 import { SHARE_FIELDS } from '../crew/local';
 import type { CrewProfile } from '../crew/types';
+import { NearbyPicker, useNearby } from '../crew/Nearby';
 import { PostModePicker } from './Crew';
 import { Button, Card, Empty, H1, IconButton, Label, Sheet, Toggle, inputCls } from '../components/ui';
 import { useToast } from '../components/Toast';
@@ -21,6 +22,7 @@ export function CrewSettings() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [findable, setFindable] = useState<boolean | null>(null);
+  const nearby = useNearby();
   const api = crew?.api;
   useEffect(() => { if (api && crew?.status === 'ready') api.discoverable().then(setFindable).catch(() => setFindable(null)); }, [api, crew?.status]);
   useEffect(() => { if (api && crew?.status === 'ready') api.blocked().then(setBlocked).catch(() => undefined); }, [api, crew?.status]);
@@ -90,6 +92,14 @@ export function CrewSettings() {
         </div>
         <p className="m-0 text-xs leading-relaxed text-muted">Always shared with a post: the date, how many climbs and sends. Never shared: notes, body weight, height, climb photos and the rest of your log, which stay on this phone.</p>
       </section>
+
+      {nearby?.supported && (
+        <section className="flex flex-col gap-2">
+          <Label>Crew nearby</Label>
+          <NearbyPicker value={nearby.mode} onChange={nearby.setMode} />
+          <p className="m-0 text-xs leading-relaxed text-muted">Over Bluetooth, only while DYNOMARK is open. Never your location. Blocked climbers never see you.</p>
+        </section>
+      )}
 
       {findable != null && (
         <section className="flex flex-col gap-2">

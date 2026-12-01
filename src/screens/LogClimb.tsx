@@ -4,10 +4,11 @@ import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { Celebration } from '../components/Celebration';
 import { MediaStrip } from '../components/MediaStrip';
+import { PlanCard } from '../components/PlanCard';
 import { GymPicker } from '../components/GymPicker';
 import { useNow } from '../components/Layout';
 import { Button, Chip, Empty, GradeBadge, H1, IconButton, Label, Toggle, cx, inputCls } from '../components/ui';
-import type { Media, Climb, ClimbType, Feel, Outcome, RopeStyle, WallAngle } from '../types';
+import type { Media, Climb, ClimbType, Feel, Outcome, Project, RopeStyle, WallAngle } from '../types';
 import { ANGLES, ANGLE_LABEL, BOULDER_STYLES, HOLD_COLORS, OUTCOMES, ROUTE_HOLDS, colorHex, gradeIndex, gradeLabel, gradeOptions, isFirstTry, isSend, isYds, mapOutcome, outcomeLabel, showGrade, systemName } from '../lib/grades';
 import { deleteClimb, duplicateClimb, finishSession, logClimb, logClimbInto, restoreClimb, updateClimb, type ClimbInput } from '../store/actions';
 import { fmtClock, fmtDayYear, fmtTime, toLocalInput } from '../lib/dates';
@@ -179,6 +180,16 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
   const pickWarmup = (type: ClimbType, grade: string) => {
     setF((x) => ({ ...x, type, ...(type === 'boulder' ? { gB: grade } : { gR: grade }), custom: '', warmup: true, outcome: type === 'boulder' ? 'flash' : 'onsight', attempts: 1, projectId: '' }));
   };
+  const pickPlanned = (type: ClimbType, p: { grade?: string; project?: Project; warmup: boolean }) => {
+    if (p.project) {
+      const pr = p.project, std = gradeIndex(pr.type, pr.grade) != null, best = Math.max(0, ...pr.attempts.map((a) => a.highPoint));
+      setF((x) => ({ ...x, type, projectId: pr.id, warmup: false, highPoint: Math.min(99, best), name: pr.name, outcome: 'project', ...(pr.type === 'boulder' ? { gB: std ? pr.grade : 'Custom' } : { gR: std ? pr.grade : 'Custom' }), ...(std ? {} : { custom: pr.grade }) }));
+      return;
+    }
+    if (p.warmup && p.grade) { pickWarmup(type, p.grade); return; }
+    const g = p.grade!;
+    setF((x) => ({ ...x, type, ...(type === 'boulder' ? { gB: g } : { gR: g }), custom: '', warmup: false, projectId: '', outcome: mapOutcome(x.outcome, type) }));
+  };
   const onlyWarmups = sessionClimbs.every((c) => c.warmup);
 
   const finish = () => {
@@ -215,7 +226,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
         ) : null}
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <form className="flex min-w-0 flex-col gap-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
           {target ? <p className="m-0 text-sm text-muted">{gym?.name ?? 'Gym'}</p> : <GymPicker value={f.gymId} onChange={(id) => set({ gymId: id, projectId: '' })} />}
 
@@ -231,7 +242,8 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
             })}
           </div>
 
-          {!editing && !target && onlyWarmups && <WarmupPlan type={f.type} sessionClimbs={sessionClimbs} onPick={pickWarmup} />}
+          {!editing && !target && <PlanCard type={f.type} gymId={f.gymId} sessionId={active && active.gymId === f.gymId ? active.id : undefined} sessionClimbs={sessionClimbs} onPick={pickPlanned} />}
+          {!editing && !target && onlyWarmups && !session?.plan && <WarmupPlan type={f.type} sessionClimbs={sessionClimbs} onPick={pickWarmup} />}
 
           <div className="flex flex-col gap-2.5">
             <div className="flex items-baseline justify-between"><Label>Grade</Label><span className="text-xs text-muted">{isB ? systemName('boulder') + (systemName('boulder') === 'Font' ? ' (Fontainebleau)' : '') : isYds() ? 'Yosemite Decimal System' : systemName('route')}</span></div>

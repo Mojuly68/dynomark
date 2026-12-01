@@ -61,12 +61,14 @@ export function EntryEditor({ e, ex, prev, onChange, onRemove, onMove, onSetDone
   const timed = ex.kind === 'time' || ex.kind === 'weight_time';
   const hang = isHang(ex);
   const updSet = (i: number, patch: Partial<TrainingSet>) => onChange((x) => ({ ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
+  // Ticking a set left empty means "same as last time".
+  const blank = (s: TrainingSet) => s.weight == null && s.reps == null && s.seconds == null;
   const cols = live ? 'grid-cols-[28px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_44px]' : 'grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_44px]';
   return (
     <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-3.5" aria-label={ex.name}>
       <div className="flex items-start gap-2.5">
         <button type="button" onClick={() => setInfo(true)} aria-label={'How to do ' + ex.name} className="shrink-0"><ExerciseThumb id={ex.id} size={48} /></button>
-        <div className="flex min-w-0 flex-1 flex-col"><h2 className="m-0 text-base font-bold text-route">{ex.name}</h2><span className="text-xs text-muted">{CATEGORY_LABEL[ex.category]} · rest {fmtClock(ex.defaultRest)}{prev ? ' · last: ' + setSummary(prev, ex, unit) : ''}</span></div>
+        <div className="flex min-w-0 flex-1 flex-col"><h2 className="m-0 text-base font-bold text-route">{ex.name}</h2><span className="text-xs text-muted">{CATEGORY_LABEL[ex.category]} · rest {fmtClock(ex.defaultRest)}{prev && !live ? ' · last: ' + setSummary(prev, ex, unit) : ''}</span></div>
         {onMove?.up && <IconButton type="button" label={'Move ' + ex.name + ' up'} className="h-10 w-9 bg-transparent text-muted" onClick={onMove.up}><ArrowUp size={16} aria-hidden="true" /></IconButton>}
         {onMove?.down && <IconButton type="button" label={'Move ' + ex.name + ' down'} className="h-10 w-9 bg-transparent text-muted" onClick={onMove.down}><ArrowDown size={16} aria-hidden="true" /></IconButton>}
         {!onMove && <IconButton type="button" label={'How to do ' + ex.name} className="h-10 w-10 text-muted" onClick={() => setInfo(true)}><Info size={16} aria-hidden="true" /></IconButton>}
@@ -84,7 +86,7 @@ export function EntryEditor({ e, ex, prev, onChange, onRemove, onMove, onSetDone
             <input aria-label={'Set ' + (i + 1) + (hang ? ' added weight, negative for assisted' : ' added weight')} disabled={!weighted} type="number" inputMode={hang ? 'text' : 'decimal'} min={hang ? undefined : 0} value={weighted ? s.weight ?? '' : ''} placeholder={weighted ? '0' : '—'} onChange={(ev) => { const v = ev.target.value; if (v === '' || v === '-') { updSet(i, { weight: undefined }); return; } const n = Number(v); if (Number.isFinite(n)) updSet(i, { weight: hang ? n : Math.max(0, n) }); }} className="h-10 w-full rounded-[10px] border border-line bg-bg text-center font-mono text-base font-bold text-ink disabled:opacity-40" />
             <input aria-label={'Set ' + (i + 1) + (timed ? ' seconds' : ' reps')} type="number" inputMode="numeric" min={0} value={(timed ? s.seconds : s.reps) ?? ''} placeholder="0" onChange={(ev) => updSet(i, timed ? { seconds: ev.target.value === '' ? undefined : Math.max(0, Number(ev.target.value)) } : { reps: ev.target.value === '' ? undefined : Math.max(0, Number(ev.target.value)) })} className="h-10 w-full rounded-[10px] border border-line bg-bg text-center font-mono text-base font-bold text-ink" />
             {live ? (
-              <button type="button" aria-pressed={s.done} aria-label={(s.done ? 'Undo set ' : 'Complete set ') + (i + 1)} onClick={() => { updSet(i, { done: !s.done }); onSetDone?.(!s.done); }} className={cx('flex h-10 w-11 items-center justify-center rounded-[10px]', s.done ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted')}>
+              <button type="button" aria-pressed={s.done} aria-label={(s.done ? 'Undo set ' : 'Complete set ') + (i + 1)} onClick={() => { updSet(i, { ...(!s.done && blank(s) && ps ? { weight: ps.weight, reps: ps.reps, seconds: ps.seconds } : {}), done: !s.done }); onSetDone?.(!s.done); }} className={cx('flex h-10 w-11 items-center justify-center rounded-[10px]', s.done ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted')}>
                 <Check size={18} strokeWidth={3} aria-hidden="true" />
               </button>
             ) : (
@@ -96,7 +98,7 @@ export function EntryEditor({ e, ex, prev, onChange, onRemove, onMove, onSetDone
       {hang && (
         <p className="m-0 font-mono text-xs text-muted">{bw == null
           ? 'Add your weight in Profile to see % body weight. Negative weight = pulley or band.'
-          : '% body weight: ' + e.sets.map((s) => Math.round(pctBodyWeight(bw, toKg(s.weight ?? 0, unit))) + '%').join(' · ')}</p>
+          : '% body weight: ' + e.sets.map((s) => (blank(s) ? '–' : Math.round(pctBodyWeight(bw, toKg(s.weight ?? 0, unit))) + '%')).join(' · ')}</p>
       )}
       <div className="flex gap-2">
         <Button type="button" size="sm" variant="secondary" className="flex-1" onClick={() => onChange((x) => ({ ...x, sets: [...x.sets, { ...(x.sets.at(-1) ?? {}), done: live ? false : !!x.sets.at(-1)?.done }] }))}>+ Add set</Button>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Search, Share2, X } from 'lucide-react';
 import qrcode from 'qrcode-generator';
 import { useCrew } from '../crew/CrewProvider';
+import { NearbySection } from '../crew/Nearby';
 import { CrewAvatar, DemoNote, displayName } from '../crew/ui';
 import type { Person, Suggestion } from '../crew/types';
 import { Button, Empty, H1, IconButton, Label, cx } from '../components/ui';
@@ -98,6 +99,8 @@ export function CrewAdd({ prefill }: { prefill?: string | null }) {
         </div>
         <Button variant="primary" onClick={share}><Share2 size={18} aria-hidden="true" />Share invite link</Button>
       </section>
+
+      <NearbySection onChanged={() => void loadPeople()} />
 
       <section className="flex flex-col gap-2">
         <label htmlFor="crew-search"><Label>Find by username</Label></label>

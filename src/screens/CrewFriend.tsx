@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Flag, MoreHorizontal, Trophy } from 'lucide-react';
 import { useCrew } from '../crew/CrewProvider';
+import { BlockReasons } from '../crew/BlockReasons';
 import { Accomplishments, CrewAvatar, DemoNote, PostCard, displayName, postAccomplishments } from '../crew/ui';
 import { fmtMinutes } from '../crew/local';
 import { fmtDayYear } from '../lib/dates';
@@ -17,8 +18,6 @@ type Range = '30d' | '3m' | '1y' | 'all';
 const DAYS: Record<Range, number> = { '30d': 30, '3m': 91, '1y': 365, all: 100000 };
 
 interface Side { sessions: number; minutes: number; sends: number; top: number | null; flashRate: number | null; aps: number | null }
-
-const REASONS = ['Offensive username', 'Offensive photo', 'Harassment or bullying', 'Spam or fake account', 'Something else'];
 
 export function CrewFriend({ id }: { id: string }) {
   const crew = useCrew();
@@ -191,11 +190,7 @@ export function CrewFriend({ id }: { id: string }) {
         <p className="m-0 text-xs text-muted">Removing or blocking doesn't notify {name}.</p>
       </Sheet>
       <Sheet open={reporting} onClose={() => { setReporting(false); setMenu(false); }} title={'Block @' + person.username}>
-        <p className="m-0 text-sm text-muted">Blocking ends the friendship, and you stop seeing each other in search. Tell us why (optional):</p>
-        {REASONS.map((r) => (
-          <Button key={r} variant="ghost" className="justify-start" onClick={async () => { await api.block(person.id); await api.report(person.id, r).catch(() => undefined); done('@' + person.username + ' is blocked and reported'); }}>{r}</Button>
-        ))}
-        <Button variant="danger" onClick={async () => { await api.block(person.id); done('@' + person.username + ' is blocked'); }}>Block without reporting</Button>
+        <BlockReasons person={person} intro="Blocking ends the friendship, and you stop seeing each other in search. Tell us why (optional):" onDone={done} />
       </Sheet>
     </div>
   );

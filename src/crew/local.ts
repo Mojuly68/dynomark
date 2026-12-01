@@ -7,6 +7,8 @@ import type { PostData } from './types';
 const KEY = 'dynomark.crew';
 
 export type PostMode = 'ask' | 'auto' | 'never';
+/** Who sees this climber close by, over Bluetooth. Off until chosen. */
+export type NearbyMode = 'off' | 'crew' | 'all';
 export type ShareField = 'gym' | 'duration' | 'grades' | 'attempts' | 'projects' | 'records';
 export const SHARE_FIELDS: { id: ShareField; label: string; note: string }[] = [
   { id: 'gym', label: 'Gym', note: 'Where the session was' },
@@ -30,6 +32,7 @@ export interface CrewLocal {
   dismissed: string[];
   /** Friends whose project sends should be highlighted. */
   watch: string[];
+  nearby: NearbyMode;
   onboarded: boolean;
 }
 
@@ -41,6 +44,7 @@ const DEFAULTS: CrewLocal = {
   muted: [],
   dismissed: [],
   watch: [],
+  nearby: 'off',
   onboarded: false,
 };
 

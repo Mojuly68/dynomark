@@ -8,7 +8,7 @@ import { ChartTip } from '../components/charts';
 import { Button, Card, DemoBadge, Empty, H1, H2, IconButton, Segmented, Sheet, cx, inputCls } from '../components/ui';
 import { EntryEditor, ExerciseInfoSheet, ExercisePicker, setSummary } from '../components/WorkoutParts';
 import { ExerciseThumb } from '../components/ExerciseArt';
-import { deleteRoutine, deleteTraining, discardTraining, finishTraining, replaceTraining, saveRoutine, startTraining, uid, updateRoutine, updateTraining } from '../store/actions';
+import { blankSets, deleteRoutine, deleteTraining, discardTraining, finishTraining, replaceTraining, saveRoutine, startTraining, uid, updateRoutine, updateTraining } from '../store/actions';
 import { climbingWeekly, pearson, trainingWeekly } from '../lib/stats';
 import { fmtClock, fmtDay, fmtDayYear, fmtDuration, toLocalInput } from '../lib/dates';
 import { gradeLabel } from '../lib/grades';
@@ -224,7 +224,7 @@ function Workout({ t }: { t: TrainingSession }) {
   const updEntry = (eid: string, fn: (e: TrainingEntry) => TrainingEntry) => upd((x) => ({ ...x, entries: x.entries.map((e) => (e.id === eid ? fn(e) : e)) }));
   const addEntry = (ex: Exercise) => {
     const prev = prevFor(ex.id);
-    upd((x) => ({ ...x, entries: [...x.entries, { id: uid('te'), exerciseId: ex.id, sets: prev ? prev.sets.map((s) => ({ ...s, done: false })) : [{ done: false }, { done: false }, { done: false }] }] }));
+    upd((x) => ({ ...x, entries: [...x.entries, { id: uid('te'), exerciseId: ex.id, sets: blankSets(prev) }] }));
   };
   const doneSets = t.entries.reduce((s, e) => s + e.sets.filter((x) => x.done).length, 0);
   const allSets = t.entries.reduce((s, e) => s + e.sets.length, 0);
