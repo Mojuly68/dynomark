@@ -1,6 +1,7 @@
 // Crew nearby, over Bluetooth, while the app is open. The phone sends out a random code from the server and listens for
 // other codes; the server says who they are. No names or accounts over the air, and no location.
-// iPhone: ios/App/App/Nearby.swift. A phone without the plugin (Android for now) and browsers can't do this.
+// iPhone: ios/App/App/Nearby.swift. Android 12 and later: NearbyPlugin.java, same service id, so the two find each other.
+// A phone without the plugin (older Android) and browsers can't do this.
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
 export type RadioState = 'on' | 'off' | 'denied' | 'unsupported';
