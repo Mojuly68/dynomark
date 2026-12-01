@@ -45,6 +45,8 @@ class Geo:
             if cc == '-99': continue
             self.names[cc] = {'United States of America': 'United States'}.get(p['NAME_EN'], p['NAME_EN'])
             self.countries += [(cc, None, b, r) for b, r in self.polys(f)]
+        # Territories share a code with their country, and the last one read won: fix the two that went wrong.
+        self.names.update({'AU': 'Australia', 'CN': 'China'})
         self.admin = []
         for f in load('ne_10m_admin_1_states_provinces'):
             p = f['properties']; cc = p['iso_a2']
