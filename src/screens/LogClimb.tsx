@@ -198,11 +198,15 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
     if (r.sessionId) navigate('/session/' + r.sessionId); else { toast('Session closed. No climbs were logged, so nothing was saved.'); navigate('/'); }
   };
 
-  // Bring the chosen grade into view in the sideways list.
+  // Bring the chosen grade into view in the sideways list, only when it's off screen (a warm-up step, a plan, a type switch).
+  // A grade tapped in the row is already in view: moving the row then would slide it out from under the finger.
   const gradeRow = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const row = gradeRow.current, on = row?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (row && on) row.scrollTo({ left: on.offsetLeft - row.offsetLeft - row.clientWidth / 2 + on.offsetWidth / 2 });
+    if (!row || !on) return;
+    const left = on.offsetLeft - row.offsetLeft, pad = 2;
+    if (left - pad >= row.scrollLeft && left + on.offsetWidth + pad <= row.scrollLeft + row.clientWidth) return;
+    row.scrollTo({ left: left - row.clientWidth / 2 + on.offsetWidth / 2 });
   }, [f.type, grade]);
 
   const outcomes = OUTCOMES[f.type];
@@ -249,7 +253,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
             <div className="flex items-baseline justify-between"><Label>Grade</Label><span className="text-xs text-muted">{isB ? systemName('boulder') + (systemName('boulder') === 'Font' ? ' (Fontainebleau)' : '') : isYds() ? 'Yosemite Decimal System' : systemName('route')}</span></div>
             <div ref={gradeRow} role="group" aria-label="Grade" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 lg:mx-0 lg:flex-wrap lg:px-0">
               {grades.map((g) => (
-                <button key={g.value} type="button" aria-pressed={(!isCustom && g.label === gradeShown) || g.value === grade} onClick={() => set(isB ? { gB: g.value } : { gR: g.value })} className={cx('h-[52px] shrink-0 rounded-[14px] border px-2.5 font-mono text-[15px] font-bold transition-colors', g.value === 'Custom' ? 'min-w-[84px]' : isB ? 'min-w-14' : 'min-w-[66px]', sel((!isCustom && g.label === gradeShown) || g.value === grade))}>{g.label}</button>
+                <button key={g.value} type="button" aria-pressed={(!isCustom && g.label === gradeShown) || g.value === grade} onClick={() => set(isB ? { gB: g.value } : { gR: g.value })} className={cx('h-[52px] shrink-0 rounded-[14px] border px-2.5 font-mono text-[15px] font-bold', g.value === 'Custom' ? 'min-w-[84px]' : isB ? 'min-w-14' : 'min-w-[66px]', sel((!isCustom && g.label === gradeShown) || g.value === grade))}>{g.label}</button>
               ))}
             </div>
             {isCustom && (
