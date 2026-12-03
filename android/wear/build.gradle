@@ -28,8 +28,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Wear OS builds share the app's version codes with the phone build on Google Play,
         // so they live in their own range: 1,000,000 + the phone versionCode they ship with.
-        versionCode 1000007
-        versionName "1.4"
+        versionCode 1000010
+        versionName "1.6"
     }
     buildTypes {
         release {
