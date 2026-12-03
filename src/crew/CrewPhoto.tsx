@@ -7,22 +7,26 @@ import { useToast } from '../components/Toast';
 import { useStore } from '../store/Store';
 import { shrinkPhoto, squarePhoto } from '../lib/image';
 
-/** Adds, changes or removes the Crew photo. A profile photo is never shared by itself: the climber chooses here. */
+/**
+ * Adds, changes or removes the Crew photo, and keeps it the same as the profile photo.
+ * A profile photo is only shared once the climber has chosen a Crew photo (or taps "Use in Crew too"); after that, changing
+ * one changes both.
+ */
 export function useCrewPhoto() {
   const crew = useCrew();
   const toast = useToast();
-  const { data } = useStore();
+  const { data, update } = useStore();
   const [busy, setBusy] = useState(false);
   const id = crew?.me?.id;
   const photo = id ? crew?.photos?.[id] : undefined;
-  const put = async (make: () => Promise<string | null>) => {
+  const put = async (make: () => Promise<string | null>, said?: string) => {
     if (!crew?.api) return false;
     setBusy(true);
     try {
       const p = await make();
       await crew.api.setPhoto(p);
       await crew.loadPhotos();
-      toast(p ? 'Your crew can see your photo' : 'Photo removed');
+      toast(said ?? (p ? 'Your crew can see your photo' : 'Photo removed'));
       return true;
     } catch (e) {
       const m = e instanceof Error ? e.message : '';
@@ -34,8 +38,21 @@ export function useCrewPhoto() {
     /** False while unknown, or when the server doesn't offer photos. */
     offered: !!crew?.photos && !!crew?.me, photo, busy, profilePhoto: data.user.photo,
     useProfile: () => put(() => shrinkPhoto(data.user.photo!)),
-    useFile: (f: File) => put(async () => shrinkPhoto(await squarePhoto(f))),
+    // A photo picked here becomes the profile photo too.
+    useFile: (f: File) => put(async () => { const sq = await squarePhoto(f); update((d) => ({ ...d, user: { ...d.user, photo: sq } })); return shrinkPhoto(sq); }),
     remove: () => put(async () => null),
+    /** After the profile photo changed in Profile. */
+    profileChanged: (sq: string | null) => {
+      const ready = !!crew?.photos && !!crew?.me;
+      if (!ready) { toast(sq ? 'Photo updated' : 'Photo removed'); return; }
+      if (photo) {
+        if (sq) void put(() => shrinkPhoto(sq), 'Photo updated here and in Crew');
+        else toast('Photo removed', { label: 'Remove from Crew too', onClick: () => void put(async () => null) });
+        return;
+      }
+      if (sq) toast('Photo updated', { label: 'Use in Crew too', onClick: () => void put(() => shrinkPhoto(sq)) });
+      else toast('Photo removed');
+    },
   };
 }
 
@@ -47,7 +64,7 @@ export function CrewPhotoButtons({ onDone }: { onDone?: () => void }) {
       {cp.profilePhoto && !cp.photo && <Button variant="primary" disabled={cp.busy} onClick={() => void run(cp.useProfile())}>{cp.busy ? 'Saving…' : 'Use my profile photo'}</Button>}
       <label className="relative inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line bg-surface-2 px-4 text-[15px] font-semibold"><Camera size={18} aria-hidden="true" />{cp.photo ? 'Change photo' : 'Choose a photo'}<input type="file" accept="image/*" className="sr-only-input" disabled={cp.busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void run(cp.useFile(f)); }} /></label>
       {cp.photo && <Button variant="danger" disabled={cp.busy} onClick={() => void run(cp.remove())}>Remove photo</Button>}
-      <p className="m-0 text-xs leading-snug text-muted">Only your accepted friends see it. Without one they see your initials. Your profile photo stays on this phone unless you share it here.</p>
+      <p className="m-0 text-xs leading-snug text-muted">Only your accepted friends see it. Without one they see your initials. Choosing one here also sets your profile photo, and a new profile photo then updates this one.</p>
     </div>
   );
 }
