@@ -64,6 +64,8 @@ export interface Gym {
   verified?: string;
   /** Where the listing comes from. */
   listed?: 'operator' | 'osm';
+  /** An outdoor crag or area the climber added, not a gym. */
+  outdoor?: boolean;
 }
 
 /** The climber's own corrections and notes for a gym. */

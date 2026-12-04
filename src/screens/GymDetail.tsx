@@ -71,7 +71,7 @@ export function GymDetail({ id }: { id: string }) {
       <header className="flex items-start gap-3">
         <IconButton label="Back to gyms" onClick={() => navigate('/gyms')}><ArrowLeft size={20} aria-hidden="true" /></IconButton>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[13px] text-muted">{[g.brand === 'Custom' ? 'Added by you' : g.brand === 'Independent' ? '' : g.brand, placeLine({ ...g, country: g.country ?? 'US' }, 'US')].filter(Boolean).join(' · ')}</span>
+          <span className="text-[13px] text-muted">{[g.outdoor ? 'Outdoors, added by you' : g.brand === 'Custom' ? 'Added by you' : g.brand === 'Independent' ? '' : g.brand, placeLine({ ...g, country: g.country ?? 'US' }, 'US')].filter(Boolean).join(' · ')}</span>
           <h1 className="m-0 font-display text-[28px] font-extrabold leading-tight tracking-tight">{g.name}</h1>
         </div>
         <IconButton label={isFav ? 'Remove from My Gyms' : 'Add to My Gyms'} aria-pressed={isFav} onClick={() => update((d) => toggleFavorite(d, id))}>
@@ -80,7 +80,7 @@ export function GymDetail({ id }: { id: string }) {
       </header>
 
       <div className="flex flex-wrap gap-2">
-        <Button variant={current ? 'secondary' : 'primary'} disabled={current} onClick={() => { update((d) => setCurrentGym(d, id)); toast('Climbing at ' + g.name); }}><MapPin size={18} aria-hidden="true" />{current ? 'Current gym' : 'Set as current gym'}</Button>
+        <Button variant={current ? 'secondary' : 'primary'} disabled={current} onClick={() => { update((d) => setCurrentGym(d, id)); toast('Climbing at ' + g.name); }}><MapPin size={18} aria-hidden="true" />{g.outdoor ? (current ? 'Climbing here' : 'Climbing here now') : current ? 'Current gym' : 'Set as current gym'}</Button>
         <Button variant="ghost" onClick={() => { update((d) => setDefaultGym(d, data.settings.defaultGymId === id ? undefined : id)); toast(data.settings.defaultGymId === id ? 'No default gym now' : g.name + ' is your default gym'); }}><House size={18} aria-hidden="true" className={data.settings.defaultGymId === id ? 'text-route' : ''} />{data.settings.defaultGymId === id ? 'Default gym' : 'Make default'}</Button>
         {(g.address || g.lat != null) && <a href={directions(g)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line px-4 text-[15px] font-semibold text-ink no-underline"><Navigation size={18} aria-hidden="true" />Directions</a>}
         <Button variant="ghost" onClick={() => navigate('/compare?a=' + id)}>Compare</Button>
@@ -92,7 +92,7 @@ export function GymDetail({ id }: { id: string }) {
           {g.description && <p className="m-0 text-sm">{g.description}</p>}
           <dl className="m-0 grid grid-cols-[90px_minmax(0,1fr)] gap-x-3 gap-y-2 text-sm [overflow-wrap:anywhere]">
             <dt className="text-muted">Address</dt><dd className="m-0">{[g.address, g.postal && !g.address?.includes(g.postal) ? g.postal : '', !g.city || g.near || g.address?.includes(g.city) ? '' : g.city, g.country ? countryName(g.country) : ''].filter(Boolean).join(', ') || <span className="text-muted">Not listed</span>}</dd>
-            <dt className="text-muted">Listing</dt><dd className="m-0">{g.custom ? 'Added by you, not confirmed' : g.listed === 'osm' ? 'From OpenStreetMap, not confirmed yet' : 'On the operator’s website' + (g.verified ? ', ' + fmtDayYear(g.verified + 'T12:00:00') : '')}{!g.custom && g.listed !== 'osm' && <BadgeCheck size={15} className="ml-1 inline align-[-2px] text-route" aria-hidden="true" />}{g.approx ? '. Map position is the town’s.' : ''}</dd>
+            <dt className="text-muted">Listing</dt><dd className="m-0">{g.outdoor ? 'Outdoors, added by you. Only on this phone.' : g.custom ? 'Added by you, not confirmed' : g.listed === 'osm' ? 'From OpenStreetMap, not confirmed yet' : 'On the operator’s website' + (g.verified ? ', ' + fmtDayYear(g.verified + 'T12:00:00') : '')}{!g.custom && g.listed !== 'osm' && <BadgeCheck size={15} className="ml-1 inline align-[-2px] text-route" aria-hidden="true" />}{g.approx ? '. Map position is the town’s.' : ''}</dd>
             <dt className="text-muted">Website</dt><dd className="m-0">{g.website ? <a href={g.website} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-route">{g.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}<ExternalLink size={13} aria-hidden="true" /></a> : '—'}</dd>
             <dt className="text-muted">Climbing</dt>
             <dd className="m-0 flex flex-wrap gap-1">
@@ -102,7 +102,7 @@ export function GymDetail({ id }: { id: string }) {
             {(g.facilities?.length ?? 0) > 0 && (<><dt className="text-muted">Facilities</dt><dd className="m-0">{g.facilities!.map((x) => FACILITY[x] ?? x).join(' · ')}</dd></>)}
             {g.amenities.length > 0 && (<><dt className="text-muted">Amenities</dt><dd className="m-0 text-muted">{g.amenities.join(' · ')}</dd></>)}
           </dl>
-          {g.custom && editing && all.sessions.length === 0 && <Button size="sm" variant="danger" onClick={() => { update((d) => deleteCustomGym(d, id)); toast('Deleted ' + g.name); navigate('/gyms'); }}><Trash2 size={15} aria-hidden="true" />Delete this gym</Button>}
+          {g.custom && editing && all.sessions.length === 0 && <Button size="sm" variant="danger" onClick={() => { update((d) => deleteCustomGym(d, id)); toast('Deleted ' + g.name); navigate('/gyms'); }}><Trash2 size={15} aria-hidden="true" />{g.outdoor ? 'Delete this place' : 'Delete this gym'}</Button>}
           {editing && (
             <div className="anim-fade flex flex-col gap-3 rounded-2xl border border-line bg-bg p-3.5">
               <span className="text-[13px] text-muted">What can you climb here? Your edits stay on your account and override the listing.</span>

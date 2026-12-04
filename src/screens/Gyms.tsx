@@ -13,7 +13,7 @@ export function Gyms() {
   const { data, update, gymById } = useStore();
   const toast = useToast();
   const dir = useDirectory();
-  const [adding, setAdding] = useState<string | null>(null);
+  const [adding, setAdding] = useState<{ name: string; outdoor: boolean } | null>(null);
   const cur = gymById(data.settings.currentGymId);
   const mine = data.settings.favorites.map((id) => gymById(id)).filter((g) => !!g);
   const def = data.settings.defaultGymId;
@@ -22,7 +22,7 @@ export function Gyms() {
     <div className="flex flex-col gap-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <H1 sub={dir ? dir.gyms.length.toLocaleString() + ' gyms in ' + dir.countries.length + ' countries' : 'Worldwide gym list'}>Gyms</H1>
-        <Button variant="secondary" onClick={() => setAdding('')}><Plus size={18} aria-hidden="true" />Add gym</Button>
+        <Button variant="secondary" onClick={() => setAdding({ name: '', outdoor: false })}><Plus size={18} aria-hidden="true" />Add gym</Button>
       </header>
 
       {cur && (
@@ -44,8 +44,8 @@ export function Gyms() {
           </div>
         </Card>
       )}
-      <GymFinder value={cur?.id} onPick={(id) => navigate('/gyms/' + id)} onAdd={(n) => setAdding(n)} />
-      <AddGym open={adding != null} name={adding ?? ''} onClose={() => setAdding(null)} onDone={(id) => { setAdding(null); navigate('/gyms/' + id); }} />
+      <GymFinder value={cur?.id} onPick={(id) => navigate('/gyms/' + id)} onAdd={(n, o) => setAdding({ name: n, outdoor: !!o })} />
+      <AddGym open={adding != null} name={adding?.name ?? ''} outdoor={adding?.outdoor} onClose={() => setAdding(null)} onDone={(id) => { setAdding(null); navigate('/gyms/' + id); }} />
     </div>
   );
 }
