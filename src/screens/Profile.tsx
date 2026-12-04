@@ -14,6 +14,7 @@ import { useInstall } from '../lib/pwa';
 import { isNative } from '../lib/native';
 import { squarePhoto } from '../lib/image';
 import { Avatar } from '../components/Avatar';
+import { useCrewPhoto } from '../crew/CrewPhoto';
 import { AboutYou } from '../components/AboutYou';
 import { IphoneExtras } from '../components/IphoneExtras';
 import { WatchStatusCard } from '../components/WatchStatusCard';
@@ -22,6 +23,7 @@ import { ALL_FREE, PLANS, PRO_PREVIEW, ProBadge, endPro, grantPro, manageSubscri
 export function Profile() {
   const { data, update, replace, gyms } = useStore();
   const toast = useToast();
+  const crewPhoto = useCrewPhoto();
   const [name, setName] = useState(data.user.name);
   const [confirm, setConfirm] = useState<'fresh' | 'demo' | null>(null);
   const t = totals(data.climbs, data.sessions.length);
@@ -35,7 +37,7 @@ export function Profile() {
     try {
       const photo = await squarePhoto(file);
       update((d) => ({ ...d, user: { ...d.user, photo } }));
-      toast('Photo updated');
+      crewPhoto.profileChanged(photo);
     } catch {
       toast('Couldn’t read that image. Try a JPEG or PNG.');
     }
@@ -61,7 +63,7 @@ export function Profile() {
                 <span className="sr-only">{data.user.photo ? 'Change profile photo' : 'Upload profile photo'}</span>
                 <input type="file" accept="image/*" className="sr-only-input" onChange={pickPhoto} />
               </label>
-              {data.user.photo && <button type="button" className="text-xs font-semibold text-muted hover:text-ink" onClick={() => { update((d) => ({ ...d, user: { ...d.user, photo: undefined } })); toast('Photo removed'); }}>Remove</button>}
+              {data.user.photo && <button type="button" className="text-xs font-semibold text-muted hover:text-ink" onClick={() => { update((d) => ({ ...d, user: { ...d.user, photo: undefined } })); crewPhoto.profileChanged(null); }}>Remove</button>}
             </div>
             <label className="flex flex-1 flex-col gap-1.5 text-[13px] text-muted">Display name
               <input className={inputCls} value={name} maxLength={40} placeholder="Enter name" autoComplete="given-name" onChange={(e) => setName(e.target.value)} onBlur={() => update((d) => ({ ...d, user: { ...d.user, name: name.trim() } }))} />

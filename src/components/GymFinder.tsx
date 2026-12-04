@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { BadgeCheck, Check, ChevronLeft, ChevronRight, LocateFixed, Map as MapIcon, Search, Star, X } from 'lucide-react';
+import { BadgeCheck, Check, ChevronLeft, ChevronRight, LocateFixed, Map as MapIcon, Mountain, Search, Star, X } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from './Toast';
 import { Button, Chip, Empty, cx, inputCls } from './ui';
@@ -15,7 +15,7 @@ type Tab = 'mine' | 'near' | 'browse' | 'map';
 const PAGE = 30;
 
 /** A saved or own gym in the shape the lists use. */
-const fromGym = (g: Gym): DirGym => ({ id: g.id, name: g.name, cc: g.country ?? 'US', regionCode: g.state ?? '', region: g.region ?? '', city: g.city, near: !!g.near, operator: g.brand === 'Custom' || g.brand === 'Independent' ? '' : g.brand, lat: g.lat ?? null, lng: g.lng ?? null, approx: !!g.approx, types: g.disciplines ?? [], verified: g.listed === 'operator' || !!g.verified || (!g.custom && !g.listed), training: !!g.facilities?.length, custom: g.custom, key: normText([g.name, g.brand, g.city, g.region ?? g.state ?? ''].join(' ')) });
+const fromGym = (g: Gym): DirGym => ({ id: g.id, name: g.name, cc: g.country ?? 'US', regionCode: g.state ?? '', region: g.region ?? '', city: g.city, near: !!g.near, operator: g.brand === 'Custom' || g.brand === 'Independent' ? '' : g.brand, lat: g.lat ?? null, lng: g.lng ?? null, approx: !!g.approx, types: g.disciplines ?? [], verified: g.listed === 'operator' || !!g.verified || (!g.custom && !g.listed), training: !!g.facilities?.length, custom: g.custom, outdoor: g.outdoor, key: normText([g.name, g.brand, g.city, g.region ?? g.state ?? ''].join(' ')) });
 
 /** What gets stored when a directory gym is chosen: the directory's facts plus anything the app already knew. */
 export function snapshot(g: DirGym, x: Parameters<typeof toGym>[1], known?: Gym): Gym {
@@ -38,7 +38,7 @@ export function useChooseGym() {
 }
 
 /** Search, My Gyms, Nearby, Browse and Map over the worldwide directory. */
-export function GymFinder({ value, onPick, onAdd, startTab }: { value?: ID | null; onPick: (id: ID) => void; onAdd?: (name: string) => void; startTab?: Tab }) {
+export function GymFinder({ value, onPick, onAdd, startTab }: { value?: ID | null; onPick: (id: ID) => void; onAdd?: (name: string, outdoor?: boolean) => void; startTab?: Tab }) {
   const { data, gyms, gymById, update } = useStore();
   const toast = useToast();
   const dir = useDirectory();
@@ -46,7 +46,7 @@ export function GymFinder({ value, onPick, onAdd, startTab }: { value?: ID | nul
   const fav = useMemo(() => new Set(data.settings.favorites), [data.settings.favorites]);
   const cur = gymById(data.settings.currentGymId);
   const homeCc = cur ? cur.country ?? 'US' : undefined;
-  const [tab, setTab] = useState<Tab>(startTab ?? (fav.size || data.sessions.length ? 'mine' : 'browse'));
+  const [tab, setTab] = useState<Tab>(startTab ?? (fav.size || data.sessions.length || data.customGyms.length ? 'mine' : 'browse'));
   const [q, setQ] = useState('');
   const [filters, setFilters] = useState<Set<GymFilter>>(new Set());
   const [shown, setShown] = useState(PAGE);
@@ -98,8 +98,8 @@ export function GymFinder({ value, onPick, onAdd, startTab }: { value?: ID | nul
       <li key={g.id} className={cx('flex items-center gap-1 rounded-2xl border', g.id === value ? 'border-accent/60 bg-accent/10' : 'border-line bg-bg')}>
         <button type="button" onClick={() => void choose(g, dir, onPick)} className="flex min-h-15 min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left">
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="flex items-center gap-1.5"><b className="min-w-0 text-[15px] leading-snug">{g.name}</b>{g.verified && <BadgeCheck size={15} className="shrink-0 text-route" aria-label="Confirmed on the gym's website" />}</span>
-            <span className="text-xs text-muted">{[placeLine(g, homeCc), g.operator && !g.name.toLowerCase().includes(g.operator.toLowerCase()) ? g.operator : '', g.custom ? 'Added by you' : ''].filter(Boolean).join(' · ')}</span>
+            <span className="flex items-center gap-1.5">{g.outdoor && <Mountain size={15} className="shrink-0 text-route" aria-hidden="true" />}<b className="min-w-0 text-[15px] leading-snug">{g.name}</b>{g.verified && <BadgeCheck size={15} className="shrink-0 text-route" aria-label="Confirmed on the gym's website" />}</span>
+            <span className="text-xs text-muted">{[placeLine(g, homeCc), g.operator && !g.name.toLowerCase().includes(g.operator.toLowerCase()) ? g.operator : '', g.custom ? (g.outdoor ? 'Outdoors, added by you' : 'Added by you') : ''].filter(Boolean).join(' · ')}</span>
             {(g.types.length > 0 || dist != null || n) && <span className="text-xs text-muted">{[dist != null ? fmtDistance(dist, data.settings.units, g.approx) : '', g.types.map((t) => DISCIPLINE_LABEL[t] ?? t).join(', '), n ? n + (n === 1 ? ' visit' : ' visits') : ''].filter(Boolean).join(' · ')}</span>}
           </span>
           {g.id === value && <Check size={18} className="shrink-0 text-route" aria-label="Selected" />}
@@ -124,7 +124,12 @@ export function GymFinder({ value, onPick, onAdd, startTab }: { value?: ID | nul
       </>
     );
   };
-  const addRow = onAdd && <button type="button" onClick={() => onAdd(term)} className="min-h-12 rounded-2xl border border-dashed border-line px-4 py-2.5 text-sm font-semibold text-route">Can’t find your gym? Add it</button>;
+  const addRow = onAdd && (
+    <div className="flex flex-col gap-2">
+      <button type="button" onClick={() => onAdd(term)} className="min-h-12 rounded-2xl border border-dashed border-line px-4 py-2.5 text-sm font-semibold text-route">Can’t find your gym? Add it</button>
+      <button type="button" onClick={() => onAdd(term, true)} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-dashed border-line px-4 py-2.5 text-sm font-semibold text-route"><Mountain size={17} aria-hidden="true" />Climbing outside? Add a crag</button>
+    </div>
+  );
   const tabs: [Tab, string][] = [['mine', 'My Gyms'], ['near', 'Nearby'], ['browse', 'Browse'], ['map', 'Map']];
   const showFilters = !!term || tab !== 'mine';
 

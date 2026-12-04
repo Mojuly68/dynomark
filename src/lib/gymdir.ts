@@ -32,6 +32,8 @@ export interface DirGym {
   aka?: string[];
   /** Added by the climber on this device. */
   custom?: boolean;
+  /** An outdoor crag or area the climber added. */
+  outdoor?: boolean;
   /** Lower-case, accent-free text for search. */
   key: string;
 }
@@ -150,7 +152,8 @@ export const countryName = (cc: string) => { try { return names?.of(cc) ?? cc; }
 export function placeLine(g: { city: string; near?: boolean; state?: string; regionCode?: string; region?: string; cc?: string; country?: string }, homeCc?: string) {
   const cc = g.cc ?? g.country ?? '';
   const st = g.regionCode ?? g.state ?? '';
-  return [(g.near && g.city ? 'Near ' : '') + (g.city || g.region || ''), st, cc && cc !== homeCc ? countryName(cc) : ''].filter(Boolean).join(', ');
+  const first = (g.near && g.city ? 'Near ' : '') + (g.city || g.region || '');
+  return [first, st !== first ? st : '', cc && cc !== homeCc ? countryName(cc) : ''].filter(Boolean).join(', ');
 }
 
 export type GymFilter = 'bouldering' | 'rope' | 'lead' | 'top-rope' | 'training';
