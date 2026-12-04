@@ -46,6 +46,8 @@ func outcomes(for kind: ClimbKind) -> [OutcomeChoice] {
 /// What the iPhone tells the watch (JSON from the web app, see src/lib/watch.ts).
 struct PhoneContext: Codable {
     var gym: String?
+    /// The gym is an outdoor crag or area the climber added (1.6.2).
+    var outdoor: Bool?
     var hasGym: Bool
     var units: String
     var bodyWeight: Double?
@@ -150,6 +152,7 @@ final class WatchModel: NSObject, ObservableObject, WCSessionDelegate {
     }
     var canLog: Bool { context?.hasGym ?? true }
     var gymName: String? { context?.gym }
+    var outdoor: Bool { context?.outdoor ?? false }
 
     // MARK: actions
 
