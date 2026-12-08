@@ -6,6 +6,7 @@ import { useRoute } from './lib/router';
 import { hideLaunch } from './lib/pwa';
 import { ALL_FREE, UpsellProvider, useProSync } from './lib/pro';
 import { CREW_ON, CrewProvider } from './crew/CrewProvider';
+import { PARTNERS_ON } from './partners/api';
 import { NearbyProvider } from './crew/Nearby';
 import { useWatchSync } from './lib/watch';
 import { useAutoBackup } from './lib/autoBackup';
@@ -34,6 +35,10 @@ const CrewFriend = lazy(() => import('./screens/CrewFriend').then((m) => ({ defa
 const Backup = lazy(() => import('./screens/Backup').then((m) => ({ default: m.Backup })));
 const Import = lazy(() => import('./screens/Import').then((m) => ({ default: m.Import })));
 const CrewSettings = lazy(() => import('./screens/CrewSettings').then((m) => ({ default: m.CrewSettings })));
+const PartnerFind = lazy(() => import('./screens/PartnerFind').then((m) => ({ default: m.PartnerFind })));
+const PartnerMe = lazy(() => import('./screens/PartnerMe').then((m) => ({ default: m.PartnerMe })));
+const PartnerDetail = lazy(() => import('./screens/PartnerDetail').then((m) => ({ default: m.PartnerDetail })));
+const PartnerSessions = lazy(() => import('./screens/PartnerSessions').then((m) => ({ default: m.PartnerSessions })));
 
 function Loading() {
   return <div role="status" aria-label="Loading" className="flex min-h-[50dvh] items-center justify-center"><span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-route" aria-hidden="true" /></div>;
@@ -96,6 +101,10 @@ function Screens() {
     if (b === 'add') el = <CrewAdd prefill={query.get('u')} />;
     else if (b === 'u' && path[2]) el = <CrewFriend id={path[2]} key={path[2]} />;
     else if (b === 'settings') el = <CrewSettings />;
+    else if (PARTNERS_ON && b === 'find') el = <PartnerFind />;
+    else if (PARTNERS_ON && b === 'me') el = <PartnerMe />;
+    else if (PARTNERS_ON && b === 'p' && path[2]) el = <PartnerDetail id={path[2]} key={path[2]} />;
+    else if (PARTNERS_ON && b === 'sessions') el = <PartnerSessions />;
     else el = <Crew />;
   }
   return <Layout section={section}><ProSync /><WatchSync /><AutoBackup /><Iphone /><Suspense fallback={<Loading />}><Ready />{el}</Suspense></Layout>;
