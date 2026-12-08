@@ -104,11 +104,11 @@ export function Dashboard() {
       <header className="flex items-center gap-2">
         <h1 className="sr-only">Home</h1>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Logo height={22} className="text-ink lg:hidden" />
+          <Logo height={17} className="text-ink lg:hidden" />
           <span className="truncate text-[13px] text-muted">{now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         </div>
         {/* With partners on, Home leads to Find partners (Crew is one tap away in its tab row). */}
-        {PARTNERS_ON ? <a href={href('/crew/find')} className="flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-accent bg-accent px-3.5 text-[13px] font-extrabold text-accent-ink no-underline shadow-[0_6px_20px_-6px_rgb(198_244_50/0.7)] active:scale-[0.97]"><UserSearch size={18} strokeWidth={2.4} aria-hidden="true" />Find partners</a>
+        {PARTNERS_ON ? <a href={href('/crew/find')} className="flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-accent px-3 text-[12px] font-extrabold text-accent-ink no-underline shadow-[0_4px_14px_-6px_rgb(198_244_50/0.7)] active:scale-[0.97]"><UserSearch size={15} strokeWidth={2.5} aria-hidden="true" />Find partners</a>
         : CREW_ON && <a href={href('/crew')} aria-label="Crew" className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink no-underline"><Users size={18} className="text-route" aria-hidden="true" />Crew</a>}
         <a href={href('/profile')} aria-label="Profile and settings" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full no-underline">{data.user.photo ? <Avatar user={data.user} size={44} /> : <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface-2 font-display text-[15px] font-extrabold text-ink">{data.user.name.trim() ? data.user.name.trim().slice(0, 2).toUpperCase() : <UserRound size={20} aria-hidden="true" />}</span>}</a>
       </header>
