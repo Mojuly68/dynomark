@@ -74,6 +74,7 @@ Built and working in the web demo (sample climbers, labelled "Sample climber"; n
 - **Checked at 375 px:** profile steps save one by one; the bio refuses handles and links; listing needs the 18+ box, a city, a discipline, a grade and a gym; Find ranks with reasons; filters (including belay requirements) narrow it; connect with an intro line; accept a request; accept an invite; send an invite; unread badge clears. No overflow; no console errors apart from the preview's font 403 (node_modules junction).
 - **Tests:** `node tools/test_partners.mjs`, 18 passing (weights, grades, range bonus, distance, shared gyms, schedule, priorities, beta clash, belay requirements both ways, filters, sorting).
 - **Migration RUN on dynomark-crew on 7 Dec 2026 (owner's OK):** `supabase/migrations/20261208000000_crew_partners.sql` (partner_profiles, partner_visible, find_partners, partner_view, partner_request with a 20-a-day limit, partner_requests, partner_invites + my_invites / invite_create / invite_answer / invite_reply, block clean-up, grants).
+- **Pro only (owner, 7 Dec 2026: "make this section a subscription option, not free"):** listing, searching, connecting and sending invites need Pro. Without Pro the climber profile stays saved but unlisted (a listed profile is unlisted when Pro lapses), Find shows a Pro gate, and answering requests and invites received stays free. The Pro page lists the perk. Enforced in the app only; the server does not check Pro (a later migration could).
 - **Store and TestFlight builds:** nothing shows until a build sets `VITE_PARTNERS=true`. The 1.6.2 app in the store is unaffected (it never calls the new functions; the only change it can see is a new nullable `friendships.intro` column).
 
 Still to do, each with your OK:
@@ -82,4 +83,4 @@ Still to do, each with your OK:
 2. Privacy policy and App Privacy labels: partner profiles, rounded location, reports.
 3. Age rating questionnaire (user-to-user contact) and App Review notes (demo account, how reporting and blocking work).
 4. Store description and website: replace "no public profiles" wording.
-5. Build with `VITE_PARTNERS=true`, TestFlight, then submit.
+5. ~~Build with `VITE_PARTNERS=true` and TestFlight~~ (1.6.3 started on Codemagic 7 Dec 2026, commit 27189f3). Submit only with your OK.
