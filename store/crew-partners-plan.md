@@ -73,12 +73,12 @@ Built and working in the web demo (sample climbers, labelled "Sample climber"; n
 - **Code:** `src/partners/` (model, match, stats, api, demo, live, ui) and four screens: `PartnerFind` (`/crew/find`), `PartnerMe` (`/crew/me`, 8 steps + overview), `PartnerDetail` (`/crew/p/:id`), `PartnerSessions` (`/crew/sessions`). Crew gets a Crew · Find partners · Sessions tab row.
 - **Checked at 375 px:** profile steps save one by one; the bio refuses handles and links; listing needs the 18+ box, a city, a discipline, a grade and a gym; Find ranks with reasons; filters (including belay requirements) narrow it; connect with an intro line; accept a request; accept an invite; send an invite; unread badge clears. No overflow; no console errors apart from the preview's font 403 (node_modules junction).
 - **Tests:** `node tools/test_partners.mjs`, 18 passing (weights, grades, range bonus, distance, shared gyms, schedule, priorities, beta clash, belay requirements both ways, filters, sorting).
-- **Migration written, NOT run:** `supabase/migrations/20261208000000_crew_partners.sql` (partner_profiles, partner_visible, find_partners, partner_view, partner_request with a 20-a-day limit, partner_requests, partner_invites + my_invites / invite_create / invite_answer / invite_reply, block clean-up, grants).
-- **Store and TestFlight builds:** nothing shows until the migration has run and the build sets `VITE_PARTNERS=true`.
+- **Migration RUN on dynomark-crew on 7 Dec 2026 (owner's OK):** `supabase/migrations/20261208000000_crew_partners.sql` (partner_profiles, partner_visible, find_partners, partner_view, partner_request with a 20-a-day limit, partner_requests, partner_invites + my_invites / invite_create / invite_answer / invite_reply, block clean-up, grants).
+- **Store and TestFlight builds:** nothing shows until a build sets `VITE_PARTNERS=true`. The 1.6.2 app in the store is unaffected (it never calls the new functions; the only change it can see is a new nullable `friendships.intro` column).
 
 Still to do, each with your OK:
 
-1. Run the migration in Supabase (dynomark-crew) and test with two real accounts.
+1. ~~Run the migration~~ (done 7 Dec 2026). Test with two real accounts on a `VITE_PARTNERS=true` build.
 2. Privacy policy and App Privacy labels: partner profiles, rounded location, reports.
 3. Age rating questionnaire (user-to-user contact) and App Review notes (demo account, how reporting and blocking work).
 4. Store description and website: replace "no public profiles" wording.

@@ -1,4 +1,4 @@
--- Crew → Find partners (7 Dec 2026). NOT RUN YET: run only with the owner's OK, then build with VITE_PARTNERS=true.
+-- Crew → Find partners (7 Dec 2026). Run on dynomark-crew with the owner's OK; store builds show it with VITE_PARTNERS=true.
 -- Decisions: opt-in and 18+ only; no free text between climbers (fixed intro lines and fixed invite replies);
 -- pronouns are the only personal field; positions are rounded to about 10 km; never an address.
 -- Everything here is deleted with the Crew account (on delete cascade from profiles).
@@ -68,8 +68,8 @@ end $$;
 
 create or replace function public.partner_km(alat numeric, alng numeric, blat numeric, blng numeric) returns integer
 language sql immutable as $$
-  select case when alat is null or blat is null then null else greatest(1, round(6371 * 2 * asin(sqrt(
-    sin(radians(blat - alat) / 2) ^ 2 + cos(radians(alat)) * cos(radians(blat)) * sin(radians(blng - alng) / 2) ^ 2))))::int end;
+  select case when alat is null or blat is null then null else greatest(1, round(6371 * 2 * asin(least(1, sqrt(
+    sin(radians(blat - alat) / 2) ^ 2 + cos(radians(alat)) * cos(radians(blat)) * sin(radians(blng - alng) / 2) ^ 2)))))::int end;
 $$;
 
 -- The relation between the signed-in climber and someone else.
