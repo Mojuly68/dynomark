@@ -23,7 +23,7 @@ Apple's rules that matter here:
 
 **App name** (30), unchanged: `DYNOMARK: Climbing Log`
 
-**Subtitle** (30), recommended: `Find climbing partners & log`
+**Subtitle** (30), CHOSEN by you on 8 Dec 2026: `Find climbing partners & log` (28/30)
 Alternatives:
 - `Find partners. Log every send.`
 - `Climbing partners & logbook`
