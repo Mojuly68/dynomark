@@ -1,6 +1,6 @@
 // Pieces shared by the Find partners screens.
 import { useEffect, useState, type ReactNode } from 'react';
-import { BadgeCheck, MapPin } from 'lucide-react';
+import { BadgeCheck, CalendarDays, MapPin, UserSearch, Users } from 'lucide-react';
 import { Chip, cx } from '../components/ui';
 import { CrewAvatar, displayName } from '../crew/ui';
 import { BOULDER_GRADES, ROUTE_GRADES, gradeLabel } from '../lib/grades';
@@ -20,20 +20,38 @@ export function CrewTabs({ at }: { at: 'crew' | 'find' | 'sessions' }) {
   const unread = useUnread();
   const { isPro } = usePro();
   const tabs = [
-    { id: 'crew', label: 'Crew', to: '/crew' },
-    { id: 'find', label: 'Find partners', to: '/crew/find' },
-    { id: 'sessions', label: 'Sessions', to: '/crew/sessions' },
+    { id: 'crew', label: 'Crew', to: '/crew', Icon: Users },
+    { id: 'find', label: 'Find partners', to: '/crew/find', Icon: UserSearch },
+    { id: 'sessions', label: 'Sessions', to: '/crew/sessions', Icon: CalendarDays },
   ] as const;
   return (
-    <nav aria-label="Crew" className="grid grid-cols-[auto_1fr_auto] gap-1 rounded-full border border-line bg-surface p-1">
-      {tabs.map((t) => (
-        <a key={t.id} href={href(t.to)} aria-current={at === t.id ? 'page' : undefined}
-          className={cx('relative flex min-h-10 items-center justify-center rounded-full px-3.5 text-[13px] font-bold no-underline', at === t.id ? 'bg-ink text-bg' : 'text-ink')}>
-          {t.label}
-          {t.id === 'find' && !isPro && <ProBadge className="ml-1.5" />}
-          {t.id === 'sessions' && unread > 0 && <span aria-label={unread + ' new'} className="ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange px-1 text-[11px] font-black text-accent-ink">{unread}</span>}
-        </a>
-      ))}
+    <nav aria-label="Crew" className="grid grid-cols-[1fr_1.45fr_1fr] gap-2">
+      {tabs.map(({ id, label, to, Icon }) => {
+        const on = at === id;
+        const find = id === 'find';
+        return (
+          <a key={id} href={href(to)} aria-current={on ? 'page' : undefined}
+            className={cx(
+              'relative flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 text-[13px] font-extrabold leading-none no-underline transition-[transform,background-color,box-shadow] duration-200 active:scale-[0.97]',
+              find
+                ? on
+                  ? 'scale-[1.04] border-accent bg-accent text-accent-ink shadow-[0_0_0_4px_rgb(198_244_50/0.18),0_10px_28px_-6px_rgb(198_244_50/0.65)]'
+                  : 'border-accent/70 bg-accent/10 text-accent'
+                : on
+                  ? 'border-ink bg-ink text-bg'
+                  : 'border-line bg-surface-2 text-ink',
+            )}>
+            <Icon size={find ? 22 : 19} strokeWidth={2.4} aria-hidden />
+            <span className="flex items-center whitespace-nowrap">
+              {label}
+              {find && !isPro && (on
+                ? <span className="ml-1.5 inline-flex rounded-md bg-accent-ink px-1.5 py-px text-[10px] font-black tracking-[0.08em] text-accent">PRO</span>
+                : <ProBadge className="ml-1.5" />)}
+            </span>
+            {id === 'sessions' && unread > 0 && <span aria-label={unread + ' new'} className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange px-1 text-[11px] font-black text-accent-ink ring-2 ring-bg">{unread}</span>}
+          </a>
+        );
+      })}
     </nav>
   );
 }
