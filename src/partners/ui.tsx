@@ -7,6 +7,7 @@ import { BOULDER_GRADES, ROUTE_GRADES, gradeLabel } from '../lib/grades';
 import { fmtDistance } from '../lib/gymdir';
 import { href } from '../lib/router';
 import { usePartners } from './api';
+import { ProBadge, usePro } from '../lib/pro';
 import { DISCIPLINES, type Climber, type PartnerProfile } from './model';
 import type { Match } from './match';
 
@@ -17,6 +18,7 @@ export const nameOf = (c: Pick<Climber, 'id' | 'username' | 'firstName'>) => dis
 /** The two Crew tabs plus Sessions, at the top of each Crew screen when partners are on. */
 export function CrewTabs({ at }: { at: 'crew' | 'find' | 'sessions' }) {
   const unread = useUnread();
+  const { isPro } = usePro();
   const tabs = [
     { id: 'crew', label: 'Crew', to: '/crew' },
     { id: 'find', label: 'Find partners', to: '/crew/find' },
@@ -28,6 +30,7 @@ export function CrewTabs({ at }: { at: 'crew' | 'find' | 'sessions' }) {
         <a key={t.id} href={href(t.to)} aria-current={at === t.id ? 'page' : undefined}
           className={cx('relative flex min-h-10 items-center justify-center rounded-full px-3.5 text-[13px] font-bold no-underline', at === t.id ? 'bg-ink text-bg' : 'text-ink')}>
           {t.label}
+          {t.id === 'find' && !isPro && <ProBadge className="ml-1.5" />}
           {t.id === 'sessions' && unread > 0 && <span aria-label={unread + ' new'} className="ml-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange px-1 text-[11px] font-black text-accent-ink">{unread}</span>}
         </a>
       ))}

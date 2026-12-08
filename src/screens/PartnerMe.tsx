@@ -11,6 +11,7 @@ import { useStore } from '../store/Store';
 import { searchGyms, useDirectory, type DirGym } from '../lib/gymdir';
 import { saveBlob } from '../lib/backup';
 import { usePartners } from '../partners/api';
+import { ProBadge, usePro, useUpsell } from '../lib/pro';
 import { logValues, sharedValues } from '../partners/stats';
 import {
   APPROACHES, DAYS, DISCIPLINES, DURATIONS, FREQUENCIES, GOALS, LANGUAGES, LEVELS, LOG_STATS, NEEDS, PARTNER_KINDS, PRONOUNS, QUALS, RADII, ROPE_STYLES,
@@ -337,6 +338,8 @@ function GymsStep({ p, set }: { p: PartnerProfile; set: (p: PartnerProfile) => v
 // Overview: list it, who sees what, stats from the log, export, switch off.
 // ---------------------------------------------------------------------------
 function Overview({ p, save, busy, edit, logs, demo }: { p: PartnerProfile; save: (p: PartnerProfile, msg?: string) => Promise<boolean>; busy: boolean; edit: (s: number) => void; logs: ReturnType<typeof logValues>; demo: boolean }) {
+  const { isPro } = usePro();
+  const upsell = useUpsell();
   const problems = listProblems(p);
   const setShow = (s: keyof PartnerProfile['show'], v: Shown) => void save({ ...p, show: { ...p.show, [s]: v } });
   const share = (k: LogStat, on: boolean) => {
@@ -358,8 +361,9 @@ function Overview({ p, save, busy, edit, logs, demo }: { p: PartnerProfile; save
       <section className={cx('flex flex-col gap-3 rounded-[20px] border-2 p-4', p.listed ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
         <div className="flex items-center gap-3">
           <span className="flex flex-1 flex-col gap-0.5"><b className="text-[17px]">{p.listed ? 'Listed in Find partners' : 'Not listed'}</b><span className="text-[13px] leading-snug text-muted">{p.listed ? 'Climbers 18+ near you can find you and ask to connect.' : 'Nobody can find you. Your crew is unchanged.'}</span></span>
-          <Toggle label="List me in Find partners" checked={p.listed} onChange={(on) => { if (on && problems.length) return; void save({ ...p, listed: on }, on ? 'You’re listed' : 'You’re hidden from Find'); }} />
+          <Toggle label="List me in Find partners" checked={p.listed} onChange={(on) => { if (on && !isPro) { upsell({ title: 'Find partners is part of Pro', body: 'Pro lists your climber profile so climbers near you can find you, and lets you search, connect and invite your crew to climb. Your profile stays saved either way.' }); return; } if (on && problems.length) return; void save({ ...p, listed: on }, on ? 'You’re listed' : 'You’re hidden from Find'); }} />
         </div>
+        {!isPro && <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><ProBadge />Listing and searching are part of Pro. Your profile is saved and ready.</p>}
         {problems.length > 0 && <ul className="m-0 flex list-disc flex-col gap-0.5 pl-5 text-[13px] text-[#FFB199]">{problems.map((x) => <li key={x}>{x}</li>)}</ul>}
       </section>
 

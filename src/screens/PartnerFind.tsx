@@ -8,6 +8,7 @@ import { useToast } from '../components/Toast';
 import { href, navigate } from '../lib/router';
 import { useStore } from '../store/Store';
 import { usePartners } from '../partners/api';
+import { ProGate, usePro } from '../lib/pro';
 import { filterCount, match, noFilters, passes, sortClimbers, unmet, type Filters, type PartnerType, type SortBy } from '../partners/match';
 import { DAYS, DISCIPLINES, FREQUENCIES, LEVELS, NEEDS, RADII, STATUSES, TIMES, type Climber, type PartnerProfile } from '../partners/model';
 import { Chips, ClimberCard, CrewTabs, GradeSelect, Pick, SafetyNote, radiusText } from '../partners/ui';
@@ -25,6 +26,7 @@ export function PartnerFind() {
   const api = usePartners();
   const toast = useToast();
   const { data } = useStore();
+  const { isPro } = usePro();
   const units = data.settings.units;
   const [mine, setMine] = useState<PartnerProfile | null | undefined>(undefined);
   const [list, setList] = useState<Climber[]>([]);
@@ -41,10 +43,14 @@ export function PartnerFind() {
   useEffect(() => { try { localStorage.setItem(FILTERS_KEY, JSON.stringify(filters)); } catch { /* ignore */ } }, [filters]);
   useEffect(() => {
     if (!api) return;
-    api.mine().then(setMine).catch(() => setMine(null));
-  }, [api]);
+    api.mine().then(async (m) => {
+      // Find partners is part of Pro. When Pro ends, the profile stops being listed (it's kept, ready for later).
+      if (m && m.listed && !isPro) { m = { ...m, listed: false }; await api.save(m).catch(() => undefined); }
+      setMine(m);
+    }).catch(() => setMine(null));
+  }, [api, isPro]);
 
-  const ready = !!mine && mine.adult && mine.listed;
+  const ready = isPro && !!mine && mine.adult && mine.listed;
   // The server returns everyone within the larger of my radius and the distance filter; the filter narrows it here.
   const maxKm = Math.max(filters.maxKm ?? 0, mine?.gyms.radius ?? 25);
   const load = useCallback(async (pg: number) => {
@@ -79,6 +85,17 @@ export function PartnerFind() {
       {crew.mode === 'demo' && <DemoNote />}
     </>
   );
+
+  if (!isPro) {
+    return (
+      <div className="flex flex-col gap-4">
+        {head}
+        <ProGate title="Find climbing partners with Pro" body="Climbers 18 and older near your gym, matched on grades, gyms, schedule and how you like to climb. Send a request with a short intro line, then invite your crew to climb. Answering requests and invites you receive stays free.">
+          {mine?.done.length ? <p className="m-0 text-xs text-muted">Your climber profile is saved{mine.listed ? '' : ' and hidden'}. It comes back when you have Pro.</p> : null}
+        </ProGate>
+      </div>
+    );
+  }
 
   if (!ready) {
     return (

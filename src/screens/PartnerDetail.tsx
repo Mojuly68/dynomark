@@ -10,6 +10,7 @@ import { useToast } from '../components/Toast';
 import { navigate } from '../lib/router';
 import { useStore } from '../store/Store';
 import { connect, usePartners } from '../partners/api';
+import { usePro, useUpsell } from '../lib/pro';
 import { WEIGHTS, match } from '../partners/match';
 import {
   APPROACHES, DAYS, DISCIPLINES, DURATIONS, FREQUENCIES, GOALS, INTROS, INVITE_NOTES, LEVELS, LOG_STATS, NEEDS, PARTNER_KINDS, QUALS, ROPE_STYLES, SESSION_WAYS, STATUSES, TIMES,
@@ -26,6 +27,8 @@ export function PartnerDetail({ id }: { id: string }) {
   const api = usePartners();
   const toast = useToast();
   const { data } = useStore();
+  const { isPro } = usePro();
+  const upsell = useUpsell();
   const [c, setC] = useState<Climber | null | undefined>(undefined);
   const [mine, setMine] = useState<PartnerProfile | null>(null);
   const [saved, setSaved] = useState(false);
@@ -54,6 +57,7 @@ export function PartnerDetail({ id }: { id: string }) {
     catch (e) { toast(e instanceof Error ? e.message : 'That didn’t go through. Try again.'); }
     finally { setBusy(false); }
   };
+  const proAsk = () => upsell({ title: 'Connect and invite with Pro', body: 'Pro lets you send partner requests and invite your crew to climb. Accepting requests and answering invites you receive stays free.' });
   const hidden = (s: keyof PartnerProfile['show']) => p.show?.[s] === 'hidden' || (p.show?.[s] === 'crew' && c.relation !== 'friend');
   const checked = (q: string) => (p.belay as Record<string, string> | undefined)?.[q];
 
@@ -78,13 +82,13 @@ export function PartnerDetail({ id }: { id: string }) {
       {p.availability?.status && <p className="m-0 flex items-center gap-2 text-sm font-semibold"><span aria-hidden="true" className={cx('h-2.5 w-2.5 rounded-full', p.availability.status === 'not-looking' ? 'bg-muted' : 'bg-accent')} />{label(STATUSES, p.availability.status)}</p>}
 
       <div className="flex gap-2">
-        {c.relation === 'none' && <Button variant="primary" className="flex-1" onClick={() => setSheet('connect')}><UserPlus size={17} aria-hidden="true" />Connect</Button>}
+        {c.relation === 'none' && <Button variant="primary" className="flex-1" onClick={() => (isPro ? setSheet('connect') : proAsk())}><UserPlus size={17} aria-hidden="true" />Connect</Button>}
         {c.relation === 'outgoing' && <Button className="flex-1" disabled>Request sent</Button>}
         {c.relation === 'incoming' && <>
           <Button variant="primary" className="flex-1" disabled={busy} onClick={() => void act(() => crew.api!.accept(c.id), name + ' is in your crew')}>Accept</Button>
           <Button disabled={busy} onClick={() => void act(async () => { await crew.api!.remove(c.id); await api.markRead(['req-' + c.id]); }, 'Request declined')}>Decline</Button>
         </>}
-        {c.relation === 'friend' && <Button variant="primary" className="flex-1" onClick={() => setSheet('invite')}><CalendarPlus size={17} aria-hidden="true" />Invite to climb</Button>}
+        {c.relation === 'friend' && <Button variant="primary" className="flex-1" onClick={() => (isPro ? setSheet('invite') : proAsk())}><CalendarPlus size={17} aria-hidden="true" />Invite to climb</Button>}
         <Button aria-pressed={saved} aria-label={saved ? 'Unsave' : 'Save'} onClick={() => { api.setSaved(c.id, !saved); setSaved(!saved); toast(saved ? 'Removed from saved' : 'Saved on this phone'); }}>
           <Bookmark size={17} aria-hidden="true" className={saved ? 'fill-current text-route' : ''} />
         </Button>

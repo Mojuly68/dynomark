@@ -3,6 +3,7 @@ import { Lock } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { BILLING_READY, buy, onStoreChange, restoreStore, storeStatus, type StoreStatus } from './billing';
 import { founderSince, isFounder, markFounder } from './membership';
+import { PARTNERS_ON } from '../partners/api';
 import { Button, Sheet } from '../components/ui';
 import { navigate } from './router';
 import type { AppData, ProPlan, ProState } from '../types';
@@ -55,6 +56,7 @@ export const PRO_PERKS = [
   'Gym comparisons and grade adjustments',
   'Hangboard % body-weight history',
   'Every share-card style',
+  ...(PARTNERS_ON ? ['Find climbing partners near you, and invite your crew to climb'] : []),
 ];
 
 /** Pro for this user: a store purchase, the testing preview, or founding membership (lib/membership.ts). */
