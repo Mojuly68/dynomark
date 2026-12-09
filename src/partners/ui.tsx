@@ -35,7 +35,7 @@ export function CrewTabs({ at }: { at: 'crew' | 'find' | 'sessions' }) {
               'relative flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 text-[13px] font-extrabold leading-none no-underline transition-[transform,background-color,box-shadow] duration-200 active:scale-[0.97]',
               find
                 ? on
-                  ? 'scale-[1.04] border-accent bg-accent text-accent-ink shadow-[0_0_0_4px_rgb(198_244_50/0.18),0_10px_28px_-6px_rgb(198_244_50/0.65)]'
+                  ? 'border-accent bg-accent text-accent-ink'
                   : 'border-accent/70 bg-accent/10 text-accent'
                 : on
                   ? 'border-ink bg-ink text-bg'

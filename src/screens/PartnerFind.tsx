@@ -154,17 +154,18 @@ export function PartnerFind() {
       <Sheet open={open} onClose={() => setOpen(false)} title="Filters" footer={(
         <div className="flex gap-2"><Button variant="ghost" onClick={() => setFilters({ ...noFilters(), sort: filters.sort })}>Clear</Button><Button variant="primary" className="flex-1" onClick={() => setOpen(false)}>Show {rows.length} climber{rows.length === 1 ? '' : 's'}</Button></div>
       )}>
-        <FilterBody f={filters} set={setFilters} units={units} />
+        <FilterBody f={filters} set={setFilters} units={units} gyms={mine ? [mine.gyms.primary, ...mine.gyms.secondary].filter((g): g is NonNullable<typeof g> => !!g) : []} />
       </Sheet>
       <StatusSheet open={status} onClose={() => setStatus(false)} p={mine} onSave={async (next) => { await api.save(next); setMine(next); toast('Availability saved'); }} />
     </div>
   );
 }
 
-function FilterBody({ f, set, units }: { f: Filters; set: (f: Filters) => void; units: 'lb' | 'kg' }) {
+function FilterBody({ f, set, units, gyms }: { f: Filters; set: (f: Filters) => void; units: 'lb' | 'kg'; gyms: { id: string; name: string }[] }) {
   const L = ({ children }: { children: string }) => <span className="text-[13px] font-semibold text-muted">{children}</span>;
   return (
     <div className="flex flex-col gap-4">
+      {gyms.length > 0 && <div className="flex flex-col gap-1.5"><L>Home gym</L><Pick label="Home gym" options={gyms.map((g) => ({ id: g.id, label: g.name }))} value={f.gymId} onChange={(v) => set({ ...f, gymId: v })} /></div>}
       <div className="flex flex-col gap-1.5"><L>Distance</L><Pick label="Distance" options={RADII.map((r) => ({ id: String(r), label: '≤ ' + radiusText(r, units) }))} value={f.maxKm != null ? String(f.maxKm) : undefined} onChange={(v) => set({ ...f, maxKm: v ? Number(v) : undefined })} /></div>
       <div className="flex flex-col gap-1.5"><L>City</L><input aria-label="City" className={inputCls} value={f.city ?? ''} maxLength={40} onChange={(e) => set({ ...f, city: e.target.value || undefined })} placeholder="Any city" /></div>
       <div className="flex flex-col gap-1.5"><L>Route grade (comfortable)</L><div className="grid grid-cols-2 gap-2"><GradeSelect t="route" label="Route grade from" value={f.routeLo} onChange={(v) => set({ ...f, routeLo: v })} /><GradeSelect t="route" label="Route grade to" value={f.routeHi} onChange={(v) => set({ ...f, routeHi: v })} /></div></div>
