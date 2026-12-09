@@ -63,8 +63,8 @@ Changes from the live text: new FIND CLIMBING PARTNERS section, Crew section no 
 DYNOMARK is a fast, focused logbook for indoor climbers. Log routes and boulders in a few taps, warm up with a plan built from your own sends, chase your projects, find climbing partners near you, and log from your Apple Watch.
 
 FIND CLIMBING PARTNERS (Pro)
-• A climber profile: grades, disciplines, belay skills, gyms, schedule, goals and how you climb
-• Find climbers 18+ near your gym, ranked by match with reasons. Filter by grade, distance, days and belay needs
+• A short climber profile: grades, belay skills, gyms, days and times, and how you climb
+• Find climbers 18+ near your gym, ranked by match with reasons. Filter by grade, distance, gym, days and times
 • No chat with strangers: connect with a short intro line, invite to climb with a gym and time, reply with fixed answers
 • You choose what each part of your profile shows. Off until you list yourself. Block and report on every profile
 
@@ -155,7 +155,7 @@ Add, all **linked to the user**, **not used for tracking**, purpose **App Functi
 - **Health & Fitness → Fitness**: the climbing stats a climber chooses to show on their profile (hardest grades, sessions a week, flash rate, projects). Recommended because they come from the exercise log.
 - **Usage Data → Product Interaction**: "active recently" (the day a climber last opened Find partners), shown as days only.
 
-Covered by what's declared already: bio, goals, pronouns, profile answers, connect requests and invites (User Content → Other User Content); account (User ID).
+Covered by what's declared already: bio, pronouns, profile answers, connect requests and invites (User Content → Other User Content); account (User ID).
 
 ## Age rating (App Information → Age Rating → Edit). Your declaration.
 
