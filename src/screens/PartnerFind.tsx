@@ -3,23 +3,19 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bookmark, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useCrew } from '../crew/CrewProvider';
 import { DemoNote } from '../crew/ui';
-import { Button, Chip, Empty, H1, Segmented, Sheet, cx, inputCls } from '../components/ui';
+import { Button, Empty, H1, Segmented, Sheet, cx, inputCls } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { href, navigate } from '../lib/router';
 import { useStore } from '../store/Store';
 import { usePartners } from '../partners/api';
 import { ProGate, usePro } from '../lib/pro';
-import { filterCount, match, noFilters, passes, sortClimbers, unmet, type Filters, type PartnerType, type SortBy } from '../partners/match';
-import { DAYS, DISCIPLINES, FREQUENCIES, LEVELS, NEEDS, RADII, STATUSES, TIMES, type Climber, type PartnerProfile } from '../partners/model';
+import { filterCount, match, noFilters, passes, sortClimbers, type Filters, type SortBy } from '../partners/match';
+import { DAYS, DEFAULT_RADIUS_KM, RADII, TIMES, type Climber, type PartnerProfile } from '../partners/model';
 import { Chips, ClimberCard, CrewTabs, GradeSelect, Pick, SafetyNote, radiusText } from '../partners/ui';
 
 const FILTERS_KEY = 'dynomark.partners.filters';
 const readFilters = (): Filters => { try { return { ...noFilters(), ...JSON.parse(localStorage.getItem(FILTERS_KEY) ?? '{}') }; } catch { return noFilters(); } };
 const SORTS: { value: SortBy; label: string }[] = [{ value: 'match', label: 'Best match' }, { value: 'distance', label: 'Closest' }, { value: 'gym', label: 'Same gym' }, { value: 'grades', label: 'Similar grades' }, { value: 'active', label: 'Recently active' }];
-const TYPES: { id: PartnerType; label: string }[] = [
-  { id: 'similar', label: 'Similar level' }, { id: 'stronger', label: 'More experienced' }, { id: 'beginner-friendly', label: 'Beginner-friendly' },
-  { id: 'regular', label: 'Regular partner' }, { id: 'casual', label: 'Casual' }, { id: 'training', label: 'Training partner' },
-];
 
 export function PartnerFind() {
   const crew = useCrew();
@@ -51,8 +47,8 @@ export function PartnerFind() {
   }, [api, isPro]);
 
   const ready = isPro && !!mine && mine.adult && mine.listed;
-  // The server returns everyone within the larger of my radius and the distance filter; the filter narrows it here.
-  const maxKm = Math.max(filters.maxKm ?? 0, mine?.gyms.radius ?? 25);
+  // The server returns everyone within the larger of the default distance and the distance filter; the filter narrows it here.
+  const maxKm = Math.max(filters.maxKm ?? 0, DEFAULT_RADIUS_KM);
   const load = useCallback(async (pg: number) => {
     if (!api || !ready) return;
     setLoading(true);
@@ -68,7 +64,7 @@ export function PartnerFind() {
   const rows = useMemo(() => {
     if (!mine) return [];
     const base = list.filter((c) => (view === 'saved' ? saved.includes(c.id) : true));
-    const ok = base.filter((c) => passes(c, filters, mine) && !unmet(c.p, mine));
+    const ok = base.filter((c) => passes(c, filters));
     return sortClimbers(ok.map((c) => ({ c, m: match(mine, c.p, c.km) })), filters.sort, mine);
   }, [list, filters, mine, view, saved]);
 
@@ -122,8 +118,8 @@ export function PartnerFind() {
       {head}
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => setStatus(true)} className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-left text-[13px] font-semibold">
-          <span aria-hidden="true" className={cx('h-2.5 w-2.5 shrink-0 rounded-full', mine.availability.status === 'not-looking' ? 'bg-muted' : 'bg-accent')} />
-          <span className="truncate">{STATUSES.find((s) => s.id === mine.availability.status)?.label}</span>
+          <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
+          <span className="truncate">My availability{mine.availability.days.length ? ': ' + DAYS.filter((d) => mine.availability.days.includes(d.id)).map((d) => d.short).join(', ') : ''}</span>
         </button>
         <button type="button" onClick={() => setOpen(true)} aria-label={'Filters' + (n ? ', ' + n + ' on' : '')} className={cx('flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-bold', n ? 'border-accent bg-accent text-accent-ink' : 'border-line bg-surface text-ink')}>
           <SlidersHorizontal size={16} aria-hidden="true" />Filters{n ? ' · ' + n : ''}
@@ -171,33 +167,25 @@ function FilterBody({ f, set, units }: { f: Filters; set: (f: Filters) => void; 
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5"><L>Distance</L><Pick label="Distance" options={RADII.map((r) => ({ id: String(r), label: '≤ ' + radiusText(r, units) }))} value={f.maxKm != null ? String(f.maxKm) : undefined} onChange={(v) => set({ ...f, maxKm: v ? Number(v) : undefined })} /></div>
       <div className="flex flex-col gap-1.5"><L>City</L><input aria-label="City" className={inputCls} value={f.city ?? ''} maxLength={40} onChange={(e) => set({ ...f, city: e.target.value || undefined })} placeholder="Any city" /></div>
-      <div className="flex flex-col gap-1.5"><L>Looking for</L><Pick label="Partner type" options={TYPES} value={f.type} onChange={(v) => set({ ...f, type: v })} /></div>
-      <div className="flex flex-col gap-1.5"><L>Disciplines</L><Chips label="Disciplines" options={DISCIPLINES.map((d) => ({ id: d.id, label: d.short }))} value={f.disciplines} onChange={(v) => set({ ...f, disciplines: v })} /></div>
-      <div className="flex flex-col gap-1.5"><L>Indoor or outdoor</L><Pick label="Indoor or outdoor" options={[{ id: 'indoor', label: 'Indoor' }, { id: 'outdoor', label: 'Outdoor' }]} value={f.where} onChange={(v) => set({ ...f, where: v })} /></div>
       <div className="flex flex-col gap-1.5"><L>Route grade (comfortable)</L><div className="grid grid-cols-2 gap-2"><GradeSelect t="route" label="Route grade from" value={f.routeLo} onChange={(v) => set({ ...f, routeLo: v })} /><GradeSelect t="route" label="Route grade to" value={f.routeHi} onChange={(v) => set({ ...f, routeHi: v })} /></div></div>
       <div className="flex flex-col gap-1.5"><L>Boulder grade (comfortable)</L><div className="grid grid-cols-2 gap-2"><GradeSelect t="boulder" label="Boulder grade from" value={f.boulderLo} onChange={(v) => set({ ...f, boulderLo: v })} /><GradeSelect t="boulder" label="Boulder grade to" value={f.boulderHi} onChange={(v) => set({ ...f, boulderHi: v })} /></div></div>
-      <div className="flex flex-col gap-1.5"><L>Level</L><Chips label="Level" options={LEVELS} value={f.levels} onChange={(v) => set({ ...f, levels: v })} /></div>
-      <div className="flex flex-col gap-1.5"><L>Climbing for at least</L><Pick label="Years climbing" options={[{ id: '1', label: '1 year' }, { id: '2', label: '2 years' }, { id: '5', label: '5 years' }, { id: '10', label: '10 years' }]} value={f.minYears != null ? String(f.minYears) : undefined} onChange={(v) => set({ ...f, minYears: v ? Number(v) : undefined })} /></div>
       <div className="flex flex-col gap-1.5"><L>Days</L><Chips label="Days" options={DAYS.map((d) => ({ id: d.id, label: d.short }))} value={f.days} onChange={(v) => set({ ...f, days: v })} /></div>
       <div className="flex flex-col gap-1.5"><L>Times</L><Chips label="Times" options={TIMES.filter((t) => t.id !== 'flexible')} value={f.times} onChange={(v) => set({ ...f, times: v })} /></div>
-      <div className="flex flex-col gap-1.5"><L>How often</L><Chips label="How often" options={FREQUENCIES} value={f.frequency as typeof FREQUENCIES[number]['id'][]} onChange={(v) => set({ ...f, frequency: v })} /></div>
-      <div className="flex flex-col gap-1.5"><L>Must have</L><Chips label="Must have" options={NEEDS} value={f.needs} onChange={(v) => set({ ...f, needs: v })} /></div>
       <p className="m-0 text-xs text-muted">Filters are saved on this phone. There are no filters for age or gender.</p>
     </div>
   );
 }
 
-/** Quick availability: change "looking now" and days without opening the whole profile. */
+/** Quick availability: change days and times without opening the whole profile. */
 function StatusSheet({ open, onClose, p, onSave }: { open: boolean; onClose: () => void; p: PartnerProfile; onSave: (p: PartnerProfile) => Promise<void> }) {
   const [a, setA] = useState(p.availability);
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (open) setA(p.availability); }, [open, p.availability]);
   return (
     <Sheet open={open} onClose={onClose} title="Availability" footer={<Button variant="primary" className="w-full" disabled={busy} onClick={async () => { setBusy(true); try { await onSave({ ...p, availability: a }); onClose(); } finally { setBusy(false); } }}>Save</Button>}>
-      <div className="flex flex-wrap gap-2">{STATUSES.map((s) => <Chip key={s.id} selected={a.status === s.id} onClick={() => setA({ ...a, status: s.id })}>{s.label}</Chip>)}</div>
       <Chips label="Days" options={DAYS.map((d) => ({ id: d.id, label: d.short }))} value={a.days} onChange={(v) => setA({ ...a, days: v })} />
       <Chips label="Times" options={TIMES} value={a.times} onChange={(v) => setA({ ...a, times: v })} />
-      <p className="m-0 text-xs text-muted">“Not looking right now” keeps your profile but leaves you out of other climbers’ results.</p>
+      <p className="m-0 text-xs text-muted">To leave Find for a while, switch off “List me in Find partners” in your climber profile.</p>
     </Sheet>
   );
 }

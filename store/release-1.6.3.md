@@ -139,10 +139,10 @@ NEW IN 1.6.3: FIND PARTNERS (Crew → Find partners, or the green "Find partners
 - Only for people 18 and older: listing needs an 18+ confirmation. Age is never shown. No gender field, no age or gender filters.
 - No free-text messaging between climbers. A connect request carries one of a fixed set of intro lines; an invite to climb (gym, time, discipline) is answered with fixed replies. Free text exists only in a profile's short bio (280 characters) and goal line (160); links and email addresses are refused.
 - Safety: off until a climber lists their profile; each section has its own "who sees this"; location is only a city and a position rounded to about 10 km, never an address. Block and Report (with reasons) are on every climber's profile; blocking ends requests and invites both ways; we read reports.
-- To see a result: our review profile "dynomark_crew" is listed at a San Francisco Bay Area gym. In your climber profile pick a Bay Area gym (for example in Cupertino or San Jose) and list yourself; then in Find partners set Filters → Distance to the largest option.
+- To see a result: our review profile "dynomark_crew" is listed at Berkeley Ironworks in Berkeley, California. In your climber profile pick a Bay Area gym (for example in Berkeley, Oakland or San Francisco) and list yourself; then in Find partners set Filters → Distance to the largest option.
 ```
 
-(Before submitting: list @dynomark_crew with a Bay Area gym and a filled profile, so the reviewer finds it.)
+(@dynomark_crew is listed at Berkeley Ironworks with auto-accept on since 8 Dec 2026; turn auto-accept off after approval.)
 
 ---
 

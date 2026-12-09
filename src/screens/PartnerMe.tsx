@@ -1,4 +1,4 @@
-// My climber profile for Find partners: eight short steps, saved after each one, then an overview where the
+// My climber profile for Find partners: six short steps, saved after each one, then an overview where the
 // climber lists or unlists it, chooses who sees each section, shares log stats, exports or switches it off.
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Check, Download, Search, X } from 'lucide-react';
@@ -14,11 +14,11 @@ import { usePartners } from '../partners/api';
 import { ProBadge, usePro, useUpsell } from '../lib/pro';
 import { logValues, sharedValues } from '../partners/stats';
 import {
-  APPROACHES, DAYS, DISCIPLINES, DURATIONS, FREQUENCIES, GOALS, LANGUAGES, LEVELS, LOG_STATS, NEEDS, PARTNER_KINDS, PRONOUNS, QUALS, RADII, ROPE_STYLES,
-  SECTIONS, SESSION_WAYS, STATUSES, STEPS, TEXT_MAX, TIMES, blankProfile, listProblems, roundNear, textProblem,
-  type GymRef, type LogStat, type MatchPart, type PartnerProfile, type Qual, type Shown,
+  APPROACHES, DAYS, LANGUAGES, LOG_STATS, PRONOUNS, QUALS,
+  SECTIONS, STEPS, TEXT_MAX, TIMES, blankProfile, listProblems, roundNear, sanitizeProfile, textProblem,
+  type GymRef, type LogStat, type PartnerProfile, type Qual, type Shown,
 } from '../partners/model';
-import { Chips, GradeSelect, Pick, Section, boulderText, radiusText, routeText } from '../partners/ui';
+import { Chips, GradeSelect, Pick, Section, boulderText, routeText } from '../partners/ui';
 
 export function PartnerMe() {
   const crew = useCrew();
@@ -34,8 +34,7 @@ export function PartnerMe() {
     let alive = true;
     api.mine().then((m) => {
       if (!alive) return;
-      const base = blankProfile();
-      const cur = m ? { ...base, ...m, show: { ...base.show, ...m.show } } : base;
+      const cur = m ? sanitizeProfile(m) : blankProfile();
       setP(cur);
       setStep(cur.done.length >= STEPS.length ? null : Math.min(STEPS.length - 1, firstMissing(cur)));
     }).catch(() => toast("Couldn't load your climber profile."));
@@ -97,17 +96,12 @@ function stepProblem(step: number, p: PartnerProfile): string | null {
     return textProblem(p.about.city, TEXT_MAX.city) ?? textProblem(p.about.area, TEXT_MAX.area) ?? textProblem(p.about.pronouns, TEXT_MAX.pronouns) ?? textProblem(p.about.bio, TEXT_MAX.bio);
   }
   if (step === 1 && p.route.comfy == null && p.boulder.comfy == null) return 'Add a comfortable grade for routes or boulders.';
-  if (step === 2 && !p.disciplines.length) return 'Pick at least one.';
-  if (step === 4) {
-    if (!p.gyms.primary && !p.gyms.crags.length) return 'Choose your main gym.';
-    return p.gyms.crags.map((c) => textProblem(c, TEXT_MAX.crag)).find(Boolean) ?? null;
-  }
-  if (step === 6) return textProblem(p.goals.text, TEXT_MAX.goal);
+  if (step === 3 && !p.gyms.primary) return 'Choose your main gym.';
   return null;
 }
 
 // ---------------------------------------------------------------------------
-// The eight steps.
+// The six steps.
 // ---------------------------------------------------------------------------
 function StepBody({ step, p, set }: { step: number; p: PartnerProfile; set: (p: PartnerProfile) => void }) {
   const { data } = useStore();
@@ -145,56 +139,36 @@ function StepBody({ step, p, set }: { step: number; p: PartnerProfile; set: (p: 
     const logs = logValues(data);
     const fromLog = () => set({
       ...p,
-      route: { ...p.route, redpoint: logs.topRoute ?? p.route.redpoint, comfy: p.route.comfy ?? (logs.recentRoute != null ? Math.max(0, logs.recentRoute - 1) : undefined) },
-      boulder: { ...p.boulder, top: logs.topBoulder ?? p.boulder.top, comfy: p.boulder.comfy ?? (logs.recentBoulder != null ? Math.max(0, logs.recentBoulder - 1) : undefined) },
+      route: { ...p.route, comfy: p.route.comfy ?? (logs.recentRoute != null ? Math.max(0, logs.recentRoute - 1) : undefined) },
+      boulder: { ...p.boulder, comfy: p.boulder.comfy ?? (logs.recentBoulder != null ? Math.max(0, logs.recentBoulder - 1) : undefined) },
     });
-    const any = logs.topRoute != null || logs.topBoulder != null;
+    const any = logs.recentRoute != null || logs.recentBoulder != null;
     return (
       <div className="flex flex-col gap-4">
         {any && (
           <button type="button" onClick={fromLog} className="flex min-h-14 items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-3.5 py-2.5 text-left">
             <Download size={18} className="shrink-0 text-route" aria-hidden="true" />
-            <span className="flex flex-col"><b className="text-[15px]">Use my DYNOMARK log</b><span className="text-xs text-muted">Fills your hardest sends{logs.topRoute != null ? ': ' + routeText(logs.topRoute) : ''}{logs.topBoulder != null ? (logs.topRoute != null ? ', ' : ': ') + boulderText(logs.topBoulder) : ''}. You can change them.</span></span>
+            <span className="flex flex-col"><b className="text-[15px]">Use my DYNOMARK log</b><span className="text-xs text-muted">Fills a comfortable grade from your recent sends{logs.recentRoute != null ? ': ' + routeText(Math.max(0, logs.recentRoute - 1)) : ''}{logs.recentBoulder != null ? (logs.recentRoute != null ? ', ' : ': ') + boulderText(Math.max(0, logs.recentBoulder - 1)) : ''}. You can change them.</span></span>
           </button>
         )}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex flex-col gap-1.5"><L htmlFor="pm-years">Years climbing</L><input id="pm-years" type="number" inputMode="numeric" min={0} max={60} className={inputCls} value={p.experience.years ?? ''} onChange={(e) => up('experience', { years: e.target.value === '' ? undefined : Math.max(0, Math.min(60, Math.round(Number(e.target.value)))) })} /></div>
-          <div className="flex flex-col gap-1.5"><L>Overall level</L><select aria-label="Overall level" className="min-h-12 rounded-[14px] border border-line bg-surface px-3 text-base text-ink" value={p.experience.level ?? ''} onChange={(e) => up('experience', { level: (e.target.value || undefined) as PartnerProfile['experience']['level'] })}><option value="">—</option>{LEVELS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}</select></div>
-        </div>
-        <div className="flex flex-col gap-1.5"><L>Rope experience</L><Chips label="Rope experience" options={ROPE_STYLES} value={p.experience.rope} onChange={(v) => up('experience', { rope: v })} /></div>
         <h2 className="m-0 mt-1 font-display text-lg font-black text-route">Routes</h2>
         <div className="grid grid-cols-2 gap-3">
-          <GradeField t="route" label="Comfortable" value={p.route.comfy} on={(v) => up('route', { comfy: v })} />
-          <GradeField t="route" label="Hardest redpoint" value={p.route.redpoint} on={(v) => up('route', { redpoint: v })} />
-          <GradeField t="route" label="Hardest onsight" value={p.route.onsight} on={(v) => up('route', { onsight: v })} />
-          <GradeField t="route" label="Hardest flash" value={p.route.flash} on={(v) => up('route', { flash: v })} />
+          <div className="col-span-2"><GradeField t="route" label="Comfortable grade" value={p.route.comfy} on={(v) => up('route', { comfy: v })} /></div>
           <GradeField t="route" label="Partner range from" value={p.route.lo} on={(v) => up('route', { lo: v })} />
           <GradeField t="route" label="to" value={p.route.hi} on={(v) => up('route', { hi: v })} />
         </div>
         <h2 className="m-0 mt-1 font-display text-lg font-black text-boulder">Bouldering</h2>
         <div className="grid grid-cols-2 gap-3">
-          <GradeField t="boulder" label="Comfortable" value={p.boulder.comfy} on={(v) => up('boulder', { comfy: v })} />
-          <GradeField t="boulder" label="Hardest send" value={p.boulder.top} on={(v) => up('boulder', { top: v })} />
-          <GradeField t="boulder" label="Hardest flash" value={p.boulder.flash} on={(v) => up('boulder', { flash: v })} />
-          <GradeField t="boulder" label="Current project" value={p.boulder.project} on={(v) => up('boulder', { project: v })} />
+          <div className="col-span-2"><GradeField t="boulder" label="Comfortable grade" value={p.boulder.comfy} on={(v) => up('boulder', { comfy: v })} /></div>
           <GradeField t="boulder" label="Partner range from" value={p.boulder.lo} on={(v) => up('boulder', { lo: v })} />
           <GradeField t="boulder" label="to" value={p.boulder.hi} on={(v) => up('boulder', { hi: v })} />
         </div>
-        <p className="m-0 text-xs text-muted">Grades show in each climber’s own grade system. The partner range is who you’d like to climb with; leave it empty for anyone.</p>
+        <p className="m-0 text-xs text-muted">Fill in routes, bouldering or both. Grades show in each climber’s own grade system. The partner range is the grades you’d like a partner to climb at; leave it empty for anyone.</p>
       </div>
     );
   }
 
   if (step === 2) {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5"><L>What do you climb? (at least one)</L><Chips label="Disciplines" options={DISCIPLINES} value={p.disciplines} onChange={(v) => set({ ...p, disciplines: v })} /></div>
-        <div className="flex flex-col gap-1.5"><L>Where</L><Segmented label="Where you climb" value={p.where ?? 'indoor'} onChange={(v) => set({ ...p, where: v })} options={[{ value: 'indoor', label: 'Indoors' }, { value: 'outdoor', label: 'Outdoors' }, { value: 'both', label: 'Both' }]} /></div>
-      </div>
-    );
-  }
-
-  if (step === 3) {
     const setQual = (q: Qual, v: 'no' | 'self' | 'gym') => { const b = { ...p.belay }; if (v === 'no') delete b[q]; else b[q] = v; set({ ...p, belay: b }); };
     return (
       <div className="flex flex-col gap-4">
@@ -210,56 +184,25 @@ function StepBody({ step, p, set }: { step: number; p: PartnerProfile; set: (p: 
             );
           })}
         </ul>
-        <div className="flex flex-col gap-1.5"><L>My partner must have</L><Chips label="Partner requirements" options={NEEDS} value={p.needs} onChange={(v) => set({ ...p, needs: v })} /><span className="text-xs text-muted">Requirements filter people out of Find. They are never part of the match score.</span></div>
-        <div className="flex flex-col gap-1.5"><L>Open to</L><Chips label="Open to" options={[{ id: 'beginners-ok', label: 'Climbing with beginners' }, { id: 'prefer-experienced', label: 'Prefer experienced partners' }]} value={p.openness} onChange={(v) => set({ ...p, openness: v })} /></div>
       </div>
     );
   }
 
-  if (step === 4) return <GymsStep p={p} set={set} />;
+  if (step === 3) return <GymsStep p={p} set={set} />;
 
-  if (step === 5) {
+  if (step === 4) {
     return (
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5"><L>Right now</L>
-          <div role="radiogroup" aria-label="Looking for a partner" className="flex flex-col gap-2">
-            {STATUSES.map((s) => (
-              <button key={s.id} type="button" role="radio" aria-checked={p.availability.status === s.id} onClick={() => up('availability', { status: s.id })}
-                className={cx('flex min-h-12 items-center gap-3 rounded-2xl border-2 px-3.5 text-left text-[15px] font-semibold', p.availability.status === s.id ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
-                <span aria-hidden="true" className={cx('flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2', p.availability.status === s.id ? 'border-accent' : 'border-muted')}>{p.availability.status === s.id && <span className="h-2.5 w-2.5 rounded-full bg-accent" />}</span>{s.label}
-              </button>
-            ))}
-          </div>
-        </div>
         <div className="flex flex-col gap-1.5"><L>Days</L><Chips label="Days" options={DAYS.map((d) => ({ id: d.id, label: d.short }))} value={p.availability.days} onChange={(v) => up('availability', { days: v })} /></div>
         <div className="flex flex-col gap-1.5"><L>Times</L><Chips label="Times" options={TIMES} value={p.availability.times} onChange={(v) => up('availability', { times: v })} /></div>
-        <div className="flex flex-col gap-1.5"><L>Usual session</L><Pick label="Usual session" options={DURATIONS} value={p.availability.duration} onChange={(v) => up('availability', { duration: v })} /></div>
-        <div className="flex flex-col gap-1.5"><L>How often</L><Pick label="How often" options={FREQUENCIES} value={p.availability.frequency} onChange={(v) => up('availability', { frequency: v })} /></div>
       </div>
     );
   }
 
-  if (step === 6) {
-    return (
-      <div className="flex flex-col gap-4">
-        <Chips label="Goals" options={GOALS} value={p.goals.list} max={6} onChange={(v) => up('goals', { list: v })} />
-        <div className="flex flex-col gap-1.5">
-          <L htmlFor="pm-goal">In your words (optional)</L>
-          <input id="pm-goal" className={inputCls} value={p.goals.text} maxLength={TEXT_MAX.goal} onChange={(e) => up('goals', { text: e.target.value })} placeholder="e.g. Send my first 5.11 outside this spring" />
-        </div>
-      </div>
-    );
-  }
-
-  // Step 8: how you climb, and what matters most in a match.
-  const PRIO: { id: MatchPart; label: string }[] = [{ id: 'grades', label: 'Similar grades' }, { id: 'place', label: 'Same gym or close by' }, { id: 'availability', label: 'Same schedule' }, { id: 'style', label: 'Same style' }, { id: 'experience', label: 'Experience' }, { id: 'goals', label: 'Same goals' }];
-  const prio = (Object.keys(p.priority) as MatchPart[]).filter((k) => p.priority[k] === 2);
+  // Step 6: how you climb.
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5"><L>Your sessions are</L><Chips label="Approach" options={APPROACHES} value={p.style.approach} max={3} onChange={(v) => up('style', { approach: v })} /></div>
-      <div className="flex flex-col gap-1.5"><L>You’re looking for a partner who is</L><Chips label="Partner" options={PARTNER_KINDS} value={p.style.partner} max={3} onChange={(v) => up('style', { partner: v })} /></div>
-      <div className="flex flex-col gap-1.5"><L>During a session you like to</L><Chips label="Session" options={SESSION_WAYS} value={p.style.session} max={4} onChange={(v) => up('style', { session: v })} /></div>
-      <div className="flex flex-col gap-1.5"><L>What matters most in a match? (up to 2)</L><Chips label="Match priorities" options={PRIO} value={prio} max={2} onChange={(v) => set({ ...p, priority: Object.fromEntries(v.map((k) => [k, 2])) })} /></div>
     </div>
   );
 }
@@ -275,22 +218,20 @@ function GymsStep({ p, set }: { p: PartnerProfile; set: (p: PartnerProfile) => v
   const dir = useDirectory();
   const { data } = useStore();
   const [q, setQ] = useState('');
-  const [slot, setSlot] = useState<'primary' | 'secondary' | 'willing'>(p.gyms.primary ? 'secondary' : 'primary');
-  const [crag, setCrag] = useState('');
+  const [slot, setSlot] = useState<'primary' | 'secondary'>(p.gyms.primary ? 'secondary' : 'primary');
   const mine: GymRef[] = useMemo(() => (data.savedGyms ?? []).filter((g) => !g.custom && !g.outdoor).map((g) => ({ id: g.id, name: g.name, city: g.city, lat: g.lat, lng: g.lng })), [data.savedGyms]);
   const results: GymRef[] = useMemo(() => (dir && q.trim().length >= 2 ? searchGyms(dir.gyms.filter((g) => !g.custom && !g.outdoor), q).slice(0, 8).map(ref) : []), [dir, q]);
-  const taken = new Set([p.gyms.primary?.id, ...p.gyms.secondary.map((g) => g.id), ...p.gyms.willing.map((g) => g.id)]);
+  const taken = new Set([p.gyms.primary?.id, ...p.gyms.secondary.map((g) => g.id)]);
   const add = (g: GymRef) => {
     const gyms = { ...p.gyms };
     if (slot === 'primary') { gyms.primary = g; gyms.secondary = gyms.secondary.filter((x) => x.id !== g.id); }
-    else if (slot === 'secondary') gyms.secondary = [...gyms.secondary.filter((x) => x.id !== g.id), g].slice(0, 3);
-    else gyms.willing = [...gyms.willing.filter((x) => x.id !== g.id), g].slice(0, 5);
+    else gyms.secondary = [...gyms.secondary.filter((x) => x.id !== g.id), g].slice(0, 5);
     const near = gyms.primary?.lat != null && gyms.primary.lng != null ? roundNear(gyms.primary.lat, gyms.primary.lng) : p.near;
     set({ ...p, gyms, near });
     setQ('');
     if (slot === 'primary') setSlot('secondary');
   };
-  const drop = (id: string) => set({ ...p, gyms: { ...p.gyms, primary: p.gyms.primary?.id === id ? undefined : p.gyms.primary, secondary: p.gyms.secondary.filter((g) => g.id !== id), willing: p.gyms.willing.filter((g) => g.id !== id) } });
+  const drop = (id: string) => set({ ...p, gyms: { primary: p.gyms.primary?.id === id ? undefined : p.gyms.primary, secondary: p.gyms.secondary.filter((g) => g.id !== id) } });
   const Row = ({ g, tag }: { g: GymRef; tag: string }) => (
     <li className="flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-surface px-3.5 py-2">
       <span className="flex min-w-0 flex-1 flex-col"><b className="truncate text-[15px]">{g.name}</b><span className="truncate text-xs text-muted">{tag}{g.city ? ' · ' + g.city : ''}</span></span>
@@ -299,13 +240,13 @@ function GymsStep({ p, set }: { p: PartnerProfile; set: (p: PartnerProfile) => v
   );
   return (
     <div className="flex flex-col gap-4">
+      <p className="m-0 text-sm leading-snug text-muted">Which gyms do you climb at? Pick your main gym, then any others (up to five).</p>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
         {p.gyms.primary && <Row g={p.gyms.primary} tag="Main gym" />}
         {p.gyms.secondary.map((g) => <Row key={g.id} g={g} tag="Also climb at" />)}
-        {p.gyms.willing.map((g) => <Row key={g.id} g={g} tag="Happy to visit" />)}
       </ul>
       <div className="flex flex-col gap-2">
-        <Segmented size="sm" label="Add as" value={slot} onChange={setSlot} options={[{ value: 'primary', label: 'Main gym' }, { value: 'secondary', label: 'Also climb at' }, { value: 'willing', label: 'Would visit' }]} />
+        <Segmented size="sm" label="Add as" value={slot} onChange={setSlot} options={[{ value: 'primary', label: 'Main gym' }, { value: 'secondary', label: 'Also climb at' }]} />
         <div className="flex min-h-12 items-center gap-2 rounded-[14px] border border-line bg-surface px-3.5">
           <Search size={17} className="shrink-0 text-muted" aria-hidden="true" />
           <input aria-label="Search gyms" value={q} onChange={(e) => setQ(e.target.value)} placeholder={dir === undefined ? 'Loading gyms…' : 'Search gyms by name or city'} className="h-11 min-w-0 flex-1 border-0 bg-transparent text-base text-ink outline-none" />
@@ -316,18 +257,6 @@ function GymsStep({ p, set }: { p: PartnerProfile; set: (p: PartnerProfile) => v
           ))}
         </ul>
         {q.trim().length < 2 && mine.length > 0 && <span className="text-xs text-muted">Your gyms. Search for others.</span>}
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[13px] font-semibold text-muted">Search radius</span>
-        <Pick required label="Search radius" options={RADII.map((r) => ({ id: String(r), label: radiusText(r, data.settings.units) }))} value={String(p.gyms.radius)} onChange={(v) => set({ ...p, gyms: { ...p.gyms, radius: Number(v) as PartnerProfile['gyms']['radius'] } })} />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="pm-crag" className="text-[13px] font-semibold text-muted">Outdoor areas you climb (optional)</label>
-        <div className="flex gap-2">
-          <input id="pm-crag" className={inputCls} value={crag} maxLength={TEXT_MAX.crag} onChange={(e) => setCrag(e.target.value)} placeholder="e.g. Yosemite, Castle Rock" />
-          <Button disabled={!crag.trim() || p.gyms.crags.length >= 5} onClick={() => { set({ ...p, gyms: { ...p.gyms, crags: [...p.gyms.crags, crag.trim()] } }); setCrag(''); }}>Add</Button>
-        </div>
-        {p.gyms.crags.length > 0 && <div className="flex flex-wrap gap-2">{p.gyms.crags.map((c) => <button key={c} type="button" onClick={() => set({ ...p, gyms: { ...p.gyms, crags: p.gyms.crags.filter((x) => x !== c) } })} className="flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-semibold" aria-label={'Remove ' + c}>{c}<X size={14} aria-hidden="true" /></button>)}</div>}
       </div>
       <p className="m-0 text-xs text-muted">Others see your gyms and a distance rounded to about 10 km (6 mi). Never an address. Gyms you added yourself stay on this phone.</p>
     </div>
@@ -387,7 +316,7 @@ function Overview({ p, save, busy, edit, logs, demo }: { p: PartnerProfile; save
             </li>
           ))}
         </ul>
-        <p className="m-0 text-xs text-muted">Belay skills and partner requirements are always used to match, even when hidden. Your photo follows your Crew photo setting.</p>
+        <p className="m-0 text-xs text-muted">Your belay skills always show on your profile, so partners can check them. Your photo follows your Crew photo setting.</p>
       </Section>
 
       <Section title="Stats from my log">

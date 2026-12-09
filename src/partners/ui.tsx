@@ -8,7 +8,7 @@ import { fmtDistance } from '../lib/gymdir';
 import { href } from '../lib/router';
 import { usePartners } from './api';
 import { ProBadge, usePro } from '../lib/pro';
-import { DISCIPLINES, type Climber, type PartnerProfile } from './model';
+import { APPROACHES, type Climber, type PartnerProfile } from './model';
 import type { Match } from './match';
 
 export const routeText = (i?: number) => (i == null ? '' : gradeLabel('route', i));
@@ -88,8 +88,8 @@ export function MatchBadge({ m, big }: { m: Match; big?: boolean }) {
 
 export function gradeLine(p: Partial<PartnerProfile>) {
   const out: { t: 'route' | 'boulder'; text: string }[] = [];
-  if (p.route?.comfy != null) out.push({ t: 'route', text: routeText(p.route.comfy) + (p.route.redpoint != null && p.route.redpoint > p.route.comfy ? ' · max ' + routeText(p.route.redpoint) : '') });
-  if (p.boulder?.comfy != null) out.push({ t: 'boulder', text: boulderText(p.boulder.comfy) + (p.boulder.top != null && p.boulder.top > p.boulder.comfy ? ' · max ' + boulderText(p.boulder.top) : '') });
+  if (p.route?.comfy != null) out.push({ t: 'route', text: routeText(p.route.comfy) });
+  if (p.boulder?.comfy != null) out.push({ t: 'boulder', text: boulderText(p.boulder.comfy) });
   return out;
 }
 
@@ -121,7 +121,6 @@ export function activeText(days?: number) {
 export function ClimberCard({ c, m, units, foot }: { c: Climber; m?: Match; units: 'lb' | 'kg'; foot?: ReactNode }) {
   const p = c.p;
   const gym = p.gyms?.primary;
-  const ds = (p.disciplines ?? []).slice(0, 3).map((d) => DISCIPLINES.find((x) => x.id === d)?.short).filter(Boolean);
   const checked = p.belay?.['lead-belay'] === 'gym' || p.belay?.['tr-belay'] === 'gym';
   return (
     <article className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface p-4">
@@ -140,7 +139,7 @@ export function ClimberCard({ c, m, units, foot }: { c: Climber; m?: Match; unit
       </a>
       <div className="flex flex-wrap gap-1.5">
         {gradeLine(p).map((g) => <span key={g.t} className={cx('rounded-lg px-2 py-1 font-mono text-xs font-bold', g.t === 'route' ? 'bg-accent/15 text-route' : 'bg-orange/15 text-boulder')}>{g.text}</span>)}
-        {ds.map((d) => <span key={d} className="rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold">{d}</span>)}
+        {(p.style?.approach ?? []).slice(0, 2).map((a) => <span key={a} className="rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold">{APPROACHES.find((x) => x.id === a)?.label}</span>)}
         {checked && <span className="flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold"><BadgeCheck size={13} className="text-route" aria-hidden="true" />Gym-checked belay</span>}
       </div>
       {m && m.reasons.length > 0 && <p className="m-0 text-[13px] leading-snug text-muted">{m.reasons.slice(0, 3).join(' · ')}</p>}

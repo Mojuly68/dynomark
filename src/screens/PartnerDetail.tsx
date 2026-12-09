@@ -13,12 +13,12 @@ import { connect, usePartners } from '../partners/api';
 import { usePro, useUpsell } from '../lib/pro';
 import { WEIGHTS, match } from '../partners/match';
 import {
-  APPROACHES, DAYS, DISCIPLINES, DURATIONS, FREQUENCIES, GOALS, INTROS, INVITE_NOTES, LEVELS, LOG_STATS, NEEDS, PARTNER_KINDS, QUALS, ROPE_STYLES, SESSION_WAYS, STATUSES, TIMES,
+  APPROACHES, DAYS, DISCIPLINES, INTROS, INVITE_DISCIPLINES, INVITE_NOTES, LOG_STATS, QUALS, TIMES,
   type Climber, type Discipline, type GymRef, type MatchPart, type PartnerProfile,
 } from '../partners/model';
 import { Pick, SafetyNote, SampleTag, Section, activeText, boulderText, nameOf, partnersChanged, placeText, routeText } from '../partners/ui';
 
-const PART_LABEL: Record<MatchPart, string> = { grades: 'Grades', place: 'Gyms and distance', availability: 'Schedule', style: 'Climbing style', experience: 'Experience', goals: 'Goals' };
+const PART_LABEL: Record<MatchPart, string> = { grades: 'Grades', place: 'Gyms and distance', availability: 'Schedule', style: 'Climbing approach' };
 const REPORTS = ['Harassment', 'Inappropriate behaviour', 'Fake profile', 'Unsafe climbing behaviour', 'Spam', 'Something else'];
 const label = <T extends string>(list: { id: T; label: string }[], id?: T) => list.find((x) => x.id === id)?.label;
 
@@ -79,8 +79,6 @@ export function PartnerDetail({ id }: { id: string }) {
         </span>
       </section>
 
-      {p.availability?.status && <p className="m-0 flex items-center gap-2 text-sm font-semibold"><span aria-hidden="true" className={cx('h-2.5 w-2.5 rounded-full', p.availability.status === 'not-looking' ? 'bg-muted' : 'bg-accent')} />{label(STATUSES, p.availability.status)}</p>}
-
       <div className="flex gap-2">
         {c.relation === 'none' && <Button variant="primary" className="flex-1" onClick={() => (isPro ? setSheet('connect') : proAsk())}><UserPlus size={17} aria-hidden="true" />Connect</Button>}
         {c.relation === 'outgoing' && <Button className="flex-1" disabled>Request sent</Button>}
@@ -118,21 +116,9 @@ export function PartnerDetail({ id }: { id: string }) {
         <Section title="Grades">
           <div className="grid grid-cols-2 gap-2">
             {p.route?.comfy != null && <Stat2 tone="text-route" v={routeText(p.route.comfy)} l="Routes, comfortable" />}
-            {p.route?.redpoint != null && <Stat2 tone="text-route" v={routeText(p.route.redpoint)} l="Hardest redpoint" />}
-            {p.route?.onsight != null && <Stat2 tone="text-route" v={routeText(p.route.onsight)} l="Hardest onsight" />}
             {p.boulder?.comfy != null && <Stat2 tone="text-boulder" v={boulderText(p.boulder.comfy)} l="Boulders, comfortable" />}
-            {p.boulder?.top != null && <Stat2 tone="text-boulder" v={boulderText(p.boulder.top)} l="Hardest boulder" />}
-            {p.boulder?.flash != null && <Stat2 tone="text-boulder" v={boulderText(p.boulder.flash)} l="Hardest flash" />}
           </div>
           {(p.route?.lo != null || p.boulder?.lo != null) && <p className="m-0 text-xs text-muted">Looking for partners around {[p.route?.lo != null ? routeText(p.route.lo) + '–' + routeText(p.route.hi ?? p.route.lo) : '', p.boulder?.lo != null ? boulderText(p.boulder.lo) + '–' + boulderText(p.boulder.hi ?? p.boulder.lo) : ''].filter(Boolean).join(' and ')}.</p>}
-        </Section>
-      )}
-
-      {(p.disciplines?.length || p.experience) && (
-        <Section title="Experience">
-          <div className="flex flex-wrap gap-1.5">{(p.disciplines ?? []).map((d: Discipline) => <span key={d} className="rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold">{label(DISCIPLINES, d)}</span>)}</div>
-          {p.experience && <p className="m-0 text-sm">{[p.experience.years != null ? p.experience.years + (p.experience.years === 1 ? ' year' : ' years') + ' climbing' : '', label(LEVELS, p.experience.level), p.experience.rope?.length ? 'Ropes: ' + p.experience.rope.map((r) => label(ROPE_STYLES, r)).join(', ') : ''].filter(Boolean).join(' · ')}</p>}
-          {p.openness?.includes('beginners-ok') && <p className="m-0 text-[13px] text-muted">Happy to climb with beginners.</p>}
         </Section>
       )}
 
@@ -143,17 +129,14 @@ export function PartnerDetail({ id }: { id: string }) {
           ))}
           {!QUALS.some((q) => checked(q.id)) && <li className="text-sm text-muted">No belay skills listed.</li>}
         </ul>
-        {p.needs?.length ? <p className="m-0 text-[13px] text-muted">Needs a partner with: {p.needs.map((n) => label(NEEDS, n)?.replace(/^Must have /, '')).join(', ')}.</p> : null}
         <SafetyNote />
       </Section>
 
-      {!hidden('gyms') && p.gyms && (p.gyms.primary || p.gyms.secondary?.length || p.gyms.crags?.length) && (
+      {!hidden('gyms') && p.gyms && (p.gyms.primary || p.gyms.secondary?.length) && (
         <Section title="Gyms">
           <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
             {p.gyms.primary && <li><b>{p.gyms.primary.name}</b> <span className="text-xs text-muted">main gym</span></li>}
             {p.gyms.secondary?.map((g) => <li key={g.id}>{g.name}</li>)}
-            {p.gyms.willing?.length ? <li className="text-[13px] text-muted">Would visit: {p.gyms.willing.map((g) => g.name).join(', ')}</li> : null}
-            {p.gyms.crags?.length ? <li className="text-[13px] text-muted">Outdoors: {p.gyms.crags.join(', ')}</li> : null}
           </ul>
         </Section>
       )}
@@ -161,23 +144,15 @@ export function PartnerDetail({ id }: { id: string }) {
       {!hidden('availability') && p.availability && (p.availability.days?.length || p.availability.times?.length) && (
         <Section title="Availability">
           <div className="flex flex-wrap gap-1.5">{DAYS.map((d) => <span key={d.id} className={cx('flex h-9 w-10 items-center justify-center rounded-lg text-xs font-bold', p.availability!.days.includes(d.id) ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted')}>{d.short}</span>)}</div>
-          <p className="m-0 text-sm">{[p.availability.times.map((t) => label(TIMES, t)).join(', '), label(DURATIONS, p.availability.duration), label(FREQUENCIES, p.availability.frequency)].filter(Boolean).join(' · ')}</p>
+          {p.availability.times.length > 0 && <p className="m-0 text-sm">{p.availability.times.map((t) => label(TIMES, t)).join(', ')}</p>}
         </Section>
       )}
 
-      {!hidden('goals') && p.goals && (p.goals.list?.length || p.goals.text) && (
-        <Section title="Goals">
-          <div className="flex flex-wrap gap-1.5">{p.goals.list.map((g) => <span key={g} className="rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold">{label(GOALS, g)}</span>)}</div>
-          {p.goals.text && <p className="m-0 text-sm">{p.goals.text}</p>}
-        </Section>
-      )}
-
-      {!hidden('style') && p.style && (p.style.approach?.length || p.style.partner?.length || p.style.session?.length) && (
+      {!hidden('style') && p.style?.approach?.length ? (
         <Section title="How they like to climb">
-          <p className="m-0 text-sm leading-relaxed">{[...p.style.approach.map((x) => label(APPROACHES, x)), ...p.style.session.map((x) => label(SESSION_WAYS, x))].filter(Boolean).join(' · ')}</p>
-          {p.style.partner.length > 0 && <p className="m-0 text-[13px] text-muted">Looking for: {p.style.partner.map((x) => label(PARTNER_KINDS, x)?.toLowerCase()).join(', ')}</p>}
+          <p className="m-0 text-sm leading-relaxed">{p.style.approach.map((x) => label(APPROACHES, x)).filter(Boolean).join(' · ')}</p>
         </Section>
-      )}
+      ) : null}
 
       {!hidden('log') && p.log && Object.keys(p.log.values ?? {}).length > 0 && (
         <Section title="From their DYNOMARK log">
@@ -243,14 +218,13 @@ const localDate = (d: Date) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '
 function InviteBody({ c, mine, busy, onSend }: { c: Climber; mine: PartnerProfile | null; busy: boolean; onSend: (i: { gym: { id: string; name: string }; at: string; durationMin: number; discipline: Discipline; note?: number }) => void }) {
   const gyms: GymRef[] = [];
   const seen = new Set<string>();
-  [mine?.gyms.primary, c.p.gyms?.primary, ...(mine?.gyms.secondary ?? []), ...(c.p.gyms?.secondary ?? []), ...(mine?.gyms.willing ?? [])].forEach((g) => { if (g && !seen.has(g.id)) { seen.add(g.id); gyms.push(g); } });
-  const ds = [...new Set([...(c.p.disciplines ?? []), ...(mine?.disciplines ?? [])])].filter((d) => !DISCIPLINES.find((x) => x.id === d)?.outdoor);
+  [mine?.gyms.primary, c.p.gyms?.primary, ...(mine?.gyms.secondary ?? []), ...(c.p.gyms?.secondary ?? [])].forEach((g) => { if (g && !seen.has(g.id)) { seen.add(g.id); gyms.push(g); } });
   const tomorrow = new Date(Date.now() + 864e5);
   const [gym, setGym] = useState(gyms[0]?.id ?? '');
   const [day, setDay] = useState(localDate(tomorrow));
   const [time, setTime] = useState('18:00');
   const [dur, setDur] = useState('120');
-  const [disc, setDisc] = useState<Discipline | undefined>(ds[0] ?? 'in-boulder');
+  const [disc, setDisc] = useState<Discipline | undefined>('in-boulder');
   const [note, setNote] = useState<string | undefined>(undefined);
   const at = new Date(day + 'T' + time);
   const bad = !gym ? 'Pick a gym.' : isNaN(at.getTime()) ? 'Pick a date and time.' : at.getTime() < Date.now() ? 'Pick a time in the future.' : at.getTime() > Date.now() + 60 * 864e5 ? 'Pick a date in the next 60 days.' : !disc ? 'Pick what you’ll climb.' : null;
@@ -263,7 +237,7 @@ function InviteBody({ c, mine, busy, onSend }: { c: Climber; mine: PartnerProfil
         <label className="flex flex-col gap-1.5 text-[13px] font-semibold text-muted">Time<input type="time" className={inputCls} value={time} step={900} onChange={(e) => setTime(e.target.value)} /></label>
       </div>
       <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold text-muted">How long</span><Pick required label="How long" options={[{ id: '60', label: '1 h' }, { id: '90', label: '1.5 h' }, { id: '120', label: '2 h' }, { id: '180', label: '3 h' }]} value={dur} onChange={(v) => setDur(v ?? dur)} /></div>
-      <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold text-muted">Climbing</span><Pick required label="Climbing" options={(ds.length ? ds : (['in-boulder', 'in-toprope', 'in-lead'] as Discipline[])).map((d) => ({ id: d, label: DISCIPLINES.find((x) => x.id === d)!.short }))} value={disc} onChange={setDisc} /></div>
+      <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold text-muted">Climbing</span><Pick required label="Climbing" options={INVITE_DISCIPLINES.map((d) => ({ id: d, label: DISCIPLINES.find((x) => x.id === d)!.short }))} value={disc} onChange={setDisc} /></div>
       <div className="flex flex-col gap-1.5"><span className="text-[13px] font-semibold text-muted">Add a note (optional)</span><Pick label="Note" options={INVITE_NOTES.map((n, i) => ({ id: String(i), label: n }))} value={note} onChange={setNote} /></div>
       {bad && <p role="alert" className="m-0 text-sm text-[#FFB199]">{bad}</p>}
       <Button variant="primary" size="lg" disabled={busy || !!bad} onClick={() => onSend({ gym: { id: gym, name: gyms.find((g) => g.id === gym)!.name }, at: at.toISOString(), durationMin: Number(dur), discipline: disc!, note: note != null ? Number(note) : undefined })}>{busy ? 'Sending…' : 'Send invite'}</Button>
