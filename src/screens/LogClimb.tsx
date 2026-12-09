@@ -13,6 +13,7 @@ import { ANGLES, ANGLE_LABEL, BOULDER_STYLES, HOLD_COLORS, OUTCOMES, ROUTE_HOLDS
 import { deleteClimb, duplicateClimb, finishSession, logClimb, logClimbInto, restoreClimb, updateClimb, type ClimbInput } from '../store/actions';
 import { fmtClock, fmtDayYear, fmtTime, toLocalInput } from '../lib/dates';
 import { navigate } from '../lib/router';
+import { maybeAskForReview } from '../lib/review';
 import { maxGradeIdx, warmupLadder, workingGrade } from '../lib/warmup';
 import { haptic } from '../lib/native';
 
@@ -195,6 +196,8 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
   const finish = () => {
     const r = finishSession(data);
     replace(r.data);
+    // A good session (a flash, onsight or send) is a happy moment to ask for a rating; lib/review.ts rate-limits it.
+    if (r.sessionId && sessionClimbs.some((c) => !c.warmup && ['flash', 'onsight', 'sent', 'redpoint'].includes(c.outcome))) maybeAskForReview(r.data);
     if (r.sessionId) navigate('/session/' + r.sessionId); else { toast('Session closed. No climbs were logged, so nothing was saved.'); navigate('/'); }
   };
 

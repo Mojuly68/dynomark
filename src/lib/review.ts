@@ -6,6 +6,7 @@ import type { AppData } from '../types';
  * Apple decides whether the prompt actually appears (at most 3 times a year per person) and never shows it
  * in TestFlight. Our own rules on top, so it never nags:
  *  - the iPhone app only (Android and the web version do nothing),
+ *  - asked after a project send or after finishing a session that had a flash, onsight or send,
  *  - a real log, not the demo account, with at least 5 sessions,
  *  - installed at least 3 days ago,
  *  - asked at most once every 120 days.
