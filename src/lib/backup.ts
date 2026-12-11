@@ -57,7 +57,7 @@ export function parseBackup(raw: unknown): BackupInfo {
     goals: rows(src.goals).filter((g) => str(g.id) && date(g.createdAt) && ['grade', 'project', 'sends', 'weekly'].includes(g.kind as string)),
     exercises: [...exercises, ...base.exercises.filter((e) => !known.has(e.id))],
     routines: rows(src.routines).filter((r) => str(r.id) && str(r.name) && Array.isArray(r.exerciseIds)),
-    settings: { ...base.settings, ...rest, favorites: Array.isArray(settings.favorites) ? settings.favorites.filter(str) : [], theme: settings.theme === 'light' ? 'light' : 'dark', units: settings.units === 'kg' ? 'kg' : 'lb' },
+    settings: { ...base.settings, ...rest, favorites: Array.isArray(settings.favorites) ? settings.favorites.filter(str) : [], theme: settings.theme === 'light' || settings.theme === 'system' ? settings.theme : 'dark', units: settings.units === 'kg' ? 'kg' : 'lb' },
     activeSessionId: null, activeTrainingId: null,
   } as unknown as AppData;
   return { app: 'DYNOMARK', format: 1, savedAt: date(top.savedAt) ? top.savedAt : new Date().toISOString(), device: str(top.device) ? top.device : undefined, data };

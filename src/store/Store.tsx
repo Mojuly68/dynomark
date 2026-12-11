@@ -8,6 +8,7 @@ import { normalize } from './actions';
 import { dayKey } from '../lib/dates';
 import { setGradeSystems } from '../lib/grades';
 import { markInstall } from '../lib/membership';
+import { useResolvedTheme } from '../lib/theme';
 
 interface StoreValue {
   data: AppData;
@@ -43,12 +44,13 @@ export function StoreProvider({ children, store = localStore }: { children: Reac
     return () => clearTimeout(t);
   }, [data, store]);
 
+  const theme = useResolvedTheme(data.settings.theme);
   useEffect(() => {
-    document.documentElement.dataset.theme = data.settings.theme;
-    void syncStatusBar(data.settings.theme);
+    document.documentElement.dataset.theme = theme;
+    void syncStatusBar(theme);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', data.settings.theme === 'light' ? '#F3F2ED' : '#111214');
-  }, [data.settings.theme]);
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#F3F2ED' : '#111214');
+  }, [theme]);
 
   const update = useCallback((fn: (d: AppData) => AppData) => setData((d) => fn(d)), []);
   const replace = useCallback((d: AppData) => setData(d), []);

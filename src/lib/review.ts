@@ -14,6 +14,11 @@ import type { AppData } from '../types';
  */
 const Review = registerPlugin<{ request(): Promise<void> }>('Review');
 
+/** The "Rate DYNOMARK" button opens the store page: Apple's pop-up may silently not appear, so it can't sit behind a button. */
+export const STORE_REVIEW_URL = Capacitor.getPlatform() === 'android'
+  ? 'https://play.google.com/store/apps/details?id=com.studiovektor.dynomark'
+  : 'https://apps.apple.com/app/id6838461384?action=write-review';
+
 const KEY = 'dynomark.review';
 const INSTALL_KEY = 'dynomark.install';
 const DAY = 86_400_000;

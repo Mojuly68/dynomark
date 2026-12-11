@@ -253,7 +253,8 @@ export interface Achievement {
 }
 
 export interface Settings {
-  theme: 'dark' | 'light';
+  /** 'system' follows the phone's light or dark setting. */
+  theme: 'dark' | 'light' | 'system';
   units: 'lb' | 'kg';
   /** Grade systems to show. Absent = YDS and V-scale. Stored climbs never change. */
   gradeRoute?: 'yds' | 'french' | 'uiaa' | 'scand' | 'aus';

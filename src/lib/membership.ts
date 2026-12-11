@@ -42,6 +42,8 @@ export function markInstall(hadData: boolean) {
     if (localStorage.getItem(INSTALL_KEY)) return;
     const now = new Date().toISOString();
     localStorage.setItem(INSTALL_KEY, JSON.stringify({ era: hadData ? 'free' : 'paid', at: now }));
+    // Brand-new installs get the walkthrough once (components/Walkthrough.tsx); people updating don't.
+    if (!hadData) localStorage.setItem('dynomark.tour', 'pending');
     if (hadData && isNative()) localStorage.setItem(FOUNDER_KEY, now);
   } catch {
     /* storage unavailable: treat as a normal install */

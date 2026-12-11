@@ -13,6 +13,7 @@ import { useAutoBackup } from './lib/autoBackup';
 import { useLiveSession } from './lib/live';
 import { useGoals } from './components/GoalsCard';
 import { useHealthSync } from './lib/health';
+import { Walkthrough } from './components/Walkthrough';
 
 // Each screen is its own chunk, so the first launch only downloads what it shows.
 const Dashboard = lazy(() => import('./screens/Dashboard').then((m) => ({ default: m.Dashboard })));
@@ -118,6 +119,7 @@ export function App() {
           <CrewProvider>
             <NearbyProvider>
               <Screens />
+              <Walkthrough />
             </NearbyProvider>
           </CrewProvider>
         </UpsellProvider>
