@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(WatchBridgePlugin.class); // Wear OS link (src/lib/watch.ts)
         registerPlugin(AppThemePlugin.class); // system bar colors (src/lib/native.ts)
         registerPlugin(GymLocationPlugin.class); // Nearby gyms (src/lib/location.ts)
+        registerPlugin(ReviewPlugin.class); // Play in-app rating (src/lib/review.ts)
         // Crew nearby (src/crew/radio.ts). Older Android needs the location to scan, so it stays hidden there.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) registerPlugin(NearbyPlugin.class);
         super.onCreate(savedInstanceState);

@@ -2,15 +2,15 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { AppData } from '../types';
 
 /**
- * The iOS rating prompt, asked at a happy moment: when the climber closes a project-send celebration.
+ * The store's rating prompt (Apple or Google Play), asked at a happy moment: when the climber closes a project-send celebration.
  * Apple decides whether the prompt actually appears (at most 3 times a year per person) and never shows it
  * in TestFlight. Our own rules on top, so it never nags:
- *  - the iPhone app only (Android and the web version do nothing),
+ *  - the iPhone and Android apps only (the web version does nothing),
  *  - asked after a project send or after finishing a session that had a flash, onsight or send,
  *  - a real log, not the demo account, with at least 5 sessions,
  *  - installed at least 3 days ago,
  *  - asked at most once every 120 days.
- * The native side is `ReviewPlugin` in ios/App/App/SceneDelegate.swift.
+ * The native side is `ReviewPlugin`: ios/App/App/SceneDelegate.swift and android/.../ReviewPlugin.java.
  */
 const Review = registerPlugin<{ request(): Promise<void> }>('Review');
 
@@ -40,9 +40,9 @@ export function reviewDue(data: Pick<AppData, 'user' | 'sessions'>, now = Date.n
   return true;
 }
 
-/** Call when a celebration closes. Safe everywhere: a no-op outside the iPhone app. */
+/** Call when a celebration closes. Safe everywhere: a no-op outside the phone apps. */
 export function maybeAskForReview(data: Pick<AppData, 'user' | 'sessions'>) {
-  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'ios') return;
+  if (!Capacitor.isNativePlatform()) return;
   if (!reviewDue(data)) return;
   try { localStorage.setItem(KEY, new Date().toISOString()); } catch { return; }
   // Let the celebration finish closing first, so the prompt doesn't land on top of it.

@@ -69,6 +69,13 @@ workflows:
       # Upload key added in Codemagic → Code signing identities → Android keystores, reference name below.
       android_signing:
         - dynomark_upload
+      vars:
+        # RevenueCat public SDK key for Google Play (starts with "goog_"; public by design).
+        # Set = Pro purchases on. Do not release to Play until the app's service account credentials are in RevenueCat.
+        VITE_RC_GOOGLE_KEY: goog_rMoCSQwidHAAayNSBkzClZTzxKb
+        VITE_SUPABASE_URL: https://eiiisquvxaveefwdzqyq.supabase.co
+        VITE_SUPABASE_ANON_KEY: sb_publishable_ayPPdJ9E82lWdZRgeuL-Pw_xZi4CIR1
+        VITE_PARTNERS: "true"
       node: 22
       java: 21
     scripts:
