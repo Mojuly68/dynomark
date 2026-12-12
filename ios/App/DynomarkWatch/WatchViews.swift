@@ -50,8 +50,14 @@ struct SessionPage: View {
                     .font(.system(size: 14))
                 } else {
                     Text("Ready").font(.system(size: 30, weight: .heavy)).foregroundStyle(Theme.ink)
-                    Text(m.gymName ?? "Your first log starts a session").font(.system(size: 13)).foregroundStyle(Theme.muted)
-                        .multilineTextAlignment(.center)
+                    HStack(spacing: 4) {
+                        if m.gymName != nil {
+                            Image(systemName: m.outdoor ? "mountain.2.fill" : "mappin.and.ellipse").font(.system(size: 11))
+                        }
+                        Text(m.gymName ?? "Your first log starts a session")
+                    }
+                    .font(.system(size: 13)).foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
                 }
 
                 if !m.unsynced.isEmpty {
@@ -70,7 +76,7 @@ struct SessionPage: View {
                     .tint(Theme.route)
                     .foregroundStyle(Theme.ink2)
                 } else {
-                    Text("Pick your gym in DYNOMARK on your iPhone first.")
+                    Text("Pick your gym or crag in DYNOMARK on your iPhone first.")
                         .font(.system(size: 14)).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                 }
 

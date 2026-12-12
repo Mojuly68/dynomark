@@ -12,6 +12,8 @@ import { useToast } from '../components/Toast';
 import { href, navigate } from '../lib/router';
 import { startOfWeek } from '../lib/dates';
 import { Capacitor } from '@capacitor/core';
+import { PARTNERS_ON } from '../partners/api';
+import { CrewTabs } from '../partners/ui';
 
 export function Crew() {
   const crew = useCrew();
@@ -42,7 +44,7 @@ function Join() {
   };
   const promises = [
     { icon: ShieldCheck, t: 'Your log stays on this phone', d: 'Only the sessions you choose to post are shared.' },
-    { icon: Users, t: 'Friends only', d: 'People see your posts after you accept them. No public profiles.' },
+    { icon: Users, t: 'Friends only', d: PARTNERS_ON ? 'People see your posts after you accept them. A partner profile is optional, 18+ only.' : 'People see your posts after you accept them. No public profiles.' },
     { icon: HandFist, t: 'No comments', d: 'Friends cheer with one tap: Allez, Send it, Crusher.' },
   ];
   return (
@@ -202,6 +204,7 @@ function Feed() {
         </a>
         <a href={href('/crew/settings')} aria-label="Sharing and privacy" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink"><Lock size={19} aria-hidden="true" /></a>
       </div>
+      {PARTNERS_ON && <CrewTabs at="crew" />}
       {crew.mode === 'demo' && <DemoNote />}
 
       {posts === null ? <div role="status" className="py-10 text-center text-sm text-muted">Loading your crew…</div> : (

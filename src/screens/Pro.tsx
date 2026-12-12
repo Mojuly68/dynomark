@@ -6,6 +6,7 @@ import { Logo } from '../components/Logo';
 import { Button, IconButton, cx } from '../components/ui';
 import { navigate } from '../lib/router';
 import { haptic } from '../lib/native';
+import { PARTNERS_ON } from '../partners/api';
 import { PLANS, PREVIEW_TRIAL_DAYS, PRO_PERKS, PRO_PREVIEW, PURCHASES_LIVE, grantPro, purchase, restore, usePro } from '../lib/pro';
 import { storePrices, type StorePrice } from '../lib/billing';
 import type { ProPlan } from '../types';
@@ -20,6 +21,7 @@ const COMPARE: [string, boolean][] = [
   ['Gym comparisons and grade adjustments', false],
   ['Hangboard % body-weight history', false],
   ['Every share-card style', false],
+  ...(PARTNERS_ON ? [['Crew with friends, answering invites', true], ['Find partners: search, connect, invite', false]] as [string, boolean][] : []),
 ];
 
 /** The paywall. Plans and copy follow the canvas design; purchases go through lib/pro.tsx. */

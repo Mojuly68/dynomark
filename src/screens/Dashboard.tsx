@@ -1,7 +1,9 @@
 import { useMemo, useState, useEffect } from 'react';
 import { GoalsCard } from '../components/GoalsCard';
 import { cloudCopies, type CloudFile } from '../lib/cloud';
-import { Check, ChevronRight, Flame, Play, Plus, Repeat2, Trophy, UserRound, Users } from 'lucide-react';
+import { Check, ChevronRight, Flame, Play, Plus, Repeat2, Trophy, UserRound, UserSearch, Users, Dumbbell, ChartColumn } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { CountBadge, useNewClimbers } from '../partners/ui';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { GymPicker } from '../components/GymPicker';
@@ -18,6 +20,7 @@ import { Logo } from '../components/Logo';
 import { Avatar } from '../components/Avatar';
 import { LockLabel, usePro, useUpsell } from '../lib/pro';
 import { CREW_ON } from '../crew/CrewProvider';
+import { PARTNERS_ON } from '../partners/api';
 
 export function Dashboard() {
   const { data, update, replace, gymById } = useStore();
@@ -99,14 +102,16 @@ export function Dashboard() {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* No greeting: a long name would crowd the Crew and profile buttons. Logo and date on the left, buttons on the right. */}
+      {/* No greeting: a long name would crowd the Crew / Find partners and profile buttons. Logo and date on the left, buttons on the right. */}
       <header className="flex items-center gap-2">
         <h1 className="sr-only">Home</h1>
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <Logo height={22} className="text-ink lg:hidden" />
-          <span className="text-[13px] text-muted">{now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+          <Logo height={17} className="text-ink lg:hidden" />
+          <span className="truncate text-[13px] text-muted">{now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}</span>
         </div>
-        {CREW_ON && <a href={href('/crew')} aria-label="Crew" className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink no-underline"><Users size={18} className="text-route" aria-hidden="true" />Crew</a>}
+        {/* With partners on, Home leads to Find partners (Crew is one tap away in its tab row). */}
+        {PARTNERS_ON ? <a href={href('/crew/find')} className="flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-accent px-3 text-[12px] font-extrabold text-accent-ink no-underline active:scale-[0.97]"><UserSearch size={15} strokeWidth={2.5} aria-hidden="true" />Find partners</a>
+        : CREW_ON && <a href={href('/crew')} aria-label="Crew" className="flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-semibold text-ink no-underline"><Users size={18} className="text-route" aria-hidden="true" />Crew</a>}
         <a href={href('/profile')} aria-label="Profile and settings" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full no-underline">{data.user.photo ? <Avatar user={data.user} size={44} /> : <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface-2 font-display text-[15px] font-extrabold text-ink">{data.user.name.trim() ? data.user.name.trim().slice(0, 2).toUpperCase() : <UserRound size={20} aria-hidden="true" />}</span>}</a>
       </header>
 
@@ -121,6 +126,11 @@ export function Dashboard() {
           <Button variant="primary" size="lg" onClick={start} className="sm:w-48"><Play size={20} fill="currentColor" strokeWidth={2.4} aria-hidden="true" />Start session</Button>
         )}
       </div>
+      <nav aria-label="Shortcuts" className={'grid gap-2 ' + (PARTNERS_ON ? 'grid-cols-3' : 'grid-cols-2')}>
+        <Shortcut to="/training" label="Train"><Dumbbell size={22} className="text-route" aria-hidden="true" /></Shortcut>
+        {PARTNERS_ON && <PartnerShortcut />}
+        <Shortcut to="/progress" label="Track Progress"><ChartColumn size={22} className="text-route" aria-hidden="true" /></Shortcut>
+      </nav>
       {last && (
         <button onClick={repeatLast} className="flex min-h-14 items-center gap-3 rounded-[14px] border border-dashed border-line px-3.5 py-2.5 text-left text-sm">
           <Repeat2 size={18} className="shrink-0 text-route" aria-hidden="true" />
@@ -292,4 +302,12 @@ function StartOver() {
       <span className="flex gap-2"><Button size="sm" variant={copy ? 'primary' : 'secondary'} onClick={() => navigate('/backup')}>Restore a backup</Button><Button size="sm" variant="ghost" onClick={() => navigate('/import')}>Import climbs</Button></span>
     </div>
   );
+}
+
+function Shortcut({ to, label, children }: { to: string; label: string; children: ReactNode }) {
+  return <a href={href(to)} className="relative flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-1 text-center text-[13px] font-bold leading-tight text-ink no-underline active:scale-[0.97]">{children}{label}</a>;
+}
+function PartnerShortcut() {
+  const n = useNewClimbers();
+  return <Shortcut to="/crew/find" label="Partner Search"><UserSearch size={22} className="text-route" aria-hidden="true" /><CountBadge n={n} /></Shortcut>;
 }

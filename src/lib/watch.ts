@@ -76,7 +76,7 @@ export function applyWatchItems(d: AppData, items: WatchItem[], now = new Date()
   return { data, done };
 }
 
-export function watchContext(d: AppData, gymName: string | undefined, now = new Date()) {
+export function watchContext(d: AppData, gymName: string | undefined, now = new Date(), outdoor = false) {
   const s = d.activeSessionId ? d.sessions.find((x) => x.id === d.activeSessionId) : undefined;
   const cs = s ? d.climbs.filter((c) => c.sessionId === s.id) : [];
   const sends = cs.filter((c) => isSend(c.outcome));
@@ -91,6 +91,7 @@ export function watchContext(d: AppData, gymName: string | undefined, now = new 
     watchIds: readMap().slice(-50).map(([w]) => w),
   };
   if (gymName) ctx.gym = gymName;
+  if (gymName && outdoor) ctx.outdoor = true; // an outdoor crag or area: the watch shows a mountain
   if (bodyWeight) ctx.bodyWeight = bodyWeight;
   const b = workingGrade(d.climbs, 'boulder', now), r = workingGrade(d.climbs, 'route', now);
   if (b != null) ctx.boulderIdx = b;
@@ -108,8 +109,8 @@ export function useWatchSync() {
   const { data, replace, gymById } = useStore();
   const ref = useRef(data);
   ref.current = data;
-  const gymName = gymById(data.settings.currentGymId ?? data.sessions[data.sessions.length - 1]?.gymId)?.name;
-  const json = WATCH_ON ? JSON.stringify(watchContext(data, gymName)) : '';
+  const place = gymById(data.settings.currentGymId ?? data.sessions[data.sessions.length - 1]?.gymId);
+  const json = WATCH_ON ? JSON.stringify(watchContext(data, place?.name, undefined, !!place?.outdoor)) : '';
   const jsonRef = useRef(json);
   jsonRef.current = json;
 

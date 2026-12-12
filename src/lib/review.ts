@@ -6,12 +6,18 @@ import type { AppData } from '../types';
  * Apple decides whether the prompt actually appears (at most 3 times a year per person) and never shows it
  * in TestFlight. Our own rules on top, so it never nags:
  *  - the iPhone app only (Android and the web version do nothing),
+ *  - asked after a project send or after finishing a session that had a flash, onsight or send,
  *  - a real log, not the demo account, with at least 5 sessions,
  *  - installed at least 3 days ago,
  *  - asked at most once every 120 days.
  * The native side is `ReviewPlugin` in ios/App/App/SceneDelegate.swift.
  */
 const Review = registerPlugin<{ request(): Promise<void> }>('Review');
+
+/** The "Rate DYNOMARK" button opens the store page: Apple's pop-up may silently not appear, so it can't sit behind a button. */
+export const STORE_REVIEW_URL = Capacitor.getPlatform() === 'android'
+  ? 'https://play.google.com/store/apps/details?id=com.studiovektor.dynomark'
+  : 'https://apps.apple.com/app/id6838461384?action=write-review';
 
 const KEY = 'dynomark.review';
 const INSTALL_KEY = 'dynomark.install';

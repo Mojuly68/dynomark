@@ -55,10 +55,15 @@ async function googleOnAndroid(sb: SupabaseClient): Promise<'ok' | 'cancelled'> 
   });
 }
 
+let shared: SupabaseClient | null = null;
+/** The signed-in Crew client, for Find partners (src/partners/live.ts). Null before Crew has started. */
+export const crewClient = () => shared;
+
 export function liveApi(): CrewApi {
   const sb: SupabaseClient = createClient(URL!, KEY!, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !isNative(), storageKey: 'dynomark.crew.auth', flowType: 'pkce' },
   });
+  shared = sb;
   const uid = async () => (await sb.auth.getSession()).data.session?.user.id ?? null;
   const must = (r: { data: unknown; error: { message: string; code?: string } | null }): unknown => { if (r.error) throw new Error(r.error.message); return r.data; };
 

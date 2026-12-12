@@ -1,5 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
-import { Camera, CheckCircle2, Download, FileUp, RotateCcw, Share, ShieldCheck, Smartphone, SquarePlus, Sparkles } from 'lucide-react';
+import { STORE_REVIEW_URL } from '../lib/review';
+import { showWalkthrough } from '../components/Walkthrough';
+import { Camera, CheckCircle2, Download, FileUp, RotateCcw, Share, ShieldCheck, Smartphone, SquarePlus, Sparkles, Star } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { Button, Card, DemoBadge, H1, H2, Segmented, Sheet, inputCls } from '../components/ui';
@@ -79,7 +81,7 @@ export function Profile() {
         <Card className="flex flex-col gap-4">
           <H2>Settings</H2>
           <div className="flex min-h-11 items-center justify-between gap-3"><span>Appearance</span>
-            <Segmented label="Appearance" value={data.settings.theme} onChange={(v) => update((d) => ({ ...d, settings: { ...d.settings, theme: v } }))} options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} />
+            <Segmented label="Appearance" value={data.settings.theme} onChange={(v) => update((d) => ({ ...d, settings: { ...d.settings, theme: v } }))} options={[{ value: 'system', label: 'System' }, { value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }]} />
           </div>
           <div className="flex min-h-11 items-center justify-between gap-3"><span className="flex flex-col"><span>Units</span><span className="text-xs text-muted">kg and cm, or lb and ft/in. Body weight and height convert; training weights are labels only.</span></span>
             <Segmented label="Units" value={data.settings.units} onChange={(v) => update((d) => ({ ...d, settings: { ...d.settings, units: v } }))} options={[{ value: 'kg', label: 'Metric' }, { value: 'lb', label: 'Imperial' }]} />
@@ -126,7 +128,11 @@ export function Profile() {
         ) : (
           <Button variant="ghost" onClick={() => setConfirm('demo')}><RotateCcw size={18} aria-hidden="true" />Load the demo account</Button>
         )}
+        {isNative() && (
+          <a href={STORE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-line bg-surface-2 px-4 text-[15px] font-semibold text-ink no-underline"><Star size={18} aria-hidden="true" />Rate DYNOMARK</a>
+        )}
         <p className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+          <button type="button" onClick={showWalkthrough} className="p-0 text-[13px] text-route underline">How DYNOMARK works</button>
           <a href="https://studio-vektor.com/send/privacy.html" target="_blank" rel="noopener noreferrer" className="text-route">Privacy policy</a>
           <a href="https://studio-vektor.com/send/support.html" target="_blank" rel="noopener noreferrer" className="text-route">Help and support</a>
         </p>

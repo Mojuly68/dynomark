@@ -28,6 +28,9 @@ workflows:
         # Empty = no Crew tab in the store app. See CREW-SETUP.md.
         VITE_SUPABASE_URL: https://eiiisquvxaveefwdzqyq.supabase.co
         VITE_SUPABASE_ANON_KEY: sb_publishable_ayPPdJ9E82lWdZRgeuL-Pw_xZi4CIR1
+        # Crew → Find partners (branch crew-partners). Needs supabase/migrations/20261208000000_crew_partners.sql,
+        # which ran on dynomark-crew on 7 Dec 2026. "false" or absent = no Find partners in the app.
+        VITE_PARTNERS: "true"
       node: 22
       xcode: latest
     scripts:
