@@ -43,11 +43,40 @@ export const TIMES: { id: TimeOfDay; label: string }[] = [
   { id: 'early', label: 'Early morning' }, { id: 'morning', label: 'Morning' }, { id: 'afternoon', label: 'Afternoon' }, { id: 'evening', label: 'Evening' }, { id: 'flexible', label: 'Flexible' },
 ];
 
-export type Approach = 'social' | 'performance' | 'training' | 'project' | 'adventure' | 'technique' | 'competitive';
+export type Approach = 'social' | 'performance' | 'training' | 'project' | 'adventure';
 export const APPROACHES: { id: Approach; label: string }[] = [
   { id: 'social', label: 'Casual and social' }, { id: 'performance', label: 'Focused on performance' }, { id: 'training', label: 'Training' }, { id: 'project', label: 'Projecting' },
-  { id: 'adventure', label: 'Adventure' }, { id: 'technique', label: 'Technique' }, { id: 'competitive', label: 'Competitive' },
+  { id: 'adventure', label: 'Adventure' },
 ];
+
+/** Optional, never shown to anyone: only used to match both ways. */
+export type Gender = 'female' | 'male';
+export const GENDERS: { id: Gender; label: string }[] = [{ id: 'female', label: 'Female' }, { id: 'male', label: 'Male' }];
+export type AgeBand = '18-25' | '26-35' | '36-45' | '46-55' | '56+';
+export const AGE_BANDS: { id: AgeBand; label: string }[] = [
+  { id: '18-25', label: '18–25' }, { id: '26-35', label: '26–35' }, { id: '36-45', label: '36–45' }, { id: '46-55', label: '46–55' }, { id: '56+', label: '56+' },
+];
+export interface Me { gender?: Gender; age?: AgeBand }
+/** Who the climber wants to be matched with. Empty = anyone. */
+export interface Want { genders: Gender[]; ages: AgeBand[] }
+
+/** Does each side fit what the other asked for? Same rule as partner_fits() on the server. */
+export function fits(a: { me?: Me; want?: Want }, b: { me?: Me; want?: Want }) {
+  const wants = (s: { want?: Want }, o: { me?: Me }) => (!s.want?.genders.length || (!!o.me?.gender && s.want.genders.includes(o.me.gender)))
+    && (!s.want?.ages.length || (!!o.me?.age && s.want.ages.includes(o.me.age)));
+  return wants(a, b) && wants(b, a);
+}
+
+/**
+ * Typical gym grades: a range instead of a single grade. `lo`–`hi` are indexes into ROUTE_GRADES / BOULDER_GRADES;
+ * `at` is the index stored for a climber who picks the range.
+ */
+export interface Band { lo: number; hi: number; at: number; name: string }
+export const BANDS: Record<'route' | 'boulder', Band[]> = {
+  route: [{ lo: 0, hi: 4, at: 2, name: 'Beginner' }, { lo: 5, hi: 8, at: 7, name: 'Intermediate' }, { lo: 9, hi: 12, at: 11, name: 'Advanced' }, { lo: 13, hi: 25, at: 15, name: 'Very advanced' }],
+  boulder: [{ lo: 0, hi: 2, at: 1, name: 'Beginner' }, { lo: 3, hi: 4, at: 3, name: 'Intermediate' }, { lo: 5, hi: 6, at: 5, name: 'Advanced' }, { lo: 7, hi: 12, at: 8, name: 'Very advanced' }],
+};
+export const bandOf = (t: 'route' | 'boulder', idx: number | undefined) => (idx == null ? undefined : BANDS[t].find((b) => idx >= b.lo && idx <= b.hi));
 
 /** Distance choices in Find (km). */
 export const RADII = [5, 10, 25, 50, 100] as const;
@@ -94,7 +123,10 @@ export interface PartnerProfile {
   gyms: { primary?: GymRef; secondary: GymRef[] };
   /** Rounded to about 10 km. From the primary gym, or the climber's own position if they asked; never an address. */
   near?: { lat: number; lng: number };
-  availability: { days: Day[]; times: TimeOfDay[] };
+  /** `times` are for weekdays, `weekend` for Saturday and Sunday (empty = same as weekdays). */
+  availability: { days: Day[]; times: TimeOfDay[]; weekend?: TimeOfDay[] };
+  me?: Me;
+  want?: Want;
   style: { approach: Approach[] };
   show: Record<Section, Shown>;
   log: { share: Partial<Record<LogStat, boolean>>; values: LogValues; at?: string };
@@ -108,7 +140,9 @@ export const blankProfile = (): PartnerProfile => ({
   route: {}, boulder: {},
   belay: {},
   gyms: { secondary: [] },
-  availability: { days: [], times: [] },
+  availability: { days: [], times: [], weekend: [] },
+  me: {},
+  want: { genders: [], ages: [] },
   style: { approach: [] },
   show: { photo: 'everyone', about: 'everyone', grades: 'everyone', belay: 'everyone', gyms: 'everyone', availability: 'everyone', style: 'everyone', log: 'crew' },
   log: { share: {}, values: {} },
@@ -126,7 +160,9 @@ export function sanitizeProfile(m: Partial<PartnerProfile> & Record<string, any>
     ...b, v: 1, listed: !!m.listed, adult: !!m.adult, done: Array.isArray(m.done) ? m.done.filter((i: number) => i >= 0 && i < STEPS.length) : [],
     about: { ...b.about, ...m.about }, route: grades(m.route), boulder: grades(m.boulder), belay,
     gyms: { primary: m.gyms?.primary, secondary: (m.gyms?.secondary ?? []).slice(0, 5) },
-    near: m.near, availability: { days, times },
+    near: m.near, availability: { days, times, weekend: TIMES.map((t) => t.id).filter((t) => m.availability?.weekend?.includes(t)) },
+    me: { gender: GENDERS.find((g) => g.id === m.me?.gender)?.id, age: AGE_BANDS.find((a) => a.id === m.me?.age)?.id },
+    want: { genders: GENDERS.map((g) => g.id).filter((g) => m.want?.genders?.includes(g)), ages: AGE_BANDS.map((a) => a.id).filter((a) => m.want?.ages?.includes(a)) },
     style: { approach: (m.style?.approach ?? []).filter((x: Approach) => APPROACHES.some((a) => a.id === x)) },
     show: { ...b.show, ...m.show }, log: { share: m.log?.share ?? {}, values: m.log?.values ?? {}, at: m.log?.at },
   };
@@ -216,7 +252,7 @@ export function listProblems(p: PartnerProfile): string[] {
   const out: string[] = [];
   if (!p.adult) out.push('Confirm you’re 18 or older');
   if (!p.about.city.trim()) out.push('Add your city');
-  if (p.route.comfy == null && p.boulder.comfy == null) out.push('Add a comfortable grade');
+  if (p.route.comfy == null && p.boulder.comfy == null) out.push('Add your typical gym grade');
   if (!p.gyms.primary) out.push('Choose a main gym');
   const bad = [textProblem(p.about.bio, TEXT_MAX.bio), textProblem(p.about.city, TEXT_MAX.city), textProblem(p.about.area, TEXT_MAX.area), textProblem(p.about.pronouns, TEXT_MAX.pronouns)].find(Boolean);
   if (bad) out.push(bad);

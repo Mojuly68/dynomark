@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { WEIGHTS, filterCount, match, noFilters, passes, sortClimbers } from '../src/partners/match.ts';
-import { blankProfile, listProblems, sanitizeProfile } from '../src/partners/model.ts';
+import { BANDS, bandOf, blankProfile, fits, listProblems, sanitizeProfile } from '../src/partners/model.ts';
 
 const gym = (id, lat = 37.8, lng = -122.27) => ({ id, name: id, city: 'Oakland', lat, lng });
 const base = (o = {}) => ({
@@ -37,7 +37,7 @@ test('score stays low for opposite climbers', () => {
     route: { comfy: 20 }, boulder: { comfy: 12 },
     gyms: { primary: gym('far', 40, -100), secondary: [] },
     availability: { days: ['sun'], times: ['early'] },
-    style: { approach: ['competitive'] },
+    style: { approach: ['adventure'] },
   });
   const m = match(a, b, 2000);
   assert.ok(m.pct >= 0 && m.pct <= 15, 'got ' + m.pct);
@@ -88,7 +88,7 @@ test('flexible times count as every time', () => {
 
 test('a shared climbing approach scores, a different one does not', () => {
   const same = match(base(), base(), 0);
-  const diff = match(base(), base({ style: { approach: ['competitive'] } }), 0);
+  const diff = match(base(), base({ style: { approach: ['adventure'] } }), 0);
   assert.ok(same.parts.style > diff.parts.style);
   assert.ok(same.reasons.includes('Similar climbing approach'));
 });
@@ -146,6 +146,30 @@ test('an older saved profile keeps only the fields the app still uses', () => {
   for (const k of ['experience', 'disciplines', 'needs', 'goals', 'priority']) assert.equal(k in clean, false, k);
   assert.deepEqual(clean.belay, { 'lead-belay': 'gym' });
   assert.deepEqual(Object.keys(clean.gyms).sort(), ['primary', 'secondary']);
-  assert.deepEqual(clean.availability, { days: ['tue'], times: ['evening'] });
+  assert.deepEqual(clean.availability, { days: ['tue'], times: ['evening'], weekend: [] });
   assert.deepEqual(clean.style, { approach: ['social'] });
+});
+
+test('gender and age have to fit both ways', () => {
+  const anyone = { me: { gender: 'male', age: '18-25' }, want: { genders: [], ages: [] } };
+  const picky = { me: { gender: 'female', age: '46-55' }, want: { genders: [], ages: ['46-55', '56+'] } };
+  assert.equal(fits(picky, anyone), false);
+  assert.equal(fits(anyone, picky), false);
+  assert.equal(fits(picky, { me: { age: '56+' }, want: { genders: [], ages: [] } }), true);
+  assert.equal(fits({ me: {}, want: { genders: ['female'], ages: [] } }, { me: {} }), false);
+  assert.equal(fits(anyone, anyone), true);
+});
+
+test('weekend times are separate from weekday times', () => {
+  const sat = climber(base({ availability: { days: ['tue', 'sat'], times: ['evening'], weekend: ['early'] } }));
+  assert.equal(passes(sat, { ...noFilters(), weekend: ['early'] }), true);
+  assert.equal(passes(sat, { ...noFilters(), weekend: ['evening'] }), false);
+  assert.equal(passes(climber(base()), { ...noFilters(), weekend: ['early'] }), false);
+});
+
+test('grade ranges cover every grade once', () => {
+  for (const [t, n] of [['route', 26], ['boulder', 13]]) {
+    for (let i = 0; i < n; i++) assert.equal(BANDS[t].filter((b) => i >= b.lo && i <= b.hi).length, 1, t + i);
+    for (const b of BANDS[t]) assert.equal(bandOf(t, b.at), b);
+  }
 });

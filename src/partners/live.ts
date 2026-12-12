@@ -43,7 +43,7 @@ export function livePartners(): PartnerApi {
       must(await sb().from('partner_profiles').upsert({ id: me, data: { ...p, near }, listed: p.listed && p.adult, adult: p.adult, near_lat: near?.lat ?? null, near_lng: near?.lng ?? null, primary_gym: p.gyms.primary?.id ?? null }));
     },
     async find(q) {
-      if (q.page === 0) void sb().rpc('partner_touch').then(() => undefined, () => undefined); // "active recently", in days only
+      if (q.page === 0 && !q.quiet) void sb().rpc('partner_touch').then(() => undefined, () => undefined); // "active recently", in days only
       const rows = must(await sb().rpc('find_partners', { lat: q.near?.lat ?? null, lng: q.near?.lng ?? null, max_km: q.maxKm, page: q.page })) as Row[];
       return { climbers: rows.slice(0, 20).map(toClimber), more: rows.length > 20 };
     },

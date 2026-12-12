@@ -1,7 +1,9 @@
 import { useMemo, useState, useEffect } from 'react';
 import { GoalsCard } from '../components/GoalsCard';
 import { cloudCopies, type CloudFile } from '../lib/cloud';
-import { Check, ChevronRight, Flame, Play, Plus, Repeat2, Trophy, UserRound, UserSearch, Users } from 'lucide-react';
+import { Check, ChevronRight, Flame, Play, Plus, Repeat2, Trophy, UserRound, UserSearch, Users, Dumbbell, ChartColumn } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { CountBadge, useNewClimbers } from '../partners/ui';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
 import { GymPicker } from '../components/GymPicker';
@@ -124,6 +126,11 @@ export function Dashboard() {
           <Button variant="primary" size="lg" onClick={start} className="sm:w-48"><Play size={20} fill="currentColor" strokeWidth={2.4} aria-hidden="true" />Start session</Button>
         )}
       </div>
+      <nav aria-label="Shortcuts" className={'grid gap-2 ' + (PARTNERS_ON ? 'grid-cols-3' : 'grid-cols-2')}>
+        <Shortcut to="/training" label="Train"><Dumbbell size={22} className="text-route" aria-hidden="true" /></Shortcut>
+        {PARTNERS_ON && <PartnerShortcut />}
+        <Shortcut to="/progress" label="Track Progress"><ChartColumn size={22} className="text-route" aria-hidden="true" /></Shortcut>
+      </nav>
       {last && (
         <button onClick={repeatLast} className="flex min-h-14 items-center gap-3 rounded-[14px] border border-dashed border-line px-3.5 py-2.5 text-left text-sm">
           <Repeat2 size={18} className="shrink-0 text-route" aria-hidden="true" />
@@ -295,4 +302,12 @@ function StartOver() {
       <span className="flex gap-2"><Button size="sm" variant={copy ? 'primary' : 'secondary'} onClick={() => navigate('/backup')}>Restore a backup</Button><Button size="sm" variant="ghost" onClick={() => navigate('/import')}>Import climbs</Button></span>
     </div>
   );
+}
+
+function Shortcut({ to, label, children }: { to: string; label: string; children: ReactNode }) {
+  return <a href={href(to)} className="relative flex min-h-[68px] flex-col items-center justify-center gap-1.5 rounded-2xl border border-line bg-surface px-1 text-center text-[13px] font-bold leading-tight text-ink no-underline active:scale-[0.97]">{children}{label}</a>;
+}
+function PartnerShortcut() {
+  const n = useNewClimbers();
+  return <Shortcut to="/crew/find" label="Partner Search"><UserSearch size={22} className="text-route" aria-hidden="true" /><CountBadge n={n} /></Shortcut>;
 }

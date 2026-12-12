@@ -136,10 +136,10 @@ Privacy Policy: https://studio-vektor.com/dynomark/privacy.html
 ```
 NEW IN 1.6.3: FIND PARTNERS (Crew → Find partners, or the green "Find partners" button on Home)
 - Pro feature. Sign in to Crew with Sign in with Apple, then buy Pro in the sandbox (Find partners → "See Pro plans"); sandbox purchases are free.
-- Only for people 18 and older: listing needs an 18+ confirmation. Age is never shown. No gender field, no age or gender filters.
+- Only for people 18 and older: listing needs an 18+ confirmation. Optional gender and age range, plus partner preferences, are used to match both ways and are never shown to other climbers.
 - No free-text messaging between climbers. A connect request carries one of a fixed set of intro lines; an invite to climb (gym, time, discipline) is answered with fixed replies. Free text exists only in a profile's short bio (280 characters) and goal line (160); links and email addresses are refused.
-- Safety: off until a climber lists their profile; each section has its own "who sees this"; location is only a city and a position rounded to about 10 km, never an address. Block and Report (with reasons) are on every climber's profile; blocking ends requests and invites both ways; we read reports.
-- To see a result: our review profile "dynomark_crew" is listed at Berkeley Ironworks in Berkeley, California. In your climber profile pick a Bay Area gym (for example in Berkeley, Oakland or San Francisco) and list yourself; then in Find partners set Filters → Distance to the largest option.
+- Safety: off until a climber fills in a profile (finishing it lists them, and the screen says so before saving); it can be paused any time; each section has its own "who sees this"; location is only a city and a position rounded to about 10 km, never an address. Block and Report (with reasons) are on every climber's profile; blocking ends requests and invites both ways; we read reports.
+- To see a result: our review profile "dynomark_crew" is listed at Berkeley Ironworks in Berkeley, California. In your climber profile pick a Bay Area gym (for example in Berkeley, Oakland or San Francisco) and finish it (that lists you); then in Find partners set Filters → Distance to the largest option.
 ```
 
 (@dynomark_crew is listed at Berkeley Ironworks with auto-accept on since 8 Dec 2026; turn auto-accept off after approval.)
@@ -151,6 +151,7 @@ NEW IN 1.6.3: FIND PARTNERS (Crew → Find partners, or the green "Find partners
 Already declared: Contact Info (Name), User Content (Other User Content, Photos or Videos), Identifiers (User ID), Purchases (Purchase History).
 
 Add, all **linked to the user**, **not used for tracking**, purpose **App Functionality**:
+- **Other Data → Other Data Types**: optional gender and age range on a partner profile, used only to match climbers.
 - **Location → Coarse Location**: the city and a position rounded to about 10 km on a listed partner profile, used to find climbers nearby.
 - **Health & Fitness → Fitness**: the climbing stats a climber chooses to show on their profile (hardest grades, sessions a week, flash rate, projects). Recommended because they come from the exercise log.
 - **Usage Data → Product Interaction**: "active recently" (the day a climber last opened Find partners), shown as days only.

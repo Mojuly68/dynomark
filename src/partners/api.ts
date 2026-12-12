@@ -7,7 +7,7 @@ import type { Climber, Discipline, Invite, InviteStatus, PartnerProfile } from '
 /** Off in store builds until supabase/migrations/20261208000000_crew_partners.sql has run (VITE_PARTNERS=true). */
 export const PARTNERS_ON = CREW_MODE === 'demo' || (CREW_MODE === 'live' && import.meta.env.VITE_PARTNERS === 'true');
 
-export interface FindQuery { near?: { lat: number; lng: number }; maxKm: number; page: number }
+export interface FindQuery { near?: { lat: number; lng: number }; maxKm: number; page: number; /** A background check: don't mark me as recently active. */ quiet?: boolean }
 
 export interface PartnerApi {
   mode: 'live' | 'demo';

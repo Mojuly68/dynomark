@@ -64,12 +64,16 @@ function place(me: Partial<PartnerProfile>, them: Partial<PartnerProfile>, km: n
   return 0.3 + 0.5 * (1 - km / reach);
 }
 
+/** The times someone can climb on a given day: weekends have their own times when set. */
+function timesOn(a: NonNullable<PartnerProfile['availability']>, d: Day): TimeOfDay[] {
+  const set = (d === 'sat' || d === 'sun') && a.weekend?.length ? a.weekend : a.times;
+  return !set.length || set.includes('flexible') ? TIME_ALL : set;
+}
 function slots(p: Partial<PartnerProfile>) {
   const a = p.availability;
-  if (!a || (!a.days.length && !a.times.length)) return null;
+  if (!a || (!a.days.length && !a.times.length && !a.weekend?.length)) return null;
   const days = a.days.length ? a.days : DAY_ALL;
-  const times = !a.times.length || a.times.includes('flexible') ? TIME_ALL : a.times.filter((t) => t !== 'flexible');
-  return days.flatMap((d) => times.map((t) => d + ':' + t));
+  return days.flatMap((d) => timesOn(a, d).map((t) => d + ':' + t));
 }
 function availability(me: Partial<PartnerProfile>, them: Partial<PartnerProfile>, why: string[]): number | null {
   const a = slots(me), b = slots(them);
@@ -127,11 +131,13 @@ export interface Filters {
   boulderLo?: number; boulderHi?: number;
   days: Day[];
   times: TimeOfDay[];
+  /** Times on Saturday or Sunday. */
+  weekend: TimeOfDay[];
   sort: SortBy;
 }
-export const noFilters = (): Filters => ({ days: [], times: [], sort: 'match' });
+export const noFilters = (): Filters => ({ days: [], times: [], weekend: [], sort: 'match' });
 export const filterCount = (f: Filters) => [f.maxKm, f.city, f.gymId, f.routeLo, f.routeHi, f.boulderLo, f.boulderHi].filter((x) => x != null && x !== '').length
-  + [f.days, f.times].filter((a) => a.length).length;
+  + [f.days, f.times, f.weekend].filter((a) => a.length).length;
 
 /** Does `c` pass the filters? */
 export function passes(c: Climber, f: Filters): boolean {
@@ -144,6 +150,11 @@ export function passes(c: Climber, f: Filters): boolean {
   if ((f.boulderLo != null || f.boulderHi != null) && !inRange(bg, f.boulderLo, f.boulderHi)) return false;
   if (f.days.length && !(p.availability?.days ?? []).some((d) => f.days.includes(d))) return false;
   if (f.times.length && !(p.availability?.times ?? []).some((t) => t === 'flexible' || f.times.includes(t))) return false;
+  if (f.weekend.length) {
+    const a = p.availability;
+    const days = (a?.days ?? []).filter((d) => d === 'sat' || d === 'sun');
+    if (!a || !days.length || !days.some((d) => timesOn(a, d).some((t) => f.weekend.includes(t)))) return false;
+  }
   return true;
 }
 

@@ -16,7 +16,7 @@ import {
   APPROACHES, DAYS, DISCIPLINES, INTROS, INVITE_DISCIPLINES, INVITE_NOTES, LOG_STATS, QUALS, TIMES,
   type Climber, type Discipline, type GymRef, type MatchPart, type PartnerProfile,
 } from '../partners/model';
-import { Pick, SafetyNote, SampleTag, Section, activeText, boulderText, nameOf, partnersChanged, placeText, routeText } from '../partners/ui';
+import { Pick, SafetyNote, SampleTag, Section, activeText, bandText, boulderText, nameOf, partnersChanged, placeText, routeText } from '../partners/ui';
 
 const PART_LABEL: Record<MatchPart, string> = { grades: 'Grades', place: 'Gyms and distance', availability: 'Schedule', style: 'Climbing approach' };
 const REPORTS = ['Harassment', 'Inappropriate behaviour', 'Fake profile', 'Unsafe climbing behaviour', 'Spam', 'Something else'];
@@ -115,17 +115,17 @@ export function PartnerDetail({ id }: { id: string }) {
       {!hidden('grades') && (p.route?.comfy != null || p.boulder?.comfy != null) && (
         <Section title="Grades">
           <div className="grid grid-cols-2 gap-2">
-            {p.route?.comfy != null && <Stat2 tone="text-route" v={routeText(p.route.comfy)} l="Routes, comfortable" />}
-            {p.boulder?.comfy != null && <Stat2 tone="text-boulder" v={boulderText(p.boulder.comfy)} l="Boulders, comfortable" />}
+            {p.route?.comfy != null && <Stat2 tone="text-route" v={bandText('route', p.route.comfy)} l="Routes, typical" />}
+            {p.boulder?.comfy != null && <Stat2 tone="text-boulder" v={bandText('boulder', p.boulder.comfy)} l="Boulders, typical" />}
           </div>
-          {(p.route?.lo != null || p.boulder?.lo != null) && <p className="m-0 text-xs text-muted">Looking for partners around {[p.route?.lo != null ? routeText(p.route.lo) + '–' + routeText(p.route.hi ?? p.route.lo) : '', p.boulder?.lo != null ? boulderText(p.boulder.lo) + '–' + boulderText(p.boulder.hi ?? p.boulder.lo) : ''].filter(Boolean).join(' and ')}.</p>}
+          {(p.route?.lo != null || p.boulder?.lo != null) && <p className="m-0 text-xs text-muted">Looking for partners around {[p.route?.lo != null ? routeText(p.route.lo) + '–' + routeText(p.route.hi ?? 25) : '', p.boulder?.lo != null ? boulderText(p.boulder.lo) + '–' + boulderText(p.boulder.hi ?? 12) : ''].filter(Boolean).join(' and ')}.</p>}
         </Section>
       )}
 
       <Section title="Belay and safety">
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {QUALS.filter((q) => checked(q.id)).map((q) => (
-            <li key={q.id} className="flex items-center gap-2 text-sm">{checked(q.id) === 'gym' ? <BadgeCheck size={16} className="text-route" aria-hidden="true" /> : <span className="h-4 w-4" />}{q.label}<span className="text-xs text-muted">{checked(q.id) === 'gym' ? 'checked by a gym (their word)' : 'their word'}</span></li>
+            <li key={q.id} className="flex items-center gap-2 text-sm">{checked(q.id) === 'gym' ? <BadgeCheck size={16} className="text-route" aria-hidden="true" /> : <span className="h-4 w-4" />}{q.label}<span className="text-xs text-muted">{checked(q.id) === 'gym' ? 'gym-certified (their word)' : 'their word'}</span></li>
           ))}
           {!QUALS.some((q) => checked(q.id)) && <li className="text-sm text-muted">No belay skills listed.</li>}
         </ul>
@@ -144,7 +144,8 @@ export function PartnerDetail({ id }: { id: string }) {
       {!hidden('availability') && p.availability && (p.availability.days?.length || p.availability.times?.length) && (
         <Section title="Availability">
           <div className="flex flex-wrap gap-1.5">{DAYS.map((d) => <span key={d.id} className={cx('flex h-9 w-10 items-center justify-center rounded-lg text-xs font-bold', p.availability!.days.includes(d.id) ? 'bg-accent text-accent-ink' : 'bg-surface-2 text-muted')}>{d.short}</span>)}</div>
-          {p.availability.times.length > 0 && <p className="m-0 text-sm">{p.availability.times.map((t) => label(TIMES, t)).join(', ')}</p>}
+          {p.availability.times.length > 0 && <p className="m-0 text-sm">{p.availability.weekend?.length ? 'Weekdays: ' : ''}{p.availability.times.map((t) => label(TIMES, t)).join(', ')}</p>}
+          {p.availability.weekend?.length ? <p className="m-0 text-sm">Weekends: {p.availability.weekend.map((t) => label(TIMES, t)).join(', ')}</p> : null}
         </Section>
       )}
 

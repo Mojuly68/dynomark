@@ -14,11 +14,11 @@ import { usePartners } from '../partners/api';
 import { ProBadge, usePro, useUpsell } from '../lib/pro';
 import { logValues, sharedValues } from '../partners/stats';
 import {
-  APPROACHES, DAYS, LANGUAGES, LOG_STATS, PRONOUNS, QUALS,
+  AGE_BANDS, APPROACHES, DAYS, GENDERS, LANGUAGES, LOG_STATS, PRONOUNS, QUALS,
   SECTIONS, STEPS, TEXT_MAX, TIMES, blankProfile, listProblems, roundNear, sanitizeProfile, textProblem,
   type GymRef, type LogStat, type PartnerProfile, type Qual, type Shown,
 } from '../partners/model';
-import { Chips, GradeSelect, Pick, Section, boulderText, routeText } from '../partners/ui';
+import { BandSelect, Chips, Pick, Section, bandText, boulderText, notifyOn, routeText, setNotify } from '../partners/ui';
 
 export function PartnerMe() {
   const crew = useCrew();
@@ -28,6 +28,7 @@ export function PartnerMe() {
   const [p, setP] = useState<PartnerProfile | null>(null);
   const [step, setStep] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const { isPro } = usePro();
 
   useEffect(() => {
     if (!api) return;
@@ -55,7 +56,10 @@ export function PartnerMe() {
     const problem = stepProblem(step, p);
     const next = async () => {
       const done = [...new Set([...p.done, step])].sort();
-      const ok = await save({ ...p, done });
+      // Finishing the profile for the first time lists it (the last step says so).
+      const finished = p.done.length < STEPS.length && done.length >= STEPS.length;
+      const list = finished && isPro && listProblems(p).length === 0;
+      const ok = await save({ ...p, done, listed: list ? true : p.listed }, list ? 'You’re listed in Find partners' : undefined);
       if (!ok) return;
       window.scrollTo({ top: 0 });
       setStep(done.length >= STEPS.length || step === STEPS.length - 1 ? null : step + 1);
@@ -73,6 +77,7 @@ export function PartnerMe() {
         {crew.mode === 'demo' && <DemoNote />}
         <h1 className="m-0 font-display text-[28px] font-black leading-tight tracking-tight">{STEPS[step]}</h1>
         <StepBody step={step} p={p} set={setP} />
+        {isPro && step === STEPS.length - 1 && p.done.length < STEPS.length && <p className="m-0 rounded-2xl border border-accent/40 bg-accent/10 px-3.5 py-2.5 text-[13px]">Saving lists you: climbers 18+ who fit your preferences can find you. You can pause it any time.</p>}
         {problem && <p role="alert" className="m-0 text-sm text-[#FFB199]">{problem}</p>}
         <Button variant="primary" size="lg" disabled={busy || !!problem} onClick={() => void next()}>{busy ? 'Saving…' : step === STEPS.length - 1 ? 'Save profile' : 'Save and continue'}</Button>
         {step > 0 && <p className="m-0 text-center text-xs text-muted">Everything is optional except where it says so. Saved after each step.</p>}
@@ -80,7 +85,7 @@ export function PartnerMe() {
     );
   }
 
-  return <Overview p={p} save={save} busy={busy} edit={setStep} logs={logValues(data)} demo={crew.mode === 'demo'} />;
+  return <Overview p={p} save={save} edit={setStep} logs={logValues(data)} demo={crew.mode === 'demo'} />;
 }
 
 function firstMissing(p: PartnerProfile) {
@@ -95,7 +100,7 @@ function stepProblem(step: number, p: PartnerProfile): string | null {
     if (!p.about.city.trim()) return 'Add your city.';
     return textProblem(p.about.city, TEXT_MAX.city) ?? textProblem(p.about.area, TEXT_MAX.area) ?? textProblem(p.about.pronouns, TEXT_MAX.pronouns) ?? textProblem(p.about.bio, TEXT_MAX.bio);
   }
-  if (step === 1 && p.route.comfy == null && p.boulder.comfy == null) return 'Add a comfortable grade for routes or boulders.';
+  if (step === 1 && p.route.comfy == null && p.boulder.comfy == null) return 'Add your typical gym grade for routes or boulders.';
   if (step === 3 && !p.gyms.primary) return 'Choose your main gym.';
   return null;
 }
@@ -130,7 +135,13 @@ function StepBody({ step, p, set }: { step: number; p: PartnerProfile; set: (p: 
           <textarea id="pm-bio" rows={3} className={inputCls} value={p.about.bio} maxLength={TEXT_MAX.bio} onChange={(e) => up('about', { bio: e.target.value })} placeholder="What you climb and what you’re looking for" />
           <span className="text-xs text-muted">{p.about.bio.length}/{TEXT_MAX.bio} · No links, handles or phone numbers: climbers reach each other in DYNOMARK.</span>
         </div>
-        <p className="m-0 text-xs text-muted">Your name and photo come from Crew. There is no age, gender or exact location on your profile.</p>
+        <h2 className="m-0 mt-1 font-display text-lg font-black">Matching</h2>
+        <p className="m-0 -mt-2 text-xs text-muted">Optional and never shown. You and a partner only see each other when you both fit what the other asked for.</p>
+        <div className="flex flex-col gap-1.5"><L>I am</L><Pick label="I am" options={GENDERS} value={p.me?.gender} onChange={(v) => set({ ...p, me: { ...p.me, gender: v } })} /></div>
+        <div className="flex flex-col gap-1.5"><L>My age</L><Pick label="My age" options={AGE_BANDS} value={p.me?.age} onChange={(v) => set({ ...p, me: { ...p.me, age: v } })} /></div>
+        <div className="flex flex-col gap-1.5"><L>Partner: male or female (none picked = either)</L><Chips label="Partner gender" options={GENDERS} value={p.want?.genders ?? []} onChange={(v) => set({ ...p, want: { genders: v, ages: p.want?.ages ?? [] } })} /></div>
+        <div className="flex flex-col gap-1.5"><L>Partner age (none picked = any)</L><Chips label="Partner age" options={AGE_BANDS} value={p.want?.ages ?? []} onChange={(v) => set({ ...p, want: { genders: p.want?.genders ?? [], ages: v } })} /></div>
+        <p className="m-0 text-xs text-muted">Your name and photo come from Crew. Your exact location is never on your profile.</p>
       </div>
     );
   }
@@ -148,22 +159,20 @@ function StepBody({ step, p, set }: { step: number; p: PartnerProfile; set: (p: 
         {any && (
           <button type="button" onClick={fromLog} className="flex min-h-14 items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-3.5 py-2.5 text-left">
             <Download size={18} className="shrink-0 text-route" aria-hidden="true" />
-            <span className="flex flex-col"><b className="text-[15px]">Use my DYNOMARK log</b><span className="text-xs text-muted">Fills a comfortable grade from your recent sends{logs.recentRoute != null ? ': ' + routeText(Math.max(0, logs.recentRoute - 1)) : ''}{logs.recentBoulder != null ? (logs.recentRoute != null ? ', ' : ': ') + boulderText(Math.max(0, logs.recentBoulder - 1)) : ''}. You can change them.</span></span>
+            <span className="flex flex-col"><b className="text-[15px]">Use my DYNOMARK log</b><span className="text-xs text-muted">Fills your typical gym grade from your recent sends{logs.recentRoute != null ? ': ' + bandText('route', Math.max(0, logs.recentRoute - 1)) : ''}{logs.recentBoulder != null ? (logs.recentRoute != null ? ', ' : ': ') + bandText('boulder', Math.max(0, logs.recentBoulder - 1)) : ''}. You can change them.</span></span>
           </button>
         )}
-        <h2 className="m-0 mt-1 font-display text-lg font-black text-route">Routes</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2"><GradeField t="route" label="Comfortable grade" value={p.route.comfy} on={(v) => up('route', { comfy: v })} /></div>
-          <GradeField t="route" label="Partner range from" value={p.route.lo} on={(v) => up('route', { lo: v })} />
-          <GradeField t="route" label="to" value={p.route.hi} on={(v) => up('route', { hi: v })} />
-        </div>
-        <h2 className="m-0 mt-1 font-display text-lg font-black text-boulder">Bouldering</h2>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="col-span-2"><GradeField t="boulder" label="Comfortable grade" value={p.boulder.comfy} on={(v) => up('boulder', { comfy: v })} /></div>
-          <GradeField t="boulder" label="Partner range from" value={p.boulder.lo} on={(v) => up('boulder', { lo: v })} />
-          <GradeField t="boulder" label="to" value={p.boulder.hi} on={(v) => up('boulder', { hi: v })} />
-        </div>
-        <p className="m-0 text-xs text-muted">Fill in routes, bouldering or both. Grades show in each climber’s own grade system. The partner range is the grades you’d like a partner to climb at; leave it empty for anyone.</p>
+        {(['route', 'boulder'] as const).map((t) => (
+          <div key={t} className="flex flex-col gap-3">
+            <h2 className={cx('m-0 mt-1 font-display text-lg font-black', t === 'route' ? 'text-route' : 'text-boulder')}>{t === 'route' ? 'Routes' : 'Bouldering'}</h2>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="col-span-2"><GradeField t={t} label="Typical gym grade" value={p[t].comfy} on={(v) => up(t, { comfy: v })} /></div>
+              <GradeField t={t} label="Partner grades from" end="lo" value={p[t].lo} on={(v) => up(t, { lo: v })} />
+              <GradeField t={t} label="to" end="hi" value={p[t].hi} on={(v) => up(t, { hi: v })} />
+            </div>
+          </div>
+        ))}
+        <p className="m-0 text-xs text-muted">Fill in routes, bouldering or both. Leave the partner grades empty for anyone.</p>
       </div>
     );
   }
@@ -172,14 +181,14 @@ function StepBody({ step, p, set }: { step: number; p: PartnerProfile; set: (p: 
     const setQual = (q: Qual, v: 'no' | 'self' | 'gym') => { const b = { ...p.belay }; if (v === 'no') delete b[q]; else b[q] = v; set({ ...p, belay: b }); };
     return (
       <div className="flex flex-col gap-4">
-        <p className="m-0 text-sm leading-snug text-muted">What you can do. “Checked by a gym” means a gym tested you (a belay card or test). DYNOMARK doesn’t check either.</p>
+        <p className="m-0 text-sm leading-snug text-muted">What you can do. “Gym-certified” means a gym tested you (a belay card or test). DYNOMARK doesn’t check either.</p>
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {QUALS.map((q) => {
             const v = p.belay[q.id] ?? 'no';
             return (
               <li key={q.id} className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-3">
                 <b className="text-[15px]">{q.label}</b>
-                <Segmented size="sm" label={q.label} value={v} onChange={(x) => setQual(q.id, x)} options={[{ value: 'no', label: 'No' }, { value: 'self', label: 'Yes' }, ...(q.gymCanVerify ? [{ value: 'gym' as const, label: 'Gym-checked' }] : [])]} />
+                <Segmented size="sm" label={q.label} value={v} onChange={(x) => setQual(q.id, x)} options={[{ value: 'no', label: 'No' }, { value: 'self', label: q.id === 'lead-belay' ? 'Lead belay certified' : 'Yes' }, ...(q.gymCanVerify ? [{ value: 'gym' as const, label: 'Gym-certified' }] : [])]} />
               </li>
             );
           })}
@@ -194,7 +203,9 @@ function StepBody({ step, p, set }: { step: number; p: PartnerProfile; set: (p: 
     return (
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5"><L>Days</L><Chips label="Days" options={DAYS.map((d) => ({ id: d.id, label: d.short }))} value={p.availability.days} onChange={(v) => up('availability', { days: v })} /></div>
-        <div className="flex flex-col gap-1.5"><L>Times</L><Chips label="Times" options={TIMES} value={p.availability.times} onChange={(v) => up('availability', { times: v })} /></div>
+        <div className="flex flex-col gap-1.5"><L>Weekday times</L><Chips label="Weekday times" options={TIMES} value={p.availability.times} onChange={(v) => up('availability', { times: v })} /></div>
+        <div className="flex flex-col gap-1.5"><L>Weekend times</L><Chips label="Weekend times" options={TIMES} value={p.availability.weekend ?? []} onChange={(v) => up('availability', { weekend: v })} /></div>
+        <p className="m-0 text-xs text-muted">Leave weekend times empty if they’re the same as weekdays.</p>
       </div>
     );
   }
@@ -207,9 +218,9 @@ function StepBody({ step, p, set }: { step: number; p: PartnerProfile; set: (p: 
   );
 }
 
-function GradeField({ t, label, value, on }: { t: 'route' | 'boulder'; label: string; value?: number; on: (v: number | undefined) => void }) {
+function GradeField({ t, label, value, on, end }: { t: 'route' | 'boulder'; label: string; value?: number; on: (v: number | undefined) => void; end?: 'at' | 'lo' | 'hi' }) {
   const id = 'g-' + t + '-' + label.replace(/\W+/g, '');
-  return <div className="flex flex-col gap-1.5"><label htmlFor={id} className="text-[13px] font-semibold text-muted">{label}</label><GradeSelect id={id} t={t} label={label} value={value} onChange={on} /></div>;
+  return <div className="flex flex-col gap-1.5"><label htmlFor={id} className="text-[13px] font-semibold text-muted">{label}</label><BandSelect id={id} t={t} label={label} value={value} onChange={on} end={end} /></div>;
 }
 
 const ref = (g: DirGym): GymRef => ({ id: g.id, name: g.name, city: g.city, lat: g.lat ?? undefined, lng: g.lng ?? undefined });
@@ -266,10 +277,11 @@ function GymsStep({ p, set }: { p: PartnerProfile; set: (p: PartnerProfile) => v
 // ---------------------------------------------------------------------------
 // Overview: list it, who sees what, stats from the log, export, switch off.
 // ---------------------------------------------------------------------------
-function Overview({ p, save, busy, edit, logs, demo }: { p: PartnerProfile; save: (p: PartnerProfile, msg?: string) => Promise<boolean>; busy: boolean; edit: (s: number) => void; logs: ReturnType<typeof logValues>; demo: boolean }) {
+function Overview({ p, save, edit, logs, demo }: { p: PartnerProfile; save: (p: PartnerProfile, msg?: string) => Promise<boolean>; edit: (s: number) => void; logs: ReturnType<typeof logValues>; demo: boolean }) {
   const { isPro } = usePro();
   const upsell = useUpsell();
   const problems = listProblems(p);
+  const [notify, setOn] = useState(notifyOn);
   const setShow = (s: keyof PartnerProfile['show'], v: Shown) => void save({ ...p, show: { ...p.show, [s]: v } });
   const share = (k: LogStat, on: boolean) => {
     const s = { ...p.log.share, [k]: on };
@@ -288,9 +300,14 @@ function Overview({ p, save, busy, edit, logs, demo }: { p: PartnerProfile; save
       </header>
       {demo && <DemoNote />}
       <section className={cx('flex flex-col gap-3 rounded-[20px] border-2 p-4', p.listed ? 'border-accent bg-accent/10' : 'border-line bg-surface')}>
-        <div className="flex items-center gap-3">
-          <span className="flex flex-1 flex-col gap-0.5"><b className="text-[17px]">{p.listed ? 'Listed in Find partners' : 'Not listed'}</b><span className="text-[13px] leading-snug text-muted">{p.listed ? 'Climbers 18+ near you can find you and ask to connect.' : 'Nobody can find you. Your crew is unchanged.'}</span></span>
-          <Toggle label="List me in Find partners" checked={p.listed} onChange={(on) => { if (on && !isPro) { upsell({ title: 'Find partners is part of Pro', body: 'Pro lists your climber profile so climbers near you can find you, and lets you search, connect and invite your crew to climb. Your profile stays saved either way.' }); return; } if (on && problems.length) return; void save({ ...p, listed: on }, on ? 'You’re listed' : 'You’re hidden from Find'); }} />
+        <span className="flex flex-col gap-0.5"><b className="text-[17px]">{p.listed ? 'Listed in Find partners' : isPro ? 'Listing paused' : 'Not listed: listing needs Pro'}</b><span className="text-[13px] leading-snug text-muted">{p.listed ? 'Climbers 18+ who fit your preferences can find you and ask to connect.' : 'Nobody can find you. Your crew is unchanged.'}</span></span>
+        <div className="flex min-h-11 items-center gap-3">
+          <span className="flex-1 text-sm font-semibold">Pause my listing</span>
+          <Toggle label="Pause my listing" checked={!p.listed} onChange={(pause) => { if (!pause && !isPro) { upsell({ title: 'Find partners is part of Pro', body: 'Pro lists your climber profile so climbers near you can find you, and lets you search, connect and invite your crew to climb. Your profile stays saved either way.' }); return; } if (!pause && problems.length) return; void save({ ...p, listed: !pause }, pause ? 'You’re hidden from Find' : 'You’re listed'); }} />
+        </div>
+        <div className="flex min-h-11 items-center gap-3">
+          <span className="flex flex-1 flex-col"><span className="text-sm font-semibold">Tell me about new climbers</span><span className="text-xs text-muted">A count on Find partners when someone new at your gyms is looking.</span></span>
+          <Toggle label="Tell me about new climbers" checked={notify} onChange={(on) => { setNotify(on); setOn(on); }} />
         </div>
         {!isPro && <p className="m-0 flex items-center gap-2 text-[13px] text-muted"><ProBadge />Listing and searching are part of Pro. Your profile is saved and ready.</p>}
         {problems.length > 0 && <ul className="m-0 flex list-disc flex-col gap-0.5 pl-5 text-[13px] text-[#FFB199]">{problems.map((x) => <li key={x}>{x}</li>)}</ul>}
@@ -333,7 +350,6 @@ function Overview({ p, save, busy, edit, logs, demo }: { p: PartnerProfile; save
 
       <Section title="Your data">
         <Button variant="ghost" className="justify-start" onClick={() => void exportJson()}><Download size={17} aria-hidden="true" />Export my climber profile (JSON)</Button>
-        {p.listed && <Button variant="ghost" className="justify-start" disabled={busy} onClick={() => void save({ ...p, listed: false }, 'You’re hidden from Find')}>Take a break (hide my profile)</Button>}
         <p className="m-0 text-xs text-muted">Deleting your Crew account in Crew › Sharing &amp; privacy deletes this profile, requests and invites.</p>
       </Section>
     </div>

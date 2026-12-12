@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CalendarPlus, MapPin } from 'lucide-react';
 import { useCrew } from '../crew/CrewProvider';
 import { CrewAvatar, DemoNote, timeAgo } from '../crew/ui';
-import { Button, Empty, H1, cx } from '../components/ui';
+import { Button, Empty, H1, cx, inputCls } from '../components/ui';
 import { useToast } from '../components/Toast';
 import { href, navigate } from '../lib/router';
 import { useStore } from '../store/Store';
@@ -57,7 +57,13 @@ export function PartnerSessions() {
   const card = (i: Invite) => (
     <InviteCard key={i.id} i={i} me={me} busy={busy === i.id}
       onAnswer={(s) => void run(i.id, () => api.answer(i.id, s), s === 'accepted' ? 'See you there' : s === 'declined' ? 'Declined' : 'Cancelled')}
-      onReply={(code) => void run(i.id, () => api.reply(i.id, code))} />
+      onReply={(code) => void run(i.id, () => api.reply(i.id, code))}
+      onSuggest={(at) => void run(i.id, async () => {
+        // A suggested time is a new invite the other way; the old one is closed.
+        const to = i.from.id === me ? i.to.id : i.from.id;
+        await api.invite(to, { gym: i.gym, at, durationMin: i.durationMin, discipline: i.discipline, note: i.note });
+        await api.answer(i.id, i.to.id === me && i.status === 'pending' ? 'declined' : 'cancelled');
+      }, 'New time sent')} />
   );
 
   return (
@@ -108,7 +114,12 @@ function Group({ title, n, children }: { title: string; n?: number; children: Re
 
 const STATE_LABEL = { pending: 'Waiting', accepted: 'On', declined: 'Declined', cancelled: 'Cancelled', completed: 'Done' } as const;
 
-function InviteCard({ i, me, busy, onAnswer, onReply }: { i: Invite; me: string; busy: boolean; onAnswer: (s: 'accepted' | 'declined' | 'cancelled') => void; onReply: (code: number) => void }) {
+function InviteCard({ i, me, busy, onAnswer, onReply, onSuggest }: { i: Invite; me: string; busy: boolean; onAnswer: (s: 'accepted' | 'declined' | 'cancelled') => void; onReply: (code: number) => void; onSuggest: (at: string) => void }) {
+  const [suggest, setSuggest] = useState(false);
+  const [day, setDay] = useState(() => localKey(new Date(Date.parse(i.at) + 864e5)));
+  const [time, setTime] = useState(() => { const d = new Date(i.at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); });
+  const next = new Date(day + 'T' + time);
+  const nextOk = !isNaN(next.getTime()) && next.getTime() > Date.now() && next.getTime() < Date.now() + 60 * 864e5;
   const mine = i.from.id === me;
   const other = mine ? i.to : i.from;
   const state = inviteState(i);
@@ -153,6 +164,19 @@ function InviteCard({ i, me, busy, onAnswer, onReply }: { i: Invite; me: string;
       {replies.length > 0 && (state === 'completed' || open) && (
         <div role="group" aria-label="Quick replies" className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
           {replies.map((code) => <button key={code} type="button" disabled={busy} onClick={() => onReply(code)} className="flex h-9 shrink-0 items-center rounded-full border border-line bg-bg px-3 text-[13px] font-bold">{REPLIES[code]}</button>)}
+        </div>
+      )}
+      {open && (state === 'accepted' || !mine) && !suggest && <Button size="sm" disabled={busy} onClick={() => setSuggest(true)}>Suggest a time</Button>}
+      {open && suggest && (
+        <div className="flex flex-col gap-2 rounded-2xl bg-bg p-3">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">Day<input type="date" className={inputCls} value={day} min={localKey(new Date())} onChange={(e) => setDay(e.target.value)} /></label>
+            <label className="flex flex-col gap-1 text-[13px] font-semibold text-muted">Time<input type="time" className={inputCls} value={time} step={900} onChange={(e) => setTime(e.target.value)} /></label>
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" variant="primary" className="flex-1" disabled={busy || !nextOk} onClick={() => onSuggest(next.toISOString())}>Send new time</Button>
+            <Button size="sm" variant="ghost" onClick={() => setSuggest(false)}>Back</Button>
+          </div>
         </div>
       )}
       {open && (

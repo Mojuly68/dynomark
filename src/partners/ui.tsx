@@ -6,9 +6,9 @@ import { CrewAvatar, displayName } from '../crew/ui';
 import { BOULDER_GRADES, ROUTE_GRADES, gradeLabel } from '../lib/grades';
 import { fmtDistance } from '../lib/gymdir';
 import { href } from '../lib/router';
-import { usePartners } from './api';
+import { usePartners, type PartnerApi } from './api';
 import { ProBadge, usePro } from '../lib/pro';
-import { APPROACHES, type Climber, type PartnerProfile } from './model';
+import { APPROACHES, BANDS, DEFAULT_RADIUS_KM, bandOf, type Band, type Climber, type PartnerProfile } from './model';
 import type { Match } from './match';
 
 export const routeText = (i?: number) => (i == null ? '' : gradeLabel('route', i));
@@ -18,6 +18,7 @@ export const nameOf = (c: Pick<Climber, 'id' | 'username' | 'firstName'>) => dis
 /** The two Crew tabs plus Sessions, at the top of each Crew screen when partners are on. */
 export function CrewTabs({ at }: { at: 'crew' | 'find' | 'sessions' }) {
   const unread = useUnread();
+  const fresh = useNewClimbers();
   const { isPro } = usePro();
   const tabs = [
     { id: 'crew', label: 'Crew', to: '/crew', Icon: Users },
@@ -48,7 +49,8 @@ export function CrewTabs({ at }: { at: 'crew' | 'find' | 'sessions' }) {
                 ? <span className="ml-1.5 inline-flex rounded-md bg-accent-ink px-1.5 py-px text-[10px] font-black tracking-[0.08em] text-accent">PRO</span>
                 : <ProBadge className="ml-1.5" />)}
             </span>
-            {id === 'sessions' && unread > 0 && <span aria-label={unread + ' new'} className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange px-1 text-[11px] font-black text-accent-ink ring-2 ring-bg">{unread}</span>}
+            {id === 'sessions' && <CountBadge n={unread} />}
+            {find && !on && <CountBadge n={fresh} />}
           </a>
         );
       })}
@@ -88,8 +90,8 @@ export function MatchBadge({ m, big }: { m: Match; big?: boolean }) {
 
 export function gradeLine(p: Partial<PartnerProfile>) {
   const out: { t: 'route' | 'boulder'; text: string }[] = [];
-  if (p.route?.comfy != null) out.push({ t: 'route', text: routeText(p.route.comfy) });
-  if (p.boulder?.comfy != null) out.push({ t: 'boulder', text: boulderText(p.boulder.comfy) });
+  if (p.route?.comfy != null) out.push({ t: 'route', text: bandText('route', p.route.comfy) });
+  if (p.boulder?.comfy != null) out.push({ t: 'boulder', text: bandText('boulder', p.boulder.comfy) });
   return out;
 }
 
@@ -140,12 +142,77 @@ export function ClimberCard({ c, m, units, foot }: { c: Climber; m?: Match; unit
       <div className="flex flex-wrap gap-1.5">
         {gradeLine(p).map((g) => <span key={g.t} className={cx('rounded-lg px-2 py-1 font-mono text-xs font-bold', g.t === 'route' ? 'bg-accent/15 text-route' : 'bg-orange/15 text-boulder')}>{g.text}</span>)}
         {(p.style?.approach ?? []).slice(0, 2).map((a) => <span key={a} className="rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold">{APPROACHES.find((x) => x.id === a)?.label}</span>)}
-        {checked && <span className="flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold"><BadgeCheck size={13} className="text-route" aria-hidden="true" />Gym-checked belay</span>}
+        {checked && <span className="flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-1 text-xs font-semibold"><BadgeCheck size={13} className="text-route" aria-hidden="true" />Gym-certified belay</span>}
       </div>
       {m && m.reasons.length > 0 && <p className="m-0 text-[13px] leading-snug text-muted">{m.reasons.slice(0, 3).join(' · ')}</p>}
       {foot}
     </article>
   );
+}
+
+/** "5.5–5.9", "V7+": a typical-gym-grade range in the viewer's grade system. */
+export function rangeText(t: 'route' | 'boulder', b: Band) {
+  const top = (t === 'route' ? ROUTE_GRADES : BOULDER_GRADES).length - 1;
+  const lo = gradeLabel(t, b.lo);
+  return b.hi >= top ? lo.replace(/\+$/, '') + '+' : lo + '–' + gradeLabel(t, b.hi);
+}
+/** The range a stored grade falls in, with its name. */
+export function bandText(t: 'route' | 'boulder', idx: number | undefined) {
+  const b = bandOf(t, idx);
+  return b ? rangeText(t, b) + ' ' + b.name : '';
+}
+/** Drop-down of grade ranges. `end` says which index of the range is stored: the climber's own grade, or a filter's lower or upper edge. */
+export function BandSelect({ t, value, onChange, label, id, end = 'at' }: { t: 'route' | 'boulder'; value?: number; onChange: (v: number | undefined) => void; label: string; id?: string; end?: 'at' | 'lo' | 'hi' }) {
+  const cur = bandOf(t, value);
+  return (
+    <select id={id} aria-label={id ? undefined : label} value={cur ? BANDS[t].indexOf(cur) : ''} onChange={(e) => onChange(e.target.value === '' ? undefined : BANDS[t][Number(e.target.value)][end])}
+      className="min-h-12 w-full rounded-[14px] border border-line bg-surface px-3 text-base text-ink">
+      <option value="">—</option>
+      {BANDS[t].map((b, i) => <option key={b.name} value={i}>{rangeText(t, b)} {b.name}</option>)}
+    </select>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// New climbers at my gyms: a count on Find partners, worked out on this phone.
+// ---------------------------------------------------------------------------
+const SEEN = 'dynomark.partners.seen';
+const NOTIFY = 'dynomark.partners.notify';
+export const notifyOn = () => { try { return localStorage.getItem(NOTIFY) !== 'off'; } catch { return true; } };
+export const setNotify = (on: boolean) => { try { localStorage.setItem(NOTIFY, on ? 'on' : 'off'); } catch { /* ignore */ } partnersChanged(); };
+const readSeen = (): string[] | null => { try { const v = localStorage.getItem(SEEN); return v ? JSON.parse(v) : null; } catch { return null; } };
+export function markSeen(ids: string[]) {
+  const next = [...new Set([...(readSeen() ?? []), ...ids])].slice(-500);
+  try { localStorage.setItem(SEEN, JSON.stringify(next)); } catch { /* ignore */ }
+  partnersChanged();
+}
+async function countNew(api: PartnerApi) {
+  const m = await api.mine();
+  if (!m?.listed) return 0;
+  const gyms = new Set([m.gyms.primary, ...(m.gyms.secondary ?? [])].map((g) => g?.id).filter(Boolean));
+  const r = await api.find({ near: m.near, maxKm: DEFAULT_RADIUS_KM, page: 0, quiet: true });
+  const here = r.climbers.filter((c) => c.relation === 'none' && [c.p.gyms?.primary, ...(c.p.gyms?.secondary ?? [])].some((g) => g && gyms.has(g.id))).map((c) => c.id);
+  const seen = readSeen();
+  if (!seen) { markSeen(here); return 0; }
+  return here.filter((id) => !seen.includes(id)).length;
+}
+/** Climbers at my gyms I haven't seen in Find yet. */
+export function useNewClimbers() {
+  const api = usePartners();
+  const { isPro } = usePro();
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!api || !isPro) { setN(0); return; }
+    let alive = true;
+    const run = () => { if (!notifyOn()) { setN(0); return; } countNew(api).then((x) => { if (alive) setN(x); }).catch(() => undefined); };
+    run();
+    window.addEventListener('partners-changed', run);
+    return () => { alive = false; window.removeEventListener('partners-changed', run); };
+  }, [api, isPro]);
+  return n;
+}
+export function CountBadge({ n }: { n: number }) {
+  return n > 0 ? <span aria-label={n + ' new'} className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-orange px-1 text-[11px] font-black text-accent-ink ring-2 ring-bg">{n}</span> : null;
 }
 
 /** Multi-select chips. */
