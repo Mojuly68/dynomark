@@ -72,14 +72,9 @@ export function Progress() {
         <H1 sub={data.user.isDemo ? <span className="inline-flex items-center gap-2"><DemoBadge />Sample data</span> : 'From your own logs'}>Progress</H1>
         <Segmented label="Discipline" value={disc} onChange={setDisc} options={[{ value: 'all', label: 'All' }, { value: 'route', label: 'Routes' }, { value: 'boulder', label: 'Boulders' }]} />
       </header>
-      <ReportLinks />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2"><GoalsCard /><LoadCard /></div>
+      {/* The chart and the numbers open the page; reports, goals and load follow. */}
       <div className="no-scrollbar -mx-5 overflow-x-auto px-5">
         <Segmented label="Time range" value={range} onChange={pickRange} options={RANGES.map((r) => ({ value: r.id, label: <LockLabel locked={!isPro && r.id !== '7d' && r.id !== '30d'}>{r.id === 'all' ? 'All time' : r.label}</LockLabel> }))} />
-      </div>
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {metrics.map((m) => <Stat key={m.l} label={m.l} value={m.v} tone={m.tone} sub={m.sub} />)}
       </div>
 
       <Card className="flex flex-col gap-3">
@@ -166,6 +161,13 @@ export function Progress() {
           </>
         )}
       </Card>
+
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        {metrics.map((m) => <Stat key={m.l} label={m.l} value={m.v} tone={m.tone} sub={m.sub} />)}
+      </div>
+
+      <ReportLinks />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2"><GoalsCard /><LoadCard /></div>
 
       <Consistency climbs={data.climbs} />
 

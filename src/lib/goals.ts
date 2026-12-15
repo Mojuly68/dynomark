@@ -1,6 +1,6 @@
 // Goals the climber sets for themself. Progress always comes from the log.
-import type { AppData, Goal } from '../types';
-import { gradeLabel, isSend } from './grades';
+import type { AppData, ClimbType, Goal } from '../types';
+import { gradeLabel, gradesFor, isSend } from './grades';
 import { addDays, dayKey, fmtDayYear, startOfWeek } from './dates';
 
 export interface GoalView { title: string; detail: string; pct: number; reached: boolean; overdue: boolean }
@@ -51,3 +51,43 @@ export function markReached(d: AppData, now = new Date()): { data: AppData; reac
 
 export const activeGoals = (d: AppData) => (d.goals ?? []).filter((g) => !g.doneAt);
 export const defaultBy = (now = new Date()) => dayKey(addDays(now, 90));
+
+/** A goal the log points to. `why` is the fact it comes from, never advice. */
+export interface GoalIdea { key: string; goal: Omit<Goal, 'id' | 'createdAt'>; title: string; why: string }
+
+/**
+ * Up to three goals read from the log: the next grade, the usual number of sessions a week, the closest project.
+ * Nothing for an empty log, and nothing an active goal already covers. They have no date: the climber adds one if they want.
+ */
+export function suggestGoals(d: AppData, now = new Date()): GoalIdea[] {
+  const active = activeGoals(d), t0 = now.getTime(), out: GoalIdea[] = [];
+  const idea = (key: string, goal: GoalIdea['goal'], why: string) => out.push({ key, goal, why, title: goalView({ ...goal, id: key, createdAt: now.toISOString() }, d, now).title });
+
+  // The next grade up from the best send of the past year. The discipline climbed more comes first.
+  const sends = d.climbs.filter((c) => isSend(c.outcome) && !c.warmup && c.gradeIdx != null && Date.parse(c.at) > t0 - 365 * 86400000 && Date.parse(c.at) <= t0);
+  const count = (t: ClimbType) => sends.filter((c) => c.type === t).length;
+  const grades: { key: string; goal: GoalIdea['goal']; why: string }[] = [];
+  for (const t of (count('route') > count('boulder') ? ['route', 'boulder'] : ['boulder', 'route']) as ClimbType[]) {
+    if (!count(t) || active.some((g) => g.kind === 'grade' && (g.type ?? 'boulder') === t)) continue;
+    const best = Math.max(...sends.filter((c) => c.type === t).map((c) => Math.round(c.gradeIdx!))), max = gradesFor(t).length - 1;
+    // Some grade systems show two steps of the scale under one name: go on to the next name.
+    let target = best + 1;
+    while (target <= max && gradeLabel(t, target) === gradeLabel(t, best)) target++;
+    if (target <= max) grades.push({ key: 'grade-' + t, goal: { kind: 'grade', type: t, idx: target }, why: 'One above your best this past year, ' + gradeLabel(t, best) });
+  }
+  if (grades[0]) idea(grades[0].key, grades[0].goal, grades[0].why);
+
+  // Sessions a week, from the last 8 weeks.
+  if (!active.some((g) => g.kind === 'weekly')) {
+    const n = d.sessions.filter((s) => { const at = Date.parse(s.startedAt); return at > t0 - 56 * 86400000 && at <= t0; }).length, avg = n / 8;
+    if (n > 0) idea('weekly', { kind: 'weekly', target: Math.max(1, Math.min(5, Math.ceil(avg - 0.05))) }, 'You’ve averaged ' + avg.toFixed(1) + ' a week over the last 8 weeks');
+  }
+
+  // The active project with the highest point so far.
+  const high = (p: AppData['projects'][number]) => Math.max(0, ...p.attempts.map((a) => a.highPoint));
+  const project = d.projects.filter((p) => p.status === 'active' && !active.some((g) => g.kind === 'project' && g.projectId === p.id)).sort((a, b) => high(b) - high(a) || b.startedAt.localeCompare(a.startedAt))[0];
+  if (project) idea('project-' + project.id, { kind: 'project', projectId: project.id, name: project.name, type: project.type }, project.attempts.length ? 'Your closest project: high point ' + high(project) + '%' : 'An active project with no tries logged yet');
+
+  if (grades[1]) idea(grades[1].key, grades[1].goal, grades[1].why);
+  return out.slice(0, 3);
+}

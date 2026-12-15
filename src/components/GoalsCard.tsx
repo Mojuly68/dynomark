@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Plus, Target, Trash2 } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from './Toast';
 import { Bar, Button, Card, Chip, H2, IconButton, Segmented, Sheet, cx, inputCls } from './ui';
-import { activeGoals, defaultBy, goalView, markReached } from '../lib/goals';
+import { activeGoals, defaultBy, goalView, markReached, suggestGoals, type GoalIdea } from '../lib/goals';
 import { gradeIndex, gradeOptions, isSend } from '../lib/grades';
 import { dayKey } from '../lib/dates';
 import { haptic } from '../lib/native';
@@ -28,8 +28,21 @@ export function GoalsCard() {
   const toast = useToast();
   const [adding, setAdding] = useState(false);
   const [all, setAll] = useState(false);
+  // Ideas show while there is no goal to work on. After the first one is added, the rest of that list stays for this visit
+  // so a second can follow, but no new ideas take the place of the ones added.
+  const [kept, setKept] = useState<string[] | null>(null);
   const active = activeGoals(data), done = (data.goals ?? []).filter((g) => g.doneAt).sort((a, b) => b.doneAt!.localeCompare(a.doneAt!));
+  const found = useMemo(() => suggestGoals(data), [data]);
+  const ideas = active.length === 0 ? found : kept ? found.filter((i) => kept.includes(i.key)) : [];
+  const showIdeas = ideas.length > 0;
   const remove = (g: Goal) => { update((d) => ({ ...d, goals: (d.goals ?? []).filter((x) => x.id !== g.id) })); toast('Goal removed', { label: 'Undo', onClick: () => update((d) => ({ ...d, goals: [...(d.goals ?? []), g] })) }); };
+  const addIdea = (i: GoalIdea) => {
+    const g: Goal = { ...i.goal, id: uid('goal'), createdAt: new Date().toISOString() };
+    update((d) => ({ ...d, goals: [...(d.goals ?? []), g] }));
+    setKept((k) => (k && active.length ? k : found.map((x) => x.key)));
+    void haptic('light');
+    toast('Goal added', { label: 'Undo', onClick: () => update((d) => ({ ...d, goals: (d.goals ?? []).filter((x) => x.id !== g.id) })) });
+  };
   const row = (g: Goal) => {
     const v = goalView(g, data);
     return (
@@ -46,8 +59,21 @@ export function GoalsCard() {
   return (
     <Card className="flex flex-col gap-3">
       <H2 right={<button type="button" onClick={() => setAdding(true)} className="inline-flex min-h-9 items-center gap-1 text-[13px] font-semibold text-route"><Plus size={15} aria-hidden="true" />Add a goal</button>}>Goals</H2>
-      {active.length === 0 && done.length === 0 && <p className="m-0 flex items-center gap-2.5 text-sm text-muted"><Target size={18} className="shrink-0" aria-hidden="true" />A grade, a project, a number of sends, or sessions a week. Progress fills in from your log.</p>}
+      {active.length === 0 && done.length === 0 && !showIdeas && <p className="m-0 flex items-center gap-2.5 text-sm text-muted"><Target size={18} className="shrink-0" aria-hidden="true" />A grade, a project, a number of sends, or sessions a week. Progress fills in from your log.</p>}
       {active.length > 0 && <ul className="m-0 flex list-none flex-col gap-2.5 p-0">{active.map(row)}</ul>}
+      {showIdeas && (
+        <div className="flex flex-col gap-2">
+          <span className="flex items-center gap-1.5 text-xs font-semibold text-muted"><Target size={14} className="shrink-0" aria-hidden="true" />{active.length ? 'More from your log' : 'Suggested from your log'}</span>
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {ideas.map((i) => (
+              <li key={i.key} className="flex items-center gap-3 rounded-2xl bg-surface-2 py-2 pl-3.5 pr-2">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5"><b className="text-sm">{i.title}</b><span className="text-xs text-muted">{i.why}</span></span>
+                <Button size="sm" variant="ghost" className="shrink-0 gap-1" aria-label={'Add goal: ' + i.title} onClick={() => addIdea(i)}><Plus size={15} aria-hidden="true" />Add</Button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {done.length > 0 && <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="self-start text-[13px] font-semibold text-muted">{all ? 'Hide' : 'Show'} reached goals ({done.length})</button>}
       {all && <ul className="m-0 flex list-none flex-col gap-2.5 p-0">{done.map(row)}</ul>}
       {adding && <AddGoal onClose={() => setAdding(false)} />}
