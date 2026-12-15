@@ -6,6 +6,7 @@ dist
 # Local-only: test builds, store bundles and generated store graphics (regenerate with store/make-screenshots.mjs)
 release/
 store/screenshots/
+store/screenshots-*/
 store/*.png
 .claude/
 

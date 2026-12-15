@@ -2,12 +2,14 @@
 // Usage: start the dev server (npm run dev, port 5180), then: node store/make-screenshots.mjs
 // Pro screens without the lock: APP_URL of a build made with VITE_PRO_PREVIEW=false and no purchase keys.
 // Output: store/screenshots/<set>/NN-name.png, plus store/play-icon-512.png and store/play-feature-1024x500.png.
+// 1.6.3 refresh: OUTDIR=screenshots-1.6.3 APP_URL=http://localhost:5185/ SKIP_PLAY_ASSETS=1 (5185 = `--mode capture`, Pro unlocked). SETS=ios-6.9 renders one set.
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 const BASE = process.env.APP_URL || 'http://localhost:5180/';
+const OUTDIR = process.env.OUTDIR || 'screenshots';
 const OUT = fileURLToPath(new URL('./', import.meta.url));
 const BG = '#111214', INK = '#F2F1EC', LIME = '#C6F432', HOLD = '#FF8A3D';
 const FONT = "DMRoboto, -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif";
@@ -15,7 +17,21 @@ const FONT = "DMRoboto, -apple-system, BlinkMacSystemFont, 'SF Pro Display', san
 const ROBOTO = readFileSync(fileURLToPath(new URL('../node_modules/@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2', import.meta.url))).toString('base64');
 const FONTFACE = `<style>@font-face{font-family:DMRoboto;src:url(data:font/woff2;base64,${ROBOTO}) format('woff2');font-weight:100 900}</style>`;
 
-const SHOTS = [
+// 1.6.3 list (10 max for Apple, 8 for Play): the old set predates Find partners, Home shortcuts, Crew nearby and worldwide gyms.
+const SHOTS_163 = [
+  { name: 'home', route: '#/', title: ['Your climbing', 'at a glance'], sub: 'Shortcuts, this week, streaks and records' },
+  { name: 'log', route: '#/log', title: ['Log a climb', 'in seconds'], sub: 'With a warm-up plan built from your own sends' },
+  { name: 'find', route: '#/crew/find', title: ['Find someone', 'to climb with'], sub: 'Climbers 18+ near your gym, matched on grade and schedule', prep: 'find' },
+  { name: 'match', route: '#/crew/p/d-priya', title: ['Every match', 'shows why'], sub: 'No chat with strangers: a request, then fixed replies', prep: 'find' },
+  { name: 'progress', route: '#/progress', title: ['Watch your', 'grades climb'], sub: 'Trend lines, volume, flash and send rates' },
+  { name: 'projects', route: '#/projects', title: ['Chase every', 'project'], sub: 'High points by session and an honest outlook' },
+  { name: 'crew', route: '#/crew', title: ['Climb with', 'your crew'], sub: 'Friends only. Cheers, no comments. Crew nearby', prep: 'crew' },
+  { name: 'gyms', route: '#/gyms', title: ['Your gym,', 'anywhere'], sub: '3,300+ gyms in 94 countries and territories', prep: 'map' },
+  // 1.6.4: Progress opens on the chart, so the old chart shot would repeat it. This one shows goals suggested from the log.
+  { name: 'goals', route: '#/progress', title: ['Goals from', 'your own log'], sub: 'Your next grade, your usual week, your closest project', prep: 'goals', playSkip: true },
+  { name: 'exercises', route: '#/training', title: ['Every exercise,', 'drawn for you'], sub: '16 exercises with simple steps and a tip', prep: 'exercises', playSkip: true },
+];
+const SHOTS = process.env.OUTDIR ? SHOTS_163 : [
   { name: 'log', route: '#/log', title: ['Log a climb', 'in seconds'], sub: 'With a warm-up plan built from your own sends' },
   { name: 'home', route: '#/', title: ['Your climbing', 'at a glance'], sub: 'Current gym, this week, streaks and records' },
   { name: 'progress', route: '#/progress', title: ['Watch your', 'grades climb'], sub: 'Trend lines, volume, flash and send rates' },
@@ -69,8 +85,11 @@ const browser = await puppeteer.launch({
 });
 try {
   for (const set of SETS) {
-    mkdirSync(OUT + 'screenshots/' + set.dir, { recursive: true });
+    if (process.env.SETS && !process.env.SETS.split(',').includes(set.dir)) continue;
+    mkdirSync(OUT + OUTDIR + '/' + set.dir, { recursive: true });
     const app = await browser.newPage();
+    // The first-run walkthrough (1.6.3) opens over every screen of a fresh demo account: mark it done.
+    await app.evaluateOnNewDocument(() => { const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { return s.call(this, k, k === 'dynomark.tour' ? 'done' : v); }; localStorage.setItem('dynomark.tour', 'done'); });
     if (set.mobile) await app.setUserAgent('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
     await app.setViewport({ width: set.app[0], height: set.app[1], deviceScaleFactor: set.app[2], isMobile: set.mobile, hasTouch: set.mobile });
     const comp = await browser.newPage();
@@ -80,9 +99,16 @@ try {
     await app.waitForFunction(() => !document.getElementById('launch'), { timeout: 10000 });
     const clickText = (t) => app.evaluate((t) => { const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim().split('\u000a')[0].trim() === t); if (b) b.click(); return !!b; }, t);
     const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-    if (await clickText('Load the demo account')) { await pause(400); await clickText('Replace'); await pause(800); }
+    if (await clickText('Load the demo account')) { await pause(400); await clickText('Replace'); await pause(800); await pause(4500); /* let the "Demo account loaded" toast leave */ }
+    // The sizes share one browser profile: a goal added for the goals shot must not show up in the next size.
+    const clearGoals = async () => {
+      const had = await app.evaluate(() => { const k = 'send.data.v1', d = JSON.parse(localStorage.getItem(k) || 'null'); if (!d?.goals?.length) return false; d.goals = []; localStorage.setItem(k, JSON.stringify(d)); return true; });
+      if (had) { await app.reload({ waitUntil: 'networkidle0' }); await pause(600); }
+    };
+    await clearGoals();
     for (const [i, shot] of SHOTS.entries()) {
       if (ONLY && !ONLY.includes(shot.name)) continue;
+      if (shot.playSkip && set.dir.startsWith('play-')) continue;
       if (shot.prep === 'crew') {
         await app.goto(BASE + '#/crew', { waitUntil: 'networkidle0' });
         await pause(700);
@@ -90,6 +116,20 @@ try {
         const typed = await app.$('#crew-user');
         if (typed) { await typed.type('alex_climbs'); await app.type('#crew-first', 'Alex'); await clickText('Continue'); await pause(900); }
         await clickText('Open my Crew'); await pause(900);
+      }
+      if (shot.prep === 'find') {
+        // List the demo climber (Alex) so Find shows ranked matches instead of the "create your profile" screen.
+        await app.goto(BASE + '#/crew', { waitUntil: 'networkidle0' }); await pause(500);
+        await clickText('Try the demo crew'); await pause(900); const typed = await app.$('#crew-user'); if (typed) { await app.type('#crew-user', 'alex_climbs'); await app.type('#crew-first', 'Alex'); await clickText('Continue'); await pause(900); await clickText('Open my Crew'); await pause(900); }
+        await app.evaluate(() => {
+          const g = { id: 'ts-pacific-pipe', name: 'Pacific Pipe', city: 'Oakland', lat: 37.816, lng: -122.2887 };
+          const mine = { v: 1, listed: true, adult: true, done: [0, 1, 2, 3, 4, 5], about: { bio: 'Boulders after work, slowly learning to lead. Happy to share beta.', city: 'Oakland', area: 'Jack London', languages: ['English'], pronouns: 'they/them' },
+            route: { comfy: 6, lo: 5, hi: 8 }, boulder: { comfy: 4, lo: 3, hi: 6 }, belay: { 'tr-belay': 'self' }, gyms: { primary: g, secondary: [] }, near: { lat: 37.8, lng: -122.3 },
+            availability: { days: ['tue', 'thu', 'sat'], times: ['evening', 'morning'], weekend: ['morning'] }, me: {}, want: { genders: [], ages: [] }, style: { approach: ['project', 'social'] },
+            show: { photo: 'everyone', about: 'everyone', grades: 'everyone', belay: 'everyone', gyms: 'everyone', availability: 'everyone', style: 'everyone', log: 'crew' }, log: { share: {}, values: {} } };
+          const cur = JSON.parse(localStorage.getItem('dynomark.partners.demo') || '{}'); localStorage.setItem('dynomark.partners.demo', JSON.stringify({ ...cur, mine }));
+        });
+        await app.reload({ waitUntil: 'networkidle0' }); await pause(600); // the demo keeps its state in memory: reload so it reads the seeded profile
       }
       await app.goto(BASE + shot.route, { waitUntil: 'networkidle0' });
       await app.waitForFunction(() => !document.getElementById('launch'), { timeout: 10000 });
@@ -103,14 +143,22 @@ try {
         await app.evaluate((top) => { const e = [...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Top send'); const card = e.closest('section, .card') ?? e.parentElement.parentElement; window.scrollBy(0, card.getBoundingClientRect().top - top); }, set.mobile ? 16 : 24);
         await pause(1200);
       }
+      if (shot.prep === 'goals') {
+        // Add the first idea (the next grade), so the card shows a goal in progress above the other ideas.
+        await app.evaluate(() => document.querySelector('button[aria-label^="Add goal: Send "]')?.click());
+        await pause(5600); // the "Goal added" message leaves after 5 s
+        await app.evaluate((top) => { const h = [...document.querySelectorAll('h2')].find((x) => x.innerText.trim() === 'Goals'); window.scrollBy(0, h.closest('section').getBoundingClientRect().top - top); }, set.mobile ? 16 : 24);
+        await pause(900);
+      }
       if (shot.prep === 'exercises') { await clickText('Empty workout'); await pause(900); await clickText('Add exercise'); await pause(1200); await app.evaluate(() => document.activeElement?.blur()); await pause(300); }
       await app.bringToFront();
       const raw = await app.screenshot({ encoding: 'base64' });
       await comp.bringToFront();
       await comp.setContent(frame(set, shot, 'data:image/png;base64,' + raw), { waitUntil: 'load' });
       await comp.evaluate(() => document.fonts.ready);
-      const file = `${OUT}screenshots/${set.dir}/${String(i + 1).padStart(2, '0')}-${shot.name}.png`;
+      const file = `${OUT}${OUTDIR}/${set.dir}/${String(i + 1).padStart(2, '0')}-${shot.name}.png`;
       await comp.screenshot({ path: file });
+      if (shot.prep === 'goals') await clearGoals();
       // Leave no workout running for the next size.
       if (shot.prep === 'exercises') {
         await app.evaluate(() => document.querySelector('[aria-label="Close"]')?.click()); await pause(700);
@@ -123,6 +171,7 @@ try {
   }
 
   // Play listing icon and feature graphic.
+  if (process.env.SKIP_PLAY_ASSETS) { console.log('skipped play assets'); await browser.close(); process.exit(0); }
   copyFileSync(fileURLToPath(new URL('../public/dynomark-icon-512.png', import.meta.url)), OUT + 'play-icon-512.png');
   const LETTERS = 'M0,0H58L82,24V76L58,100H0ZM26,26V74H50L56,68V32L50,26Z M94,0H122L136,26L150,0H178L149,54V100H123V54Z M190,100V0H218L246,48V0H272V100H244L216,52V100Z M308,0H342L366,24V76L342,100H308L284,76V24ZM316,26H334L340,32V68L334,74H316L310,68V32Z M378,100V0H408L430,40L452,0H482V100H456V46L436,82H424L404,46V100Z M494,100V24L518,0H554L578,24V100H552V68H520V100ZM520,44H552V32L546,26H526L520,32Z M590,0H650L674,24V46L660,60L676,100H647L635,68H616V100H590ZM616,26V44H642L648,38V32L642,26Z M686,0H712V38L742,0H772L734,48L772,100H741L712,60V100H686Z';
   const fg = await browser.newPage();
