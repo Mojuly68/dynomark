@@ -127,6 +127,12 @@ export async function restore(): Promise<{ kind: 'restored'; status: StoreStatus
 export const manageSubscriptionUrl = () =>
   /android/i.test(navigator.userAgent) ? 'https://play.google.com/store/account/subscriptions' : 'https://apps.apple.com/account/subscriptions';
 
+/** The purchase terms that apply: Apple's standard EULA on iPhone, Google Play's terms on Android. */
+export const purchaseTerms = () =>
+  /android/i.test(navigator.userAgent)
+    ? { label: 'Google Play terms', href: 'https://play.google.com/about/play-terms/' }
+    : { label: 'Terms of use (EULA)', href: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' };
+
 // ---------- Upsell sheet: one place that explains a locked feature and leads to the paywall ----------
 
 interface Upsell { title: string; body: string }

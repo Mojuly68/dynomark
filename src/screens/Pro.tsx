@@ -7,7 +7,7 @@ import { Button, IconButton, cx } from '../components/ui';
 import { navigate } from '../lib/router';
 import { haptic } from '../lib/native';
 import { PARTNERS_ON } from '../partners/api';
-import { PLANS, PREVIEW_TRIAL_DAYS, PRO_PERKS, PRO_PREVIEW, PURCHASES_LIVE, grantPro, purchase, restore, usePro } from '../lib/pro';
+import { PLANS, PREVIEW_TRIAL_DAYS, PRO_PERKS, PRO_PREVIEW, PURCHASES_LIVE, grantPro, purchase, purchaseTerms, restore, usePro } from '../lib/pro';
 import { storePrices, type StorePrice } from '../lib/billing';
 import type { ProPlan } from '../types';
 
@@ -143,7 +143,7 @@ export function Pro() {
       <p className="m-0 text-center text-xs text-muted">Logging and CSV export always stay free. Your log is yours.</p>
 
       <p className="m-0 flex justify-center gap-5 text-[13px]">
-        <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener noreferrer" className="text-route">Terms of use (EULA)</a>
+        <a href={purchaseTerms().href} target="_blank" rel="noopener noreferrer" className="text-route">{purchaseTerms().label}</a>
         <a href="https://studio-vektor.com/send/privacy.html" target="_blank" rel="noopener noreferrer" className="text-route">Privacy policy</a>
       </p>
     </div>
