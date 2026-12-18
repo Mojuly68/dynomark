@@ -159,10 +159,26 @@ export async function restoreFiles(b: OpenBackup): Promise<number> {
 const KEEP_DAYS = 7, KEEP_SAFETY = 3;
 const worth = (d: AppData) => !d.user.isDemo && (d.climbs.length > 0 || d.training.length > 0 || d.projects.length > 0);
 
+/** True when today's copy holds a log that is gone from this phone: fewer climbs now, and not one of the old ones among them. */
+export function logWentMissing(copy: Pick<AppData, 'climbs'>, now: Pick<AppData, 'climbs'>) {
+  const ids = new Set(now.climbs.map((c) => c.id));
+  return copy.climbs.length > now.climbs.length && !copy.climbs.some((c) => ids.has(c.id));
+}
+
+const safetyName = (iso: string) => `before-${iso.replace(/[:.]/g, '-')}.json`;
+
 export async function snapshot(d: AppData, kind: 'daily' | 'safety' = 'daily') {
   if (!worth(d)) return;
   const t = new Date();
-  const name = kind === 'daily' ? `day-${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}.json` : `before-${t.toISOString().replace(/[:.]/g, '-')}.json`;
+  const name = kind === 'daily' ? `day-${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}.json` : safetyName(t.toISOString());
+  if (kind === 'daily') {
+    // Never write a new, shorter log over the only copy of one that went missing: keep that one aside first.
+    const prev = await getFile('copies/' + name);
+    try {
+      const b = prev && parseBackup(JSON.parse(await prev.text()));
+      if (prev && b && logWentMissing(b.data, d)) await putFile('copies/' + safetyName(b.savedAt), prev);
+    } catch { /* unreadable copy: nothing to keep */ }
+  }
   await putFile('copies/' + name, new Blob([JSON.stringify(toBackup(d))], { type: 'application/json' }));
   const all = (await listFiles('copies')).map((f) => f.name).sort().reverse();
   const old = [...all.filter((n) => n.startsWith('day-')).slice(KEEP_DAYS), ...all.filter((n) => n.startsWith('before-')).slice(KEEP_SAFETY)];
@@ -180,6 +196,8 @@ export async function listCopies(): Promise<Copy[]> {
   }
   return out.sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
+/** The copy to offer when the log on this phone is empty: the fullest one, the newest of equals. */
+export const bestCopy = (l: Copy[]): Copy | null => l.reduce<Copy | null>((m, c) => (!m || c.climbs > m.climbs || (c.climbs === m.climbs && c.savedAt > m.savedAt) ? c : m), null);
 export async function openCopy(name: string): Promise<OpenBackup> {
   const f = await getFile('copies/' + name);
   if (!f) throw new Error('not-backup');

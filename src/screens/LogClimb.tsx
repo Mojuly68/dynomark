@@ -75,6 +75,10 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
   const [more, setMore] = useState(!!editing);
   const [mediaBusy, setMediaBusy] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
+  const errorBox = useRef<HTMLUListElement>(null);
+  const [askGym, setAskGym] = useState(0);
+  // The messages sit at the end of a long form: bring them into view.
+  useEffect(() => { if (errors.length) errorBox.current?.scrollIntoView({ block: 'center' }); }, [errors]);
   const [fresh, setFresh] = useState<string | null>(null);
   const [celebrate, setCelebrate] = useState<{ grade: string; name: string; detail: string; type: ClimbType; id: string } | null>(null);
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
@@ -109,7 +113,6 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
 
   const buildInput = (): ClimbInput | null => {
     const errs: string[] = [];
-    if (!f.gymId) errs.push('Choose a gym first.');
     if (mediaBusy) errs.push('Still saving your photo or video. Try again in a moment.');
     if (isCustom && !f.custom.trim()) errs.push('Type the custom grade, or pick a standard one.');
     const at = f.when ? new Date(f.when) : new Date();
@@ -128,6 +131,8 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
   };
 
   const submit = () => {
+    // No gym yet: ask for it right away instead of a message further down.
+    if (!f.gymId) { setAskGym((n) => n + 1); return; }
     const input = buildInput();
     if (!input) return;
     if (editing) {
@@ -235,7 +240,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <form className="flex min-w-0 flex-col gap-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
-          {target ? <p className="m-0 text-sm text-muted">{gym?.name ?? 'Gym'}</p> : <GymPicker value={f.gymId} onChange={(id) => set({ gymId: id, projectId: '' })} />}
+          {target ? <p className="m-0 text-sm text-muted">{gym?.name ?? 'Gym'}</p> : <GymPicker value={f.gymId} onChange={(id) => set({ gymId: id, projectId: '' })} ask={askGym} />}
 
           <div role="group" aria-label="Climbing type" className="grid grid-cols-2 gap-2.5">
             {(['route', 'boulder'] as ClimbType[]).map((t) => {
@@ -418,7 +423,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
           )}
 
           {errors.length > 0 && (
-            <ul role="alert" className="m-0 flex list-none flex-col gap-1 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+            <ul ref={errorBox} role="alert" className="m-0 flex list-none flex-col gap-1 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
               {errors.map((e) => <li key={e}>{e}</li>)}
             </ul>
           )}

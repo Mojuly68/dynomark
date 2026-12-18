@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ChevronDown, MapPin, Mountain } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { Sheet, cx } from './ui';
@@ -8,10 +8,11 @@ import { placeLine } from '../lib/gymdir';
 import type { ID } from '../types';
 
 /** Current-gym button; opens the worldwide gym finder, where an outdoor crag or area can be added too. */
-export function GymPicker({ value, onChange, label = 'Gym', compact }: { value: ID | null; onChange: (id: ID) => void; label?: string; compact?: boolean }) {
+export function GymPicker({ value, onChange, label = 'Gym', compact, ask = 0 }: { value: ID | null; onChange: (id: ID) => void; label?: string; compact?: boolean; /** Count up to open the finder from outside. */ ask?: number }) {
   const { gymById } = useStore();
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState<{ name: string; outdoor: boolean } | null>(null);
+  useEffect(() => { if (ask) setOpen(true); }, [ask]);
   const cur = gymById(value);
   const where = cur ? (cur.city ? (cur.near ? placeLine(cur, cur.country) : cur.city) : cur.outdoor ? cur.region ?? '' : '') : '';
   const Icon = cur?.outdoor ? Mountain : MapPin;

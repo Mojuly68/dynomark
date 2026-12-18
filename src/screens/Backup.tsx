@@ -9,7 +9,7 @@ import { listFiles } from '../lib/files';
 import { allMedia } from '../lib/media';
 import { fmtDayYear, fmtTime } from '../lib/dates';
 import { isNative } from '../lib/native';
-import { navigate } from '../lib/router';
+import { navigate, useRoute } from '../lib/router';
 
 const mb = (n: number) => (n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : n >= 1e6 ? Math.round(n / 1e6) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB');
 const when = (iso: string) => fmtDayYear(iso) + ', ' + fmtTime(iso);
@@ -24,6 +24,7 @@ export function Backup() {
   const [copies, setCopies] = useState<Copy[] | null>(null);
   const [found, setFound] = useState<{ b: OpenBackup; cloud: boolean } | null>(null);
   const [cloud, setCloud] = useState<{ ok: boolean; on: boolean; media: boolean; files: CloudFile[] } | null>(null);
+  const asked = useRoute().query.get('copy');
   const clips = allMedia(data);
   const bytes = clips.reduce((s, m) => s + m.size, 0);
 
@@ -33,6 +34,13 @@ export function Backup() {
     if (cloudSupported()) void Promise.all([cloudAvailable(), cloudCopies()]).then(([ok, files]) => { if (on) setCloud({ ok, files, on: cloudOn(), media: cloudMediaOn() }); });
     return () => { on = false; };
   }, []);
+
+  // Home's "Restore my log" comes here with the copy to open.
+  useEffect(() => {
+    if (!asked) return;
+    window.history.replaceState(null, '', '#/backup');
+    void openCopy(asked).then((b) => setFound({ b, cloud: false })).catch(() => toast('Couldn’t open that copy.'));
+  }, [asked, toast]);
 
   const run = async (what: string, fn: () => Promise<void>) => { setBusy(what); try { await fn(); } finally { setBusy(''); } };
 

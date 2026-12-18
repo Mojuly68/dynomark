@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { GoalsCard } from '../components/GoalsCard';
 import { cloudCopies, type CloudFile } from '../lib/cloud';
+import { bestCopy, listCopies, type Copy } from '../lib/backup';
 import { Check, ChevronRight, Flame, Play, Plus, Repeat2, Trophy, UserRound, UserSearch, Users, Dumbbell, ChartColumn } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { CountBadge, useNewClimbers } from '../partners/ui';
@@ -14,7 +15,7 @@ import { addDays, dayKey, fmtDay, fmtDayYear, fmtWeekday, startOfMonth, startOfW
 import { gradeLabel, outcomeLabel, showGrade } from '../lib/grades';
 import { deleteClimb, duplicateClimb, finishSession, setCurrentGym, startSession } from '../store/actions';
 import { href, navigate } from '../lib/router';
-import { haptic } from '../lib/native';
+import { haptic, isNative } from '../lib/native';
 import type { ClimbType } from '../types';
 import { Logo } from '../components/Logo';
 import { Avatar } from '../components/Avatar';
@@ -292,10 +293,22 @@ export function Dashboard() {
   );
 }
 
-/** An empty log: bring one back instead of starting again. Says so when there is a copy in the climber's iCloud Drive. */
+/** An empty log: bring one back instead of starting again. Says so when there is a copy on this phone or in the climber's iCloud Drive. */
 function StartOver() {
   const [copy, setCopy] = useState<CloudFile | null>(null);
-  useEffect(() => { let on = true; void cloudCopies().then((l) => { if (on) setCopy(l[0] ?? null); }); return () => { on = false; }; }, []);
+  const [here, setHere] = useState<Copy | null>(null);
+  useEffect(() => {
+    let on = true;
+    void listCopies().then((l) => { if (on) setHere(bestCopy(l)); }).catch(() => undefined);
+    void cloudCopies().then((l) => { if (on) setCopy(l[0] ?? null); });
+    return () => { on = false; };
+  }, []);
+  if (here) return (
+    <div role="status" className="flex flex-col gap-2.5 rounded-2xl border border-accent bg-surface p-3.5">
+      <span className="flex flex-col gap-0.5"><b className="text-sm">We found your log on this {isNative() ? 'phone' : 'device'}</b><span className="text-xs text-muted">{here.climbs ? here.climbs.toLocaleString() + (here.climbs === 1 ? ' climb' : ' climbs') + ', saved ' : 'Saved '}{fmtDayYear(here.savedAt)}. You’ll see what’s in it before anything changes.</span></span>
+      <span className="flex gap-2"><Button size="sm" variant="primary" onClick={() => navigate('/backup?copy=' + encodeURIComponent(here.name))}>Restore my log</Button><Button size="sm" variant="ghost" onClick={() => navigate('/import')}>Import climbs</Button></span>
+    </div>
+  );
   return (
     <div className="flex flex-col gap-2.5 rounded-2xl border border-line bg-surface p-3.5">
       <span className="flex flex-col gap-0.5"><b className="text-sm">{copy ? 'We found your log in iCloud' : 'Climbed with DYNOMARK before?'}</b><span className="text-xs text-muted">{copy ? 'Saved ' + fmtDayYear(copy.modified) + '. You’ll see what’s in it before anything changes.' : 'Restore a backup, or import your climbs from another app.'}</span></span>
