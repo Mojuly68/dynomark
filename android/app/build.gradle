@@ -35,8 +35,9 @@ android {
     buildTypes {
         release {
             if (signingProps['storeFile']) signingConfig signingConfigs.upload
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 shrinks, optimises and renames the Java code (Play asks for it). The mapping file goes into the AAB.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }

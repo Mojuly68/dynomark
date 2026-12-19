@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Readable crash reports (with the mapping file). Capacitor, the plugins, RevenueCat and Play services ship their own keep rules.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
