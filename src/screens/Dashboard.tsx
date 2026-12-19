@@ -116,18 +116,18 @@ export function Dashboard() {
         <a href={href('/profile')} aria-label="Profile and settings" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full no-underline">{data.user.photo ? <Avatar user={data.user} size={44} /> : <span className="flex h-11 w-11 items-center justify-center rounded-full border border-line bg-surface-2 font-display text-[15px] font-extrabold text-ink">{data.user.name.trim() ? data.user.name.trim().slice(0, 2).toUpperCase() : <UserRound size={20} aria-hidden="true" />}</span>}</a>
       </header>
 
-      <div className="flex flex-col gap-2.5 sm:flex-row">
+      <div className="flex flex-col gap-2.5 sm:flex-row duo:grid duo:grid-cols-(--duo-split) duo:gap-x-4">
         <div className="min-w-0 flex-1"><GymPicker label="Current gym" value={data.settings.currentGymId} onChange={(id) => update((d) => setCurrentGym(d, id))} /></div>
         {active ? (
-          <div className="flex gap-2.5 sm:w-80">
+          <div className="flex gap-2.5 sm:w-80 duo:w-auto">
             <Button variant="primary" size="lg" onClick={() => navigate('/log')} className="flex-1"><Plus size={22} strokeWidth={2.8} aria-hidden="true" />Log a climb</Button>
             <Button variant="secondary" size="lg" onClick={finish}><Check size={20} strokeWidth={2.8} aria-hidden="true" />Finish</Button>
           </div>
         ) : (
-          <Button variant="primary" size="lg" onClick={start} className="sm:w-48"><Play size={20} fill="currentColor" strokeWidth={2.4} aria-hidden="true" />Start session</Button>
+          <Button variant="primary" size="lg" onClick={start} className="sm:w-48 duo:w-full"><Play size={20} fill="currentColor" strokeWidth={2.4} aria-hidden="true" />Start session</Button>
         )}
       </div>
-      <nav aria-label="Shortcuts" className={'grid gap-2 ' + (PARTNERS_ON ? 'grid-cols-3' : 'grid-cols-2')}>
+      <nav aria-label="Shortcuts" className={'grid gap-2 ' + (PARTNERS_ON ? 'grid-cols-3 duo:grid-cols-[204px_205px_minmax(0,1fr)] duo:[&>:last-child]:ml-2' : 'grid-cols-2 duo:grid-cols-(--duo-split) duo:gap-x-4')}>
         <Shortcut to="/training" label="Train"><Dumbbell size={22} className="text-route" aria-hidden="true" /></Shortcut>
         {PARTNERS_ON && <PartnerShortcut />}
         <Shortcut to="/progress" label="Track Progress"><ChartColumn size={22} className="text-route" aria-hidden="true" /></Shortcut>
@@ -140,7 +140,7 @@ export function Dashboard() {
         </button>
       )}
       {!data.climbs.length && !data.sessions.length && !data.training.length && <StartOver />}
-      {data.user.isDemo && <p className="m-0 flex items-center gap-2 text-xs text-muted"><DemoBadge />Sample climbing history, not real activity. <a href={href('/profile')} className="text-route">Start fresh</a></p>}
+      {data.user.isDemo && <p className="m-0 flex items-center gap-2 text-xs text-muted"><DemoBadge />Sample climbing history, not real activity. <a href={href('/profile')} className="-my-3.5 inline-flex min-h-11 items-center text-route">Start fresh</a></p>}
       {(() => {
         // First week of the month: a nudge to last month's report (in early January, the year in climbing too).
         const n = new Date();
@@ -157,13 +157,13 @@ export function Dashboard() {
         );
       })()}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-4 duo:grid-cols-(--duo-split) lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card className="flex flex-col gap-3.5">
           <H2 right={<span className="text-[13px] text-muted">{weekSessions} session{weekSessions === 1 ? '' : 's'} · {weekClimbs} climbs</span>}>This week</H2>
           <div className="grid grid-cols-7 gap-1.5">
             {week.map((w) => (
               <div key={w.d.toISOString()} className="flex flex-col items-center gap-1.5">
-                <span className="text-[11px] text-muted">{fmtWeekday(w.d.toISOString()).slice(0, 1)}</span>
+                <span className="text-xs/[16.5px] text-muted">{fmtWeekday(w.d.toISOString()).slice(0, 1)}</span>
                 <span title={w.n ? w.n + ' climbs' : 'No climbing'} className={cx('flex h-10 w-full max-w-10 items-center justify-center rounded-xl border font-mono text-[13px] font-bold', w.n ? 'border-accent bg-accent text-accent-ink' : w.today ? 'border-ink text-ink' : 'border-line text-muted', w.future && 'opacity-50')}>{w.d.getDate()}</span>
               </div>
             ))}
@@ -229,7 +229,7 @@ export function Dashboard() {
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 duo:grid-cols-(--duo-split) duo:gap-x-4 lg:grid-cols-2">
         <section className="flex flex-col gap-2.5" aria-labelledby="recent-h">
           <H2 id="recent-h" right={<a href={href('/sessions')} className="text-[13px] text-route">All sessions</a>}>Recent sessions</H2>
           {recent.length === 0 && <Empty title="No sessions yet" body="Your sessions show up here after you log a climb." action={<Button variant="primary" onClick={() => navigate('/log')}>Log a climb</Button>} />}
@@ -254,7 +254,7 @@ export function Dashboard() {
         <section className="flex flex-col gap-2.5" aria-labelledby="proj-h">
           <H2 id="proj-h" right={<a href={href('/projects')} className="text-[13px] text-route">All projects</a>}>Active projects</H2>
           {projects.length === 0 && <Empty title="No active projects" body="Save a route or boulder you’re working on to track it." action={<Button onClick={() => navigate('/projects')}>Add a project</Button>} />}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 duo:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
             {projects.map((p) => {
               const best = Math.max(0, ...p.attempts.map((a) => a.highPoint));
               return (
@@ -271,7 +271,7 @@ export function Dashboard() {
         </section>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 duo:grid-cols-(--duo-split) duo:gap-x-4 lg:grid-cols-2">
         <Card className="flex flex-col gap-1">
           <H2 right={<a href={href('/progress')} className="text-[13px] text-route">All records</a>}>Personal records</H2>
           {prs.length === 0 && <p className="m-0 py-3 text-sm text-muted">Records appear after your first sends.</p>}

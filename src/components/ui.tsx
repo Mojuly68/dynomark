@@ -149,7 +149,7 @@ export function Field({ label, children, hint }: { label: string; children: (id:
 
 export const inputCls = 'w-full min-h-12 rounded-[14px] border border-line bg-surface px-3.5 py-3 text-base text-ink placeholder:text-muted/80';
 
-/** Modal sheet: bottom sheet on phones, centred dialog on larger screens. */
+/** Modal sheet: bottom sheet on phones, centred dialog on larger screens. On the Duo it keeps to one side of the fold: left, or the top half when upright (the keyboard takes the bottom). */
 export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   // Callers pass a new onClose on every render; keep the latest in a ref so the open/close effect runs only
@@ -176,9 +176,9 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center pr-[var(--sa-right)] sm:items-center duo:justify-start duo:pl-5 duo-up:items-start duo-up:pt-[max(var(--sa-top),20px)]">
       <button aria-label="Close" data-close className="anim-fade absolute inset-0 bg-black/60" onClick={onClose} />
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className="anim-rise relative outline-none flex max-h-[90dvh] w-full flex-col rounded-t-[28px] border border-line bg-surface sm:max-w-lg sm:rounded-[28px]">
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} className="anim-rise relative outline-none flex max-h-[90dvh] w-full flex-col rounded-t-[28px] border border-line bg-surface sm:max-w-lg sm:rounded-[28px] duo:max-w-[417px] duo-up:max-h-[calc(50dvh-8px-max(var(--sa-top),20px))] duo-up:max-w-[502px] duo-up:rounded-[28px]">
         <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
           <h2 className="m-0 font-display text-lg font-extrabold">{title}</h2>
           <IconButton label="Close" data-close onClick={onClose}><X size={18} /></IconButton>

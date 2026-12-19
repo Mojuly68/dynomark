@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/*
+ * iPhone Duo, inner screen held sideways (890 x 626 pt). The fold runs down the page 445 pt from the left, so layouts split there
+ * into two panes: 20 to 437 and 453 to the right edge. The sizes fall between an iPhone on its side (shorter) and an iPad (taller),
+ * so neither of those changes. Held upright (`duo-up`) the fold runs across the middle: pop-ups take the top half, and lib/fold.ts
+ * places the cards on a page.
+ */
+@custom-variant duo (@media (min-width: 780px) and (max-width: 920px) and (min-height: 460px) and (max-height: 700px));
+@custom-variant duo-up (@media (min-width: 500px) and (max-width: 660px) and (min-height: 780px) and (max-height: 940px));
+
 @theme inline {
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
@@ -23,6 +32,11 @@
   /* Safe areas: the browser's env() values, or the ones the Android app (Capacitor) passes in, which its WebView doesn't report through env(). */
   --sa-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
   --sa-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  /* The right one is the Duo's clock strip. It is 0 on an upright iPhone. */
+  --sa-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  /* Columns either side of the Duo's fold, with a 16 pt gap: on the page, and inside a card (17 pt further in). */
+  --duo-split: 417px minmax(0, 1fr);
+  --duo-inner: 400px minmax(0, 1fr);
   color-scheme: dark;
   --c-bg: #111214;
   --c-surface: #1a1b1e;

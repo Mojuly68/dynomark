@@ -63,7 +63,7 @@ export function EntryEditor({ e, ex, prev, onChange, onRemove, onMove, onSetDone
   const updSet = (i: number, patch: Partial<TrainingSet>) => onChange((x) => ({ ...x, sets: x.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   // Ticking a set left empty means "same as last time".
   const blank = (s: TrainingSet) => s.weight == null && s.reps == null && s.seconds == null;
-  const cols = live ? 'grid-cols-[28px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_44px]' : 'grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_44px]';
+  const cols = live ? 'grid-cols-[28px_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_44px] duo:grid-cols-[28px_378px_minmax(0,1fr)_minmax(0,1fr)_44px]' : 'grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_44px] duo:grid-cols-[28px_372px_minmax(0,1fr)_44px]';
   return (
     <section className="flex flex-col gap-2 rounded-[20px] border border-line bg-surface p-3.5" aria-label={ex.name}>
       <div className="flex items-start gap-2.5">

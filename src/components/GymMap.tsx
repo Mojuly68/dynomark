@@ -159,7 +159,7 @@ export function GymMap({ gyms, start, mine, onPick }: { gyms: DirGym[]; start?: 
 
   const btn = 'flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-surface text-ink';
   return (
-    <div className="relative h-[46dvh] min-h-[320px] shrink-0 overflow-hidden rounded-[20px] border border-line">
+    <div className="relative h-[46dvh] min-h-[320px] shrink-0 duo-up:[[role=dialog]_&]:h-[220px] duo-up:[[role=dialog]_&]:min-h-0 overflow-hidden rounded-[20px] border border-line">
       <canvas ref={ref} role="img" aria-label={'Map of ' + pts.length + ' gyms. Use Browse or Nearby for a list.'} className="h-full w-full touch-none" style={{ width: size.w, height: size.h }} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={(e) => touch.current.delete(e.pointerId)} />
       <div className="absolute right-2.5 top-2.5 flex flex-col gap-1.5">
         <button type="button" aria-label="Zoom in" className={btn} onClick={() => zoom(2)}><Plus size={20} aria-hidden="true" /></button>

@@ -17,7 +17,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider value={show}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(104px+var(--sa-bottom))] z-[60] flex justify-center px-4 lg:bottom-6">
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(104px+var(--sa-bottom))] z-[60] flex justify-center px-4 pr-[calc(16px+var(--sa-right))] lg:bottom-6">
         {t && (
           <div key={t.id} role="status" className="anim-rise pointer-events-auto flex min-h-12 w-full max-w-md items-center gap-3 rounded-2xl bg-ink py-1.5 pl-4 pr-1.5 text-sm font-semibold text-bg shadow-2xl">
             <span className="flex-1">{t.text}</span>

@@ -77,7 +77,7 @@ function FullScreen({ label, onClose, children }: { label: string; onClose: () =
     return () => { document.removeEventListener('keydown', key, true); document.body.style.overflow = overflow; prev?.focus?.({ preventScroll: true }); };
   }, []);
   // On the body: inside a card it would sit under the tab bar.
-  return createPortal(<div ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} data-theme="dark" className="anim-fade fixed inset-0 z-[70] flex flex-col bg-black text-white outline-none">{children}</div>, document.body);
+  return createPortal(<div ref={ref} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} data-theme="dark" className="anim-fade fixed inset-0 z-[70] flex flex-col bg-black pr-[var(--sa-right)] text-white outline-none">{children}</div>, document.body);
 }
 
 const barCls = 'flex items-center gap-2 px-4 pb-2 pt-[max(var(--sa-top),14px)]';
@@ -110,7 +110,7 @@ export function MediaViewer({ m, onClose, onRemove }: { m: Media; onClose: () =>
       {sure && (
         <div role="alertdialog" aria-label="Delete this file?" className="flex flex-col gap-3 border-t border-white/20 px-5 pt-4 pb-[max(var(--sa-bottom),16px)]">
           <p className="m-0 text-sm">Delete this {m.kind} from DYNOMARK? Anything in your Photos app stays there.</p>
-          <div className="flex gap-2"><Button variant="ghost" className="flex-1 border-white/30 text-white" onClick={() => setSure(false)}>Keep</Button><Button className="flex-1 border-0 bg-white text-black" onClick={onRemove}>Delete</Button></div>
+          <div className="flex gap-2 duo:grid duo:grid-cols-(--duo-split) duo:gap-x-4"><Button variant="ghost" className="flex-1 border-white/30 text-white" onClick={() => setSure(false)}>Keep</Button><Button className="flex-1 border-0 bg-white text-black!" onClick={onRemove}>Delete</Button></div>
         </div>
       )}
     </FullScreen>
@@ -135,12 +135,12 @@ function CompareVideos({ videos, onClose }: { videos: Media[]; onClose: () => vo
   return (
     <FullScreen label="Compare two attempts" onClose={onClose}>
       <div className={barCls}><span className="flex-1 text-sm">Compare two attempts</span><IconButton label="Close" className={ibtn} onClick={onClose}><X size={20} aria-hidden="true" /></IconButton></div>
-      <div className="grid min-h-0 flex-1 grid-cols-2 gap-1 px-1">
+      <div className="grid min-h-0 flex-1 grid-cols-2 gap-1 px-1 duo:grid-cols-[433px_minmax(0,1fr)] duo:gap-x-4">
         {([[a, setA, va, 'Left'], [b, setB, vb, 'Right']] as const).map(([id, set, ref, side]) => (
           <Side key={side} side={side} id={id} set={(x) => { setPlaying(false); both().forEach((v) => v.pause()); set(x); }} videos={videos} vref={ref} onEnded={ended} />
         ))}
       </div>
-      <div className="flex items-center justify-center gap-3 px-4 pt-3 pb-[max(var(--sa-bottom),16px)]">
+      <div className="flex items-center justify-center gap-3 px-4 pt-3 pb-[max(var(--sa-bottom),16px)] duo:justify-start duo:pl-[453px]">
         <Button variant="ghost" className="min-w-20 border-white/30 font-mono text-white" onClick={nextSpeed} aria-label={'Speed ' + speed + ' times. Change'}>{speed}×</Button>
         <Button variant="primary" className="min-w-40" onClick={() => void toggle()}>{playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} fill="currentColor" aria-hidden="true" />}{playing ? 'Pause both' : 'Play both'}</Button>
       </div>
