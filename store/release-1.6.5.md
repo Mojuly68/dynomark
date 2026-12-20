@@ -20,7 +20,7 @@ Each step needs your OK.
 4. [ ] TestFlight check on your iPhone: Log with no gym, Edit workout during a session, delete a photo.
 5. [x] App Store Connect draft (19 Dec 2026): version 1.6.5, What's New, the 8 Duo pictures in order, build 35, contact email set to the studio address, automatic release after approval. The iPhone, iPad and Watch pictures carried over.
 6. [x] Review note added above the existing notes; @dynomark_crew auto-accept turned ON 20 Dec 2026 (Supabase `auto_accept`). Turn it OFF after approval: `delete from public.auto_accept where id = (select id from public.profiles where username = 'dynomark_crew');`
-7. [x] Submitted 20 Dec 2026 with your OK. Availability read 174 available, 1 not (never China mainland). Build 35 was not tested on a real phone by Claude before submitting.
+7. [x] Submitted 20 Dec 2026 with your OK. Availability read 174 available, 1 not (never China mainland). The user tested build 35 after submitting: works (20 Dec 2026).
 
 The SDK decides whether the app fills the open Duo: it needs iOS 27.1 or later, and `xcode: latest` gave 27.2 on 19 Dec 2026.
 The app's iPhone lock to upright still applies on the cover screen. Apple says the open screen ignores it.
