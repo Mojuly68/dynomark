@@ -8,7 +8,7 @@ Made 19 Dec 2026. Nothing has been uploaded. Remake with: start `send-app-captur
 
 ## Before uploading
 
-1. **Ship a new version first (for example 1.6.5).** The Duo layout is only in `main`. The live 1.6.4 does not have it, so these pictures would show something customers cannot get. New pictures need a new version anyway.
+1. **Ship 1.6.5 first** (steps in `release-1.6.5.md`). The live 1.6.4 does not have the Duo layout, so these pictures would show something customers cannot get. New pictures need a new version anyway.
 2. Check the new build on TestFlight, on a real Duo if at all possible. The layout has only been checked in a desktop browser at the Duo's sizes.
 3. Adding pictures to the Duo slot makes the App Store mark the app as made for iPhone Duo.
 

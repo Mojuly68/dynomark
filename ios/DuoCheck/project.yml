@@ -1,0 +1,22 @@
+# A test-only project: opens DYNOMARK on Apple's iPhone Duo simulator (Codemagic workflow ios-duo-check).
+# It is separate so the release project (ios/App) stays as it is. Generate with XcodeGen; nothing here ships.
+name: DuoCheck
+options:
+  deploymentTarget:
+    iOS: "27.0"
+targets:
+  DuoCheckTests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [DuoCheckTests]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.studiovektor.dynomark.duocheck
+      GENERATE_INFOPLIST_FILE: YES
+      SWIFT_VERSION: "5.0"
+schemes:
+  DuoCheck:
+    build:
+      targets:
+        DuoCheckTests: [test]
+    test:
+      targets: [DuoCheckTests]

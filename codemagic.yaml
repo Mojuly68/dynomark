@@ -59,6 +59,76 @@ workflows:
         # TestFlight Test Information filled in, so it stays off.
         submit_to_testflight: false
 
+  ios-duo-check:
+    name: DYNOMARK on Apple's iPhone Duo simulator
+    # Unsigned test build with the sample climber. Takes pictures of the app shut and open, and fails if the page does not
+    # get the size and clock margin the fold layout expects. Uploads nothing to Apple. Start it by hand.
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 22
+      xcode: edge # 27.3 or later: the first with XCUIDevice.hinge, which opens the simulator
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Build the web app and copy it into the iOS app
+        script: |
+          set -e
+          npm run build
+          npx cap sync ios
+          node scripts/duo-check-seed.mjs ios/App/App/public
+      - name: Create an iPhone Duo simulator
+        script: |
+          set -e
+          xcodebuild -version
+          TYPE=$(xcrun simctl list devicetypes | grep -i "iPhone Duo" | grep -oE "com\.apple\.CoreSimulator\.SimDeviceType\.[A-Za-z0-9._-]+" | head -1)
+          RUNTIME=$(xcrun simctl list runtimes | grep -E "^iOS " | grep -oE "com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]+" | sort -V | tail -1)
+          UDID=$(xcrun simctl create "DYNOMARK Duo" "$TYPE" "$RUNTIME")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          echo "Duo $UDID on $RUNTIME"
+          echo "SIM_ID=$UDID" >> $CM_ENV
+      - name: Build the app and install it
+        script: |
+          mkdir -p build
+          xcodebuild build -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination "platform=iOS Simulator,id=$SIM_ID" -derivedDataPath build/app \
+            CODE_SIGNING_ALLOWED=NO > build/app.log 2>&1 || true
+          grep -E "error:" build/app.log | sort -u | head -40 || true
+          grep -q "BUILD SUCCEEDED" build/app.log || { tail -60 build/app.log; exit 1; }
+          xcrun simctl install "$SIM_ID" build/app/Build/Products/Release-iphonesimulator/App.app
+      - name: Open the Duo and take pictures
+        script: |
+          brew install xcodegen
+          (cd ios/DuoCheck && xcodegen generate)
+          xcodebuild test -project ios/DuoCheck/DuoCheck.xcodeproj -scheme DuoCheck \
+            -destination "platform=iOS Simulator,id=$SIM_ID" -derivedDataPath build/check \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 \
+            -resultBundlePath build/ui.xcresult CODE_SIGNING_ALLOWED=NO > build/ui.log 2>&1 || true
+          grep -E "===DUO|error:|Test Case .* (passed|failed)" build/ui.log | head -60 || true
+          mkdir -p build/raw build/duo-screens
+          xcrun xcresulttool export attachments --path build/ui.xcresult --output-path build/raw || true
+          python3 - <<'PY'
+          import json, os, shutil
+          try:
+              tests = json.load(open("build/raw/manifest.json"))
+          except Exception as error:
+              print("no pictures:", error)
+              tests = []
+          for test in tests:
+              for item in test.get("attachments", []):
+                  name = item.get("suggestedHumanReadableName") or item["exportedFileName"]
+                  if item["exportedFileName"].lower().endswith(".png") and "_0_" in name:
+                      shutil.copy(os.path.join("build/raw", item["exportedFileName"]), os.path.join("build/duo-screens", name.split("_0_")[0] + ".png"))
+          print(sorted(os.listdir("build/duo-screens")))
+          PY
+          (cd build && zip -qr duo-screens.zip duo-screens)
+          grep -q "TEST SUCCEEDED" build/ui.log || { tail -60 build/ui.log; exit 1; }
+    artifacts:
+      - build/*.log
+      - build/duo-screens.zip
+
   android-test-apk:
     name: DYNOMARK Android → test APK
     # Builds a signed APK (to share with testers as a download link) and the AAB (for Google Play).
