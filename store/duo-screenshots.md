@@ -1,6 +1,6 @@
 # iPhone Duo store pictures
 
-Retaken 19 Dec 2026 on Apple's iPhone Duo simulator (Codemagic `ios-duo-check`, build 4, commit 8d354f3). Nothing has been uploaded. The steps to remake them are at the top of `store/make-duo-screenshots.mjs`.
+Retaken 19 Dec 2026 on Apple's iPhone Duo simulator (Codemagic `ios-duo-check`, build 4, commit 8d354f3). Uploaded to the 1.6.5 draft in App Store Connect the same day. The steps to remake them are at the top of `store/make-duo-screenshots.mjs`.
 
 - **Upload these 8, in order:** `store/screenshots-duo/01-home.png` to `08-gyms.png` (2853 x 2007, PNG, no transparency).
 - `store/screenshots-duo/plain/` has the same 8 screens with no headline or phone frame, as spares.
