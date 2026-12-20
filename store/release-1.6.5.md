@@ -45,6 +45,6 @@ NEW IN 1.6.5: layout for iPhone Duo (both displays) and small fixes. No new perm
 
 ## Pictures
 
-**Retake before uploading.** The clock in the current set is drawn with separate Wi-Fi and battery signs; the real Duo shows them as one ring. The app also uses Apple's font on iPhone, and the set was taken in a desktop browser with Roboto.
+Retaken 19 Dec 2026 on Apple's Duo simulator, with the real clock and lettering. Ready to upload with 1.6.5.
 
 `store/screenshots-duo/01-home.png` to `08-gyms.png` go in the iPhone Duo slot. Nothing else changes.
