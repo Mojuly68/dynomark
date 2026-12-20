@@ -8,6 +8,7 @@ Made 19 Dec 2026. Nothing has been uploaded. Remake with: start `send-app-captur
 
 ## Before uploading
 
+0. **Retake this set on Apple's Duo simulator.** Its drawn clock does not match the real one, and its lettering is Roboto, not the Apple font the iPhone app uses.
 1. **Ship 1.6.5 first** (steps in `release-1.6.5.md`). The live 1.6.4 does not have the Duo layout, so these pictures would show something customers cannot get. New pictures need a new version anyway.
 2. Check the new build on TestFlight, on a real Duo if at all possible. The layout has only been checked in a desktop browser at the Duo's sizes.
 3. Adding pictures to the Duo slot makes the App Store mark the app as made for iPhone Duo.

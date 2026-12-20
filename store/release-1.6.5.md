@@ -10,12 +10,12 @@ iPhone only, from `main`. App SKU `dynomark-ios`, Apple ID 6838461384, bundle ID
 - Fixed on every iPhone: Save and Cancel in Edit workout hidden behind the session bar, the photo viewer's Delete button that could not be read in the dark theme, and the "Weight to add" calculator running off the side.
 - Same permissions, same privacy answers, same Pro features and prices.
 
-## Status on 19 Dec 2026: prepared, nothing pushed, built or submitted
+## Status on 19 Dec 2026: pushed and checked on Apple's Duo simulator; no TestFlight build, nothing submitted
 
 Each step needs your OK.
 
-1. [ ] Push `main`.
-2. [ ] Codemagic, workflow **DYNOMARK on Apple's iPhone Duo simulator**. Uploads nothing to Apple. It must pass, and the pictures in `duo-screens.zip` must look right. Never run yet, so the first run may need a fix.
+1. [x] Push `main` (7d29f46).
+2. [x] Codemagic, workflow **DYNOMARK on Apple's iPhone Duo simulator**: build 1 passed. Shut 466 x 678 with the clock margin on the right; open 951 x 669 sideways and 669 x 951 upright, filling the screen, with the Duo layout on. Home, Log, Progress, Projects, Train and a pop-up look right.
 3. [ ] Codemagic, workflow **DYNOMARK iOS → TestFlight**: builds 1.6.5 and uploads it. The build number is set automatically.
 4. [ ] TestFlight check on your iPhone: Log with no gym, Edit workout during a session, delete a photo.
 5. [ ] App Store Connect: create version 1.6.5, paste What's New, add the 8 Duo pictures (see `duo-screenshots.md`), attach the build. The iPhone and iPad pictures carry over.
@@ -44,5 +44,7 @@ NEW IN 1.6.5: layout for iPhone Duo (both displays) and small fixes. No new perm
 ```
 
 ## Pictures
+
+**Retake before uploading.** The clock in the current set is drawn with separate Wi-Fi and battery signs; the real Duo shows them as one ring. The app also uses Apple's font on iPhone, and the set was taken in a desktop browser with Roboto.
 
 `store/screenshots-duo/01-home.png` to `08-gyms.png` go in the iPhone Duo slot. Nothing else changes.
