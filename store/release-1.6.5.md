@@ -10,7 +10,7 @@ iPhone only, from `main`. App SKU `dynomark-ios`, Apple ID 6838461384, bundle ID
 - Fixed on every iPhone: Save and Cancel in Edit workout hidden behind the session bar, the photo viewer's Delete button that could not be read in the dark theme, and the "Weight to add" calculator running off the side.
 - Same permissions, same privacy answers, same Pro features and prices.
 
-## Status on 19 Dec 2026: 1.6.5 (35) is on TestFlight and the App Store Connect draft is ready; NOT submitted to App Review
+## Status on 19 Dec 2026: 1.6.5 (35) was SUBMITTED to App Review on 20 Dec 2026 and is Waiting for Review (automatic release after approval)
 
 Each step needs your OK.
 
@@ -19,8 +19,8 @@ Each step needs your OK.
 3. [x] Codemagic, workflow **DYNOMARK iOS → TestFlight**: 1.6.5 (35) built from 8d354f3, processed by Apple and in the Climbers group (19 Dec 2026).
 4. [ ] TestFlight check on your iPhone: Log with no gym, Edit workout during a session, delete a photo.
 5. [x] App Store Connect draft (19 Dec 2026): version 1.6.5, What's New, the 8 Duo pictures in order, build 35, contact email set to the studio address, automatic release after approval. The iPhone, iPad and Watch pictures carried over.
-6. [ ] Add the review note below above the existing notes (they still start with "NEW IN 1.6.4"). Turn @dynomark_crew auto-accept on for the review and off after approval.
-7. [ ] Submit. Availability read 174 available, 1 not (never China mainland) on 19 Dec 2026.
+6. [x] Review note added above the existing notes; @dynomark_crew auto-accept turned ON 20 Dec 2026 (Supabase `auto_accept`). Turn it OFF after approval: `delete from public.auto_accept where id = (select id from public.profiles where username = 'dynomark_crew');`
+7. [x] Submitted 20 Dec 2026 with your OK. Availability read 174 available, 1 not (never China mainland). Build 35 was not tested on a real phone by Claude before submitting.
 
 The SDK decides whether the app fills the open Duo: it needs iOS 27.1 or later, and `xcode: latest` gave 27.2 on 19 Dec 2026.
 The app's iPhone lock to upright still applies on the cover screen. Apple says the open screen ignores it.
