@@ -58,6 +58,29 @@ final class DuoCheckTests: XCTestCase {
         if new.waitForExistence(timeout: 10) { new.tap(); sleep(2); shot("06-open-pop-up") } else { XCTFail("no New project button") }
     }
 
+    /// The eight App Store screens, opened by the invisible "duo-go" buttons of the test build.
+    /// store/make-duo-screenshots.mjs turns them into the store pictures.
+    @MainActor
+    func testStoreScreens() throws {
+        let hinge = try XCTUnwrap(XCUIDevice.shared.hinge, "Run this on an iPhone Duo simulator.")
+        app.launch()
+        hinge.angle = .pi
+        sleep(4)
+        // What must be on each screen before its picture is taken.
+        let screens = [("home", "Start session"), ("log", "Finish session"), ("progress", "Progress"), ("projects", "New project"),
+                       ("training", "Empty workout"), ("find", "Filters"), ("crew", "Turn on"), ("gyms", "Add gym")]
+        for (index, (name, landmark)) in screens.enumerated() {
+            let go = app.buttons["duo-go " + name].firstMatch
+            guard go.waitForExistence(timeout: 20) else { XCTFail("no button for \(name)"); continue }
+            go.tap()
+            let mark = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", landmark)).firstMatch
+            XCTAssertTrue(mark.waitForExistence(timeout: 20), "\(name): \(landmark) is missing")
+            sleep(name == "gyms" ? 6 : 4)
+            XCTAssertTrue(probe("store \(name)").hasPrefix("duo-probe 951x669"))
+            shot("2\(index + 1)-store-\(name)")
+        }
+    }
+
     /// The simulator may keep the open screen sideways, so this only records what it shows.
     @MainActor
     func testTurnedUpright() throws {

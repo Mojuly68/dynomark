@@ -74,7 +74,8 @@ workflows:
       - name: Build the web app and copy it into the iOS app
         script: |
           set -e
-          npm run build
+          # No server and no purchase keys: everything unlocked, with the sample Crew.
+          VITE_PRO_PREVIEW=false VITE_CREW_DEMO=true npm run build
           npx cap sync ios
           node scripts/duo-check-seed.mjs ios/App/App/public
       - name: Create an iPhone Duo simulator
@@ -86,7 +87,7 @@ workflows:
           UDID=$(xcrun simctl create "DYNOMARK Duo" "$TYPE" "$RUNTIME")
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b > /dev/null
-          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState discharging --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
           echo "Duo $UDID on $RUNTIME"
           echo "SIM_ID=$UDID" >> $CM_ENV
       - name: Build the app and install it
@@ -104,7 +105,7 @@ workflows:
           (cd ios/DuoCheck && xcodegen generate)
           xcodebuild test -project ios/DuoCheck/DuoCheck.xcodeproj -scheme DuoCheck \
             -destination "platform=iOS Simulator,id=$SIM_ID" -derivedDataPath build/check \
-            -test-timeouts-enabled YES -default-test-execution-time-allowance 300 \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 420 \
             -resultBundlePath build/ui.xcresult CODE_SIGNING_ALLOWED=NO > build/ui.log 2>&1 || true
           grep -E "===DUO|error:|Test Case .* (passed|failed)" build/ui.log | head -60 || true
           mkdir -p build/raw build/duo-screens

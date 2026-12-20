@@ -5,7 +5,7 @@ import type { CrewApi, CrewProfile } from './types';
 
 // Which Crew this build uses:
 //  - live: a Supabase project is configured (VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY in codemagic.yaml / .env)
-//  - demo: no server, web dev preview only (npm run dev, or VITE_CREW_DEMO=true): sample friends on this device, labelled
+//  - demo: no server, test builds only (npm run dev, or VITE_CREW_DEMO=true, which ios-duo-check sets): sample friends on this device, labelled
 //  - off:  everything else (store apps and the public web app without a server). iPhone signs in with Apple, Android with Google.
 // VITE_CREW=false hides Crew everywhere.
 const HAS_SERVER = !!(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
@@ -13,7 +13,7 @@ const PLATFORM = Capacitor.getPlatform();
 export const CREW_MODE: 'live' | 'demo' | 'off' =
   import.meta.env.VITE_CREW === 'false' ? 'off'
   : HAS_SERVER ? 'live'
-  : PLATFORM === 'web' && (import.meta.env.DEV || import.meta.env.VITE_CREW_DEMO === 'true') ? 'demo' : 'off';
+  : import.meta.env.VITE_CREW_DEMO === 'true' || (PLATFORM === 'web' && import.meta.env.DEV) ? 'demo' : 'off';
 export const CREW_ON = CREW_MODE !== 'off';
 
 export type CrewStatus = 'loading' | 'signed-out' | 'needs-username' | 'ready' | 'error';
