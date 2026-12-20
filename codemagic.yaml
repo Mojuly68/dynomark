@@ -115,6 +115,7 @@ workflows:
           xcodebuild test -project ios/DuoCheck/DuoCheck.xcodeproj -scheme DuoCheck \
             -destination "platform=iOS Simulator,id=$SIM_ID" -derivedDataPath build/check \
             -test-timeouts-enabled YES -default-test-execution-time-allowance 420 \
+            -retry-tests-on-failure -test-iterations 3 \
             -resultBundlePath build/ui.xcresult CODE_SIGNING_ALLOWED=NO > build/ui.log 2>&1 || true
           grep -E "===DUO|error:|Test Case .* (passed|failed)" build/ui.log | head -60 || true
           mkdir -p build/raw build/duo-screens

@@ -8,8 +8,10 @@ final class DuoCheckTests: XCTestCase {
 
     override func setUp() { continueAfterFailure = true }
     override func tearDown() {
+        app.terminate()
         XCUIDevice.shared.orientation = .portrait
         XCUIDevice.shared.hinge?.angle = 0
+        sleep(3)
     }
 
     private func shot(_ name: String) {
