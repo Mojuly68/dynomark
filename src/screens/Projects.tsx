@@ -58,15 +58,15 @@ export function Projects({ focus }: { focus: string | null }) {
         <H1 sub={counts.active + ' active · ' + counts.sent + ' sent'}>Projects</H1>
         <Button variant="primary" onClick={() => { setNfErr(''); setAdding(true); }}><Plus size={18} strokeWidth={2.6} aria-hidden="true" />New project</Button>
       </header>
-      <div role="tablist" aria-label="Project status" className="grid grid-cols-3 rounded-[14px] border border-line bg-surface p-1 sm:max-w-md duo:max-w-[417px]">
+      <div role="tablist" aria-label="Project status" className="grid grid-cols-3 rounded-[14px] border border-line bg-surface p-1 sm:max-w-md duo:max-w-[435px]">
         {([['active', 'Active'], ['sent', 'Sent'], ['abandoned', 'Shelved']] as [Tab, string][]).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx('h-10 rounded-[10px] text-sm font-semibold', tab === k ? 'bg-ink text-bg' : 'text-muted')}>{l} <span className="font-mono opacity-70">{counts[k]}</span></button>
         ))}
       </div>
 
-      {list.length === 0 && <div className="duo:max-w-[417px]"><Empty title={tab === 'active' ? 'No active projects' : tab === 'sent' ? 'No sends yet' : 'Nothing shelved'} body={tab === 'active' ? 'Save a route or boulder you’re working on and log each session on it.' : undefined} action={tab === 'active' ? <Button onClick={() => setAdding(true)}>New project</Button> : undefined} /></div>}
+      {list.length === 0 && <div className="duo:max-w-[435px]"><Empty title={tab === 'active' ? 'No active projects' : tab === 'sent' ? 'No sends yet' : 'Nothing shelved'} body={tab === 'active' ? 'Save a route or boulder you’re working on and log each session on it.' : undefined} action={tab === 'active' ? <Button onClick={() => setAdding(true)}>New project</Button> : undefined} /></div>}
 
-      <div className="grid gap-3 duo:grid-cols-(--duo-split) duo:items-start duo:gap-x-4 lg:grid-cols-2">
+      <div className="grid gap-3 duo:grid-cols-(--duo-split) duo:items-start duo:gap-x-[41px] lg:grid-cols-2">
         {list.map((p) => (
           <ProjectCard key={p.id} p={p} open={open === p.id} onToggle={() => setOpen(open === p.id ? null : p.id)} userTop={tops[p.type]} gymName={gymById(p.gymId)?.name ?? 'Gym'}
             onSend={() => send(p)}

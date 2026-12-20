@@ -25,6 +25,8 @@ export function Gyms() {
         <Button variant="secondary" onClick={() => setAdding({ name: '', outdoor: false })}><Plus size={18} aria-hidden="true" />Add gym</Button>
       </header>
 
+      <div className="contents duo:grid duo:grid-cols-(--duo-split) duo:items-start duo:gap-x-[41px]">
+      <div className="contents duo:flex duo:min-w-0 duo:flex-col duo:gap-4">
       {cur && (
         <a href={href('/gyms/' + cur.id)} className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-3.5 py-3 text-ink no-underline">
           <MapPin size={20} className="shrink-0 text-route" aria-hidden="true" />
@@ -44,7 +46,11 @@ export function Gyms() {
           </div>
         </Card>
       )}
+      </div>
+      <div className="contents duo:block duo:min-w-0">
       <GymFinder value={cur?.id} onPick={(id) => navigate('/gyms/' + id)} onAdd={(n, o) => setAdding({ name: n, outdoor: !!o })} />
+      </div>
+      </div>
       <AddGym open={adding != null} name={adding?.name ?? ''} outdoor={adding?.outdoor} onClose={() => setAdding(null)} onDone={(id) => { setAdding(null); navigate('/gyms/' + id); }} />
     </div>
   );

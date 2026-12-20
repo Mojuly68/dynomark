@@ -238,7 +238,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
         ) : null}
       </header>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 duo:grid-cols-(--duo-split) duo:gap-x-[41px] lg:grid-cols-[minmax(0,1fr)_380px]">
         <form className="flex min-w-0 flex-col gap-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
           {target ? <p className="m-0 text-sm text-muted">{gym?.name ?? 'Gym'}</p> : <GymPicker value={f.gymId} onChange={(id) => set({ gymId: id, projectId: '' })} ask={askGym} />}
 
@@ -259,7 +259,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
 
           <div className="flex flex-col gap-2.5">
             <div className="flex items-baseline justify-between"><Label>Grade</Label><span className="text-xs text-muted">{isB ? systemName('boulder') + (systemName('boulder') === 'Font' ? ' (Fontainebleau)' : '') : isYds() ? 'Yosemite Decimal System' : systemName('route')}</span></div>
-            <div ref={gradeRow} role="group" aria-label="Grade" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 lg:mx-0 lg:flex-wrap lg:px-0">
+            <div ref={gradeRow} role="group" aria-label="Grade" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-0.5 duo:mx-0 duo:px-0 lg:mx-0 lg:flex-wrap lg:px-0">
               {grades.map((g) => (
                 <button key={g.value} type="button" aria-pressed={(!isCustom && g.label === gradeShown) || g.value === grade} onClick={() => set(isB ? { gB: g.value } : { gR: g.value })} className={cx('h-[52px] shrink-0 rounded-[14px] border px-2.5 font-mono text-[15px] font-bold', g.value === 'Custom' ? 'min-w-[84px]' : isB ? 'min-w-14' : 'min-w-[66px]', sel((!isCustom && g.label === gradeShown) || g.value === grade))}>{g.label}</button>
               ))}
@@ -289,7 +289,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
 
           <div className="flex flex-col gap-2.5">
             <Label>Outcome</Label>
-            <div role="group" aria-label="Outcome" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div role="group" aria-label="Outcome" className="grid grid-cols-2 gap-2 sm:grid-cols-3 duo:grid-cols-2">
               {outcomes.map((o, i) => (
                 <button key={o.id} type="button" aria-pressed={f.outcome === o.id} onClick={() => pickOutcome(o.id)} className={cx('flex min-h-[62px] flex-col gap-0.5 rounded-2xl border px-3.5 py-2.5 text-left transition-colors', sel(f.outcome === o.id), outcomes.length === 5 && i === 4 && 'col-span-2 sm:col-span-1')}>
                   <span className="text-base font-bold">{o.label}</span>
@@ -411,7 +411,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
           {!editing && suggestions.length > 0 && (
             <div className="flex flex-col gap-2">
               <Label>Recent at {gym?.name ?? 'this gym'}</Label>
-              <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-wrap lg:px-0">
+              <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 duo:mx-0 duo:px-0 lg:mx-0 lg:flex-wrap lg:px-0">
                 {suggestions.map((c) => (
                   <button key={c.id} type="button" onClick={() => prefill(c)} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[13px]">
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: colorHex(c.color) }} aria-hidden="true" />
@@ -428,7 +428,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
             </ul>
           )}
 
-          <div className="sticky bottom-[calc(84px+var(--sa-bottom))] z-20 -mx-5 flex gap-2.5 border-t border-line bg-bg/95 px-5 py-3 backdrop-blur lg:bottom-4 lg:mx-0 lg:rounded-2xl lg:border lg:px-3">
+          <div className="sticky bottom-[calc(84px+var(--sa-bottom))] z-20 -mx-5 flex gap-2.5 border-t border-line bg-bg/95 px-5 py-3 backdrop-blur duo:bottom-[calc(77px+var(--sa-bottom))] duo:mx-0 duo:px-0 duo-up:bottom-[calc(77px+var(--sa-bottom))] lg:bottom-4 lg:mx-0 lg:rounded-2xl lg:border lg:px-3">
             {!editing && !target && lastClimb && (
               <IconButton type="button" label={'Log again: ' + showGrade(lastClimb.type, lastClimb.grade) + ' ' + outcomeLabel(lastClimb.outcome)} onClick={() => dup(lastClimb)} className="h-[58px] w-[58px] rounded-[18px] border border-line bg-surface">
                 <Repeat2 size={22} aria-hidden="true" />
@@ -441,7 +441,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
           </div>
         </form>
 
-        <aside className="flex flex-col gap-3 lg:sticky lg:top-6 lg:self-start" aria-labelledby="session-list">
+        <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6 lg:self-start" aria-labelledby="session-list">
           <div className="flex items-baseline justify-between">
             <h2 id="session-list" className="m-0 font-display text-[17px] font-extrabold">{editing || target ? 'That session' : 'This session'}</h2>
             <span className="font-mono text-xs text-muted">{sessionClimbs.length} climbs · {sends} sends · {tries} tries</span>

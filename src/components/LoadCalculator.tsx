@@ -29,9 +29,9 @@ export function LoadCalculator() {
   return (
     <Card className="flex flex-col gap-3.5">
       <H2>Hangboard load</H2>
-      <Segmented label="Calculate" className="w-full duo:max-w-[400px]" value={mode} onChange={setMode} options={[{ value: 'pct', label: '% of body weight' }, { value: 'load', label: 'Weight to add' }]} />
+      <Segmented label="Calculate" className="w-full duo:max-w-[418px]" value={mode} onChange={setMode} options={[{ value: 'pct', label: '% of body weight' }, { value: 'load', label: 'Weight to add' }]} />
 
-      <div className="grid gap-3 sm:grid-cols-2 duo:grid-cols-(--duo-inner) duo:gap-x-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 duo:grid-cols-(--duo-inner) duo:gap-x-[41px]">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={ids.bw} className="text-[13px] text-muted">Body weight</label>
           <div className="relative">

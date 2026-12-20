@@ -117,6 +117,8 @@ export function PartnerFind() {
   return (
     <div className="flex flex-col gap-4">
       {head}
+      <div className="contents duo:grid duo:grid-cols-(--duo-split) duo:items-start duo:gap-x-[41px]">
+      <div className="contents duo:flex duo:min-w-0 duo:flex-col duo:gap-4">
       <div className="flex items-center gap-2">
         <button type="button" onClick={() => setStatus(true)} className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-left text-[13px] font-semibold">
           <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
@@ -133,7 +135,9 @@ export function PartnerFind() {
           {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
       </div>
+      </div>
 
+      <div className="contents duo:flex duo:min-w-0 duo:flex-col duo:gap-4">
       {rows.map(({ c, m }) => (
         <ClimberCard key={c.id} c={c} m={m} units={units} foot={(
           <div className="flex gap-2">
@@ -152,6 +156,8 @@ export function PartnerFind() {
       {loading && <div role="status" className="py-6 text-center text-sm text-muted">Loading climbers…</div>}
       {more && !loading && view === 'all' && <Button onClick={() => void load(page + 1)}>Show more climbers</Button>}
       <SafetyNote />
+      </div>
+      </div>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="Filters" footer={(
         <div className="flex gap-2"><Button variant="ghost" onClick={() => setFilters({ ...noFilters(), sort: filters.sort })}>Clear</Button><Button variant="primary" className="flex-1" onClick={() => setOpen(false)}>Show {rows.length} climber{rows.length === 1 ? '' : 's'}</Button></div>

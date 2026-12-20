@@ -69,7 +69,7 @@ export function AboutYou() {
       <H2 right={<span className="inline-flex items-center gap-1.5 text-xs text-muted"><Lock size={13} aria-hidden="true" />On this device only</span>}>About you</H2>
       <p className="m-0 -mt-2 text-sm text-muted">All optional. Used only for your own stats, never shared.</p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 duo:grid-cols-(--duo-inner) duo:gap-x-[41px]">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={ids.w} className="text-[13px] text-muted">Weight</label>
           <div className="relative">

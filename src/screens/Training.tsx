@@ -89,7 +89,7 @@ function Overview({ onEdit }: { onEdit: (id: string) => void }) {
 
       <section className="flex flex-col gap-2.5" aria-labelledby="rt-h">
         <H2 id="rt-h" right={<button className="text-[13px] font-semibold text-route" onClick={() => setRoutine({ id: '', name: '', exerciseIds: [] })}>New routine</button>}>Routines</H2>
-        <div className="grid gap-2.5 sm:grid-cols-2 duo:grid-cols-(--duo-split) duo:gap-x-4 xl:grid-cols-4">
+        <div className="grid gap-2.5 sm:grid-cols-2 duo:grid-cols-(--duo-split) duo:gap-x-[41px] xl:grid-cols-4">
           {data.routines.map((r) => (
             <div key={r.id} data-row className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-3.5">
               <div className="flex items-start gap-2">
@@ -107,7 +107,7 @@ function Overview({ onEdit }: { onEdit: (id: string) => void }) {
 
       <LoadCalculator key={data.settings.units + (data.user.weightKg ?? '')} />
 
-      <div className="grid gap-4 duo:grid-cols-(--duo-split) lg:grid-cols-2">
+      <div className="grid gap-4 duo:grid-cols-(--duo-split) duo:gap-x-[41px] lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <H2>Exercise progress</H2>
           {trainedIds.length === 0 ? <p className="m-0 text-sm text-muted">Finish a workout to see progress.</p> : (
@@ -175,7 +175,7 @@ function Overview({ onEdit }: { onEdit: (id: string) => void }) {
                 <ul className="m-0 flex list-none flex-col gap-2 p-0">
                   {t.entries.map((e) => <li key={e.id} className="flex items-center gap-2.5 text-sm"><ExerciseThumb id={e.exerciseId} size={40} /><span className="flex min-w-0 flex-col"><b>{exById.get(e.exerciseId)?.name ?? 'Exercise'}</b><span className="font-mono text-xs text-muted">{setSummary(e, exById.get(e.exerciseId), unit)}</span></span></li>)}
                 </ul>
-                <div className="flex gap-2 duo:max-w-[402px]">
+                <div className="flex gap-2 duo:max-w-[420px]">
                   <Button size="sm" variant="secondary" className="flex-1" onClick={() => onEdit(t.id)}><Pencil size={15} aria-hidden="true" />Edit workout</Button>
                   <Button size="sm" variant="danger" onClick={() => { update((d) => deleteTraining(d, t.id)); toast('Deleted ' + t.name, { label: 'Undo', onClick: () => update((d) => ({ ...d, training: [...d.training, t].sort((a, b) => a.startedAt.localeCompare(b.startedAt)) })) }); }}><Trash2 size={15} aria-hidden="true" />Delete</Button>
                 </div>
@@ -267,7 +267,7 @@ function Workout({ t }: { t: TrainingSession }) {
       </div>
 
       {rest && (
-        <div role="timer" aria-live="off" className="anim-rise fixed left-3 right-[calc(12px+var(--sa-right))] bottom-[calc(96px+var(--sa-bottom))] z-40 flex items-center gap-2 overflow-hidden rounded-[18px] bg-ink py-2.5 pl-4 pr-2.5 text-bg shadow-2xl duo:left-[453px] duo:right-[calc(20px+var(--sa-right))] lg:bottom-6 lg:left-auto lg:right-6 lg:w-[420px]">
+        <div role="timer" aria-live="off" className="anim-rise fixed left-3 right-[calc(12px+var(--sa-right))] bottom-[calc(96px+var(--sa-bottom))] z-40 flex items-center gap-2 overflow-hidden rounded-[18px] bg-ink py-2.5 pl-4 pr-2.5 text-bg shadow-2xl duo:left-[496px] duo:right-[calc(20px+var(--sa-right))] lg:bottom-6 lg:left-auto lg:right-6 lg:w-[420px]">
           <span className="absolute bottom-0 left-0 h-1 bg-orange" style={{ width: (remaining / rest.total) * 100 + '%' }} aria-hidden="true" />
           <Timer size={20} aria-hidden="true" />
           <span className="flex flex-1 flex-col"><span className="text-[11px] font-bold uppercase tracking-[0.08em] opacity-70">Rest</span><b className="font-mono text-2xl">{fmtClock(remaining)}</b></span>
@@ -330,7 +330,7 @@ function EditWorkout({ t, onClose }: { t: TrainingSession; onClose: () => void }
       </header>
       <Card className="flex flex-col gap-3">
         <label className="flex flex-col gap-1.5 text-[13px] text-muted">Name<input className={inputCls} value={draft.name} maxLength={60} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></label>
-        <div className="grid gap-3 sm:grid-cols-2 duo:grid-cols-(--duo-inner) duo:gap-x-4">
+        <div className="grid gap-3 sm:grid-cols-2 duo:grid-cols-(--duo-inner) duo:gap-x-[41px]">
           <label className="flex min-w-0 flex-col gap-1.5 text-[13px] text-muted">Date and time<input type="datetime-local" className={cx(inputCls, 'min-w-0')} value={when} onChange={(e) => setWhen(e.target.value)} /></label>
           <label className="flex min-w-0 flex-col gap-1.5 text-[13px] text-muted">Minutes<input type="number" inputMode="numeric" min={1} max={720} className={inputCls} value={mins} onChange={(e) => setMins(e.target.value)} /></label>
         </div>

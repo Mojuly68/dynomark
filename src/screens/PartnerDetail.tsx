@@ -69,6 +69,8 @@ export function PartnerDetail({ id }: { id: string }) {
       </header>
       {crew.mode === 'demo' && <DemoNote />}
 
+      <div className="contents duo:grid duo:grid-cols-(--duo-split) duo:items-start duo:gap-x-[41px]">
+      <div className="contents duo:flex duo:min-w-0 duo:flex-col duo:gap-4">
       <section className="flex items-center gap-3.5">
         <CrewAvatar p={c} size={96} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -110,6 +112,8 @@ export function PartnerDetail({ id }: { id: string }) {
         </Section>
       )}
 
+      </div>
+      <div className="contents duo:flex duo:min-w-0 duo:flex-col duo:gap-4">
       {p.about?.bio && <Section title="About"><p className="m-0 text-[15px] leading-relaxed">{p.about.bio}</p>{p.about.languages?.length ? <p className="m-0 text-xs text-muted">Speaks {p.about.languages.join(', ')}</p> : null}</Section>}
 
       {!hidden('grades') && (p.route?.comfy != null || p.boulder?.comfy != null) && (
@@ -167,6 +171,9 @@ export function PartnerDetail({ id }: { id: string }) {
           {p.log.at && <p className="m-0 text-[11px] text-muted">Shared {new Date(p.log.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}. Logged by them, not verified.</p>}
         </Section>
       )}
+
+      </div>
+      </div>
 
       <Sheet open={sheet === 'connect'} onClose={() => setSheet(null)} title={'Connect with ' + name}>
         <ConnectBody busy={busy} onSend={(intro) => void act(() => connect(api, (x) => crew.api!.request(x), c.id, intro), 'Request sent to ' + name)} />

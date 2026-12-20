@@ -35,7 +35,7 @@ function ActiveSessionPill({ section }: { section: string }) {
   if (!s || section === 'log') return null;
   const n = data.climbs.filter((c) => c.sessionId === s.id).length;
   return (
-    <a href={href('/log')} className="anim-rise fixed left-3 right-[calc(12px+var(--sa-right))] bottom-[calc(96px+var(--sa-bottom))] z-30 flex min-h-12 items-center gap-3 rounded-2xl bg-accent px-4 text-sm font-semibold text-accent-ink no-underline shadow-xl duo:left-[453px] duo:right-[calc(20px+var(--sa-right))] lg:bottom-6 lg:left-auto lg:right-6 lg:w-80 group-has-data-savebar/app:hidden">
+    <a href={href('/log')} className="anim-rise fixed left-3 right-[calc(12px+var(--sa-right))] bottom-[calc(96px+var(--sa-bottom))] z-30 flex min-h-12 items-center gap-3 rounded-2xl bg-accent px-4 text-sm font-semibold text-accent-ink no-underline shadow-xl duo:left-[496px] duo:right-[calc(20px+var(--sa-right))] lg:bottom-6 lg:left-auto lg:right-6 lg:w-80 group-has-data-savebar/app:hidden">
       <span className="h-2 w-2 animate-pulse rounded-full bg-accent-ink" aria-hidden="true" />
       <span className="flex-1">Session at {gymById(s.gymId)?.name ?? 'gym'} · {n} climb{n === 1 ? '' : 's'}</span>
       <span className="font-mono">{fmtClock((now - new Date(s.startedAt).getTime()) / 1000)}</span>
@@ -79,7 +79,7 @@ export function Layout({ section, children }: { section: string; children: React
 
       {/* On the Duo held sideways: three tabs left of the fold, two right of it. */}
       <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 pr-[var(--sa-right)] z-40 border-t border-line bg-bg/95 backdrop-blur lg:hidden">
-        <div className="mx-auto grid h-[76px] max-w-lg grid-cols-5 px-1.5 pt-2 duo:ml-[149px] duo:grid-cols-[repeat(5,96px)] duo:gap-x-0 duo:px-0 duo:[&>:nth-child(n+4)]:translate-x-4">
+        <div className="mx-auto grid h-[76px] max-w-lg grid-cols-5 px-1.5 pt-2 duo:ml-[167px] duo:grid-cols-[repeat(5,96px)] duo:gap-x-0 duo:px-0 duo:[&>:nth-child(n+4)]:translate-x-[41px]">
           {MOBILE.map((id) => {
             const n = NAV.find((x) => x.id === id)!;
             const on = section === id;

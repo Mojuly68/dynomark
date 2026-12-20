@@ -78,7 +78,7 @@ export function Progress() {
       </div>
 
       <Card className="flex flex-col gap-3">
-        <div role="tablist" aria-label="Chart" className="grid grid-cols-4 rounded-xl bg-surface-2 p-[3px] duo:max-w-[400px]">
+        <div role="tablist" aria-label="Chart" className="grid grid-cols-4 rounded-xl bg-surface-2 p-[3px] duo:max-w-[418px]">
           {([['grades', 'Grades'], ['volume', 'Volume'], ['flash', 'Flash'], ['efficiency', 'Efficiency']] as [Tab, string][]).map(([k, l]) => (
             <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={cx('h-9 rounded-[9px] text-[13px] font-semibold', tab === k ? 'bg-ink text-bg' : 'text-muted')}>{l}</button>
           ))}
@@ -89,7 +89,7 @@ export function Progress() {
             {tab === 'grades' && (
               <>
                 <p className="m-0 text-xs text-muted">Top and average send per {series.length && range.endsWith('d') ? 'session' : range === '3m' || range === '6m' ? 'week' : 'month'}. Boulders use the left axis, routes the right.</p>
-                <div className="flex flex-wrap gap-1.5 duo:grid duo:grid-cols-(--duo-inner) duo:gap-x-4" role="group" aria-label="Series">
+                <div className="flex flex-wrap gap-1.5 duo:grid duo:grid-cols-(--duo-inner) duo:gap-x-[41px]" role="group" aria-label="Series">
                   {/* Two groups, one each side of the Duo's fold; everywhere else they run on as one row. */}
                   <span className="contents duo:flex duo:gap-1.5">
                   {disc !== 'route' && <Chip selected={gs.boulder} accent="boulder" onClick={() => setGs({ ...gs, boulder: !gs.boulder })}>Boulders</Chip>}
@@ -172,11 +172,11 @@ export function Progress() {
       </div>
 
       <ReportLinks />
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 duo:grid-cols-(--duo-split) lg:grid-cols-2"><GoalsCard /><LoadCard /></div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 duo:grid-cols-(--duo-split) duo:gap-x-[41px] lg:grid-cols-2"><GoalsCard /><LoadCard /></div>
 
       <Consistency climbs={data.climbs} />
 
-      <div className="grid gap-4 duo:grid-cols-(--duo-split) lg:grid-cols-2">
+      <div className="grid gap-4 duo:grid-cols-(--duo-split) duo:gap-x-[41px] lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <H2 right={<Segmented size="sm" label="Measure" value={styleMode} onChange={setStyleMode} options={[{ value: 'send', label: 'Send rate' }, { value: 'volume', label: 'Volume' }]} />}>Climbing style</H2>
           <div className="h-[230px]" role="img" aria-label="Radar chart of climbing styles">
@@ -211,7 +211,7 @@ export function Progress() {
         </Card>
       </div>
 
-      <div className="grid gap-4 duo:grid-cols-(--duo-split) lg:grid-cols-2">
+      <div className="grid gap-4 duo:grid-cols-(--duo-split) duo:gap-x-[41px] lg:grid-cols-2">
         <Card className="flex flex-col gap-3">
           <H2>Your climbing timeline</H2>
           {ach.length === 0 && <p className="m-0 text-sm text-muted">Milestones show up as you send new grades.</p>}
@@ -329,7 +329,7 @@ function Consistency({ climbs }: { climbs: Climb[] }) {
           </span>
         </div>
         <div className="no-scrollbar overflow-x-auto">
-          <div className="flex gap-px sm:gap-[3px] duo:ml-1.5" role="grid" aria-label={'Activity calendar ' + year}>
+          <div className="flex gap-px sm:gap-[3px] duo:ml-2.5" role="grid" aria-label={'Activity calendar ' + year}>
             {weeks.map((w, wi) => (
               <div key={wi} className="flex flex-col gap-px sm:gap-[3px]" role="row">
                 {w.map((d) => d.n > 0 && d.inYear ? (
@@ -350,7 +350,7 @@ function Consistency({ climbs }: { climbs: Climb[] }) {
         )}
       </div>
 
-      <div className="grid gap-4 duo:grid-cols-(--duo-inner) lg:grid-cols-2">
+      <div className="grid gap-4 duo:grid-cols-(--duo-inner) duo:gap-x-[41px] lg:grid-cols-2">
         <div className="flex flex-col gap-2">
           <span className="text-sm font-semibold">Weekly frequency · last 26 weeks</span>
           <div className="h-[150px]">
@@ -402,7 +402,7 @@ function ReportLinks() {
   const mKey = month.getFullYear() + '-' + String(month.getMonth() + 1).padStart(2, '0');
   const year = now.getMonth() === 0 && early ? now.getFullYear() - 1 : now.getFullYear();
   return (
-    <div className="grid grid-cols-2 gap-2 duo:grid-cols-(--duo-split) duo:gap-x-4">
+    <div className="grid grid-cols-2 gap-2 duo:grid-cols-(--duo-split) duo:gap-x-[41px]">
       <a href={href('/report?m=' + mKey)} className="flex min-h-16 items-center gap-1.5 rounded-2xl border border-line bg-surface py-2.5 pl-3.5 pr-2.5 text-ink no-underline hover:border-muted">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5"><b className="flex flex-wrap items-center gap-1.5 text-sm leading-tight">{monthShort(month.getMonth())} report{!isPro && <ProBadge />}</b><span className="text-xs text-muted">{early ? 'Last month' : 'This month so far'}</span></span>
         <ChevronRight size={18} className="shrink-0 text-muted" aria-hidden="true" />

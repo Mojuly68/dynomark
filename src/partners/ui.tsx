@@ -26,7 +26,7 @@ export function CrewTabs({ at }: { at: 'crew' | 'find' | 'sessions' }) {
     { id: 'sessions', label: 'Sessions', to: '/crew/sessions', Icon: CalendarDays },
   ] as const;
   return (
-    <nav aria-label="Crew" className="grid grid-cols-[1fr_1.45fr_1fr] gap-2">
+    <nav aria-label="Crew" className="grid grid-cols-[1fr_1.45fr_1fr] gap-2 duo:grid-cols-[177px_250px_minmax(0,1fr)] duo:[&>:last-child]:ml-[33px]">
       {tabs.map(({ id, label, to, Icon }) => {
         const on = at === id;
         const find = id === 'find';

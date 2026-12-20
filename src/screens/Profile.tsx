@@ -113,7 +113,7 @@ export function Profile() {
         <p className="m-0 text-sm text-muted">{isNative()
           ? 'Everything is saved in this app on this device. Nothing is sent to us. Save a backup now and then, so a lost phone or a deleted app doesn’t cost you your log.'
           : 'Everything is saved in this browser on this device. Nothing is sent to us. Save a backup now and then. On iPhone, the Home Screen app keeps its own copy, separate from Safari.'}</p>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 duo:grid duo:grid-cols-(--duo-inner) duo:gap-x-[41px]">
           <Button variant="primary" onClick={() => navigate('/backup')}><ShieldCheck size={18} aria-hidden="true" />Backup and restore</Button>
           <Button onClick={() => navigate('/import')}><FileUp size={18} aria-hidden="true" />Import climbs</Button>
           <Button onClick={exportCsv}><Download size={18} aria-hidden="true" />Export climbing history (CSV)</Button>

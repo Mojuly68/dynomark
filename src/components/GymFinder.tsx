@@ -146,7 +146,7 @@ export function GymFinder({ value, onPick, onAdd, startTab }: { value?: ID | nul
         </div>
       )}
       {showFilters && (
-        <div role="group" aria-label="Filter by climbing type" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
+        <div role="group" aria-label="Filter by climbing type" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 duo:mx-0 duo:px-0">
           {GYM_FILTERS.map((f) => <Chip key={f.id} selected={filters.has(f.id)} onClick={() => setFilters((s) => { const n = new Set(s); if (n.has(f.id)) n.delete(f.id); else n.add(f.id); return n; })}>{f.label}</Chip>)}
         </div>
       )}
@@ -195,7 +195,7 @@ export function GymFinder({ value, onPick, onAdd, startTab }: { value?: ID | nul
         )
       ) : dir && (
         !country ? (
-          <ul className="m-0 grid list-none grid-cols-1 gap-1.5 p-0 sm:grid-cols-2 duo:[[role=dialog]_&]:grid-cols-1">
+          <ul className="m-0 grid list-none grid-cols-1 gap-1.5 p-0 sm:grid-cols-2 duo:grid-cols-1">
             {dir.countries.slice().sort((a, b) => countryName(a.cc).localeCompare(countryName(b.cc))).map((c) => (
               <li key={c.cc}><button type="button" onClick={() => { setCc(c.cc); setRegion(null); }} className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-line bg-bg px-3.5 text-left"><span className="flex-1 text-[15px] font-semibold">{countryName(c.cc)}</span><span className="font-mono text-xs text-muted">{c.count}</span><ChevronRight size={16} className="text-muted" aria-hidden="true" /></button></li>
             ))}

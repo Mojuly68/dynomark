@@ -21,8 +21,8 @@ export function Celebration({ grade, name, detail, accent, onClose, shareTo }: {
     return () => document.removeEventListener('keydown', k);
   }, [onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label={'Sent ' + name} className="anim-fade fixed inset-0 z-[70] flex flex-col items-center justify-center gap-3 overflow-hidden bg-[#08090A]/95 p-8 pr-[calc(32px+var(--sa-right))] duo:pl-5 duo:pr-[calc(100%-437px)] duo-up:justify-start duo-up:pt-[130px] text-center text-[#F2F1EC]">
-      <div aria-hidden="true" className="absolute left-1/2 top-[40%] duo:left-[228px] duo-up:top-[240px] h-0 w-0">
+    <div role="dialog" aria-modal="true" aria-label={'Sent ' + name} className="anim-fade fixed inset-0 z-[70] flex flex-col items-center justify-center gap-3 overflow-hidden bg-[#08090A]/95 p-8 pr-[calc(32px+var(--sa-right))] duo:pl-5 duo:pr-[calc(100%-455px)] duo-up:justify-start duo-up:pt-[130px] text-center text-[#F2F1EC]">
+      <div aria-hidden="true" className="absolute left-1/2 top-[40%] duo:left-[237px] duo-up:top-[240px] h-0 w-0">
         {PARTICLES.map((p, i) => (
           <span key={i} className="anim-burst absolute left-0 top-0 rounded-[2px]" style={{ width: p.w, height: p.h, background: p.c, animationDelay: p.delay + 's', '--dx': p.dx + 'px', '--dy': p.dy + 'px', '--r': p.r + 'deg' } as CSSProperties} />
         ))}

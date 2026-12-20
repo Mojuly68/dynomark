@@ -208,11 +208,12 @@ function Feed() {
       {crew.mode === 'demo' && <DemoNote />}
 
       {posts === null ? <div role="status" className="py-10 text-center text-sm text-muted">Loading your crew…</div> : (
-        <>
+        <div className="contents duo:grid duo:grid-cols-(--duo-split) duo:items-start duo:gap-x-[41px]">
+          <div className="contents duo:flex duo:min-w-0 duo:flex-col duo:gap-4">
           {friends.length === 0 && (
             <Empty title="Your crew is empty" body="Add friends with an invite link or their username. They see your posts once you're friends." action={<Button variant="primary" onClick={() => navigate('/crew/add')}>Add friends</Button>} />
           )}
-            <nav aria-label="Your crew" className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto px-5 pb-1">
+            <nav aria-label="Your crew" className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto px-5 pb-1 duo:mx-0 duo:px-0">
               <MyCrewPhoto />
               {friends.map((f) => (
                 <a key={f.id} href={href('/crew/u/' + f.id)} className="flex w-[76px] shrink-0 flex-col items-center gap-1.5 text-ink no-underline">
@@ -254,10 +255,13 @@ function Feed() {
               <span className="text-xs text-muted">Last 30 days</span>
             </section>
           )}
+          </div>
+          <div className="contents duo:flex duo:min-w-0 duo:flex-col duo:gap-4">
           {shown.map((p) => <PostCard key={p.id} post={p} meId={crew.me?.id} onReact={(k, on) => void react(p, k, on)} />)}
           {shown.length === 0 && friends.length > 0 && <Card><p className="m-0 text-sm text-muted">No posts yet. When your friends post a session, it shows up here.</p></Card>}
           <p className="m-0 text-center text-xs text-muted">Friends react with a tap. There are no comments.</p>
-        </>
+          </div>
+        </div>
       )}
     </div>
   );
