@@ -11,7 +11,7 @@ import { Button, Chip, Empty, GradeBadge, H1, IconButton, Label, Toggle, cx, inp
 import type { Media, Climb, ClimbType, Feel, Outcome, Project, RopeStyle, WallAngle } from '../types';
 import { ANGLES, ANGLE_LABEL, BOULDER_STYLES, HOLD_COLORS, OUTCOMES, ROUTE_HOLDS, colorHex, gradeIndex, gradeLabel, gradeOptions, isFirstTry, isSend, isYds, mapOutcome, outcomeLabel, showGrade, systemName } from '../lib/grades';
 import { deleteClimb, duplicateClimb, finishSession, logClimb, logClimbInto, restoreClimb, updateClimb, type ClimbInput } from '../store/actions';
-import { fmtClock, fmtDayYear, fmtTime, toLocalInput } from '../lib/dates';
+import { addDays, dayKey, fmtClock, fmtDayYear, fmtTime, toLocalInput } from '../lib/dates';
 import { navigate } from '../lib/router';
 import { maybeAskForReview } from '../lib/review';
 import { maxGradeIdx, warmupLadder, workingGrade } from '../lib/warmup';
@@ -94,7 +94,14 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
   const tags = isB ? f.tagsB : f.tagsR;
   const gym = gymById(f.gymId);
 
-  const sessionId = editing ? editing.sessionId : target ? target.id : active?.id;
+  // Logging for an earlier day: show that day's climbs, and keep the date for the next one.
+  const today = dayKey(new Date(now));
+  const day = f.when && !Number.isNaN(Date.parse(f.when)) ? dayKey(new Date(f.when)) : today;
+  const past = !editing && !target && day < today;
+  const setDay = (v: string) => set({ when: !v || v >= today ? '' : v + 'T12:00' });
+  const pastSession = past ? data.sessions.find((s) => s.gymId === f.gymId && dayKey(s.startedAt) === day) : undefined;
+
+  const sessionId = editing ? editing.sessionId : target ? target.id : past ? pastSession?.id : active?.id;
   const sessionClimbs = useMemo(() => data.climbs.filter((c) => c.sessionId === sessionId).sort((a, b) => b.at.localeCompare(a.at)), [data.climbs, sessionId]);
   const session = sessionId ? data.sessions.find((s) => s.id === sessionId) : undefined;
   const projects = data.projects.filter((p) => p.status === 'active' && p.gymId === f.gymId && p.type === f.type);
@@ -118,6 +125,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
     const at = f.when ? new Date(f.when) : new Date();
     if (Number.isNaN(at.getTime())) errs.push('That date and time is not valid.');
     else if (at.getTime() > Date.now() + 5 * 60000) errs.push('The date and time is in the future.');
+    else if (at.getFullYear() < 1980) errs.push('Check the year of that date.');
     if (!Number.isFinite(attempts) || attempts < 1) errs.push('Attempts must be at least 1.');
     setErrors(errs);
     if (errs.length) return null;
@@ -154,9 +162,9 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
     const r = logClimb(data, input);
     replace(r.data);
     setFresh(r.climb.id);
-    set({ name: '', notes: '', clips: [], feel: 'on', projectId: '', when: '' });
+    set({ name: '', notes: '', clips: [], feel: 'on', projectId: '', when: past ? f.when : '' });
     void haptic(isSend(r.climb.outcome) && !r.climb.warmup ? 'success' : 'light');
-    const label = 'Logged ' + showGrade(r.climb.type, r.climb.grade) + ' ' + outcomeLabel(r.climb.outcome) + (r.climb.attempts > 1 ? ' in ' + r.climb.attempts + ' tries' : '');
+    const label = 'Logged ' + showGrade(r.climb.type, r.climb.grade) + ' ' + outcomeLabel(r.climb.outcome) + (r.climb.attempts > 1 ? ' in ' + r.climb.attempts + ' tries' : '') + (past ? ' on ' + fmtDayYear(r.climb.at) : '');
     toast(r.startedNew && !f.when ? label + '. Session started.' : label, { label: 'Undo', onClick: () => update((d) => deleteClimb(d, r.climb.id).data) });
     if (r.projectSent) {
       const p = r.projectSent;
@@ -226,7 +234,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
   return (
     <div className="flex flex-col gap-5">
       <header className="flex flex-wrap items-end justify-between gap-3">
-        <H1 sub={editing ? 'Editing a logged climb' : target ? 'To your session on ' + fmtDayYear(target.startedAt) : active ? <span className="font-mono text-route">● Session · {fmtClock((now - new Date(active.startedAt).getTime()) / 1000)}</span> : 'Your first log starts a session'}>
+        <H1 sub={editing ? 'Editing a logged climb' : target ? 'To your session on ' + fmtDayYear(target.startedAt) : past ? 'For ' + fmtDayYear(f.when) : active ? <span className="font-mono text-route">● Session · {fmtClock((now - new Date(active.startedAt).getTime()) / 1000)}</span> : 'Your first log starts a session'}>
           {editing ? 'Edit climb' : target ? 'Add a climb' : 'Log a climb'}
         </H1>
         {editing ? (
@@ -242,6 +250,14 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
         <form className="flex min-w-0 flex-col gap-5" onSubmit={(e) => { e.preventDefault(); submit(); }} noValidate>
           {target ? <p className="m-0 text-sm text-muted">{gym?.name ?? 'Gym'}</p> : <GymPicker value={f.gymId} onChange={(id) => set({ gymId: id, projectId: '' })} ask={askGym} />}
 
+          {!editing && !target && (
+            <div role="group" aria-label="When you climbed" className="flex flex-wrap items-center gap-2">
+              <Chip accent={accent} selected={day === today} onClick={() => setDay('')}>Today</Chip>
+              <Chip accent={accent} selected={day === dayKey(addDays(new Date(now), -1))} onClick={() => setDay(dayKey(addDays(new Date(now), -1)))}>Yesterday</Chip>
+              <input type="date" aria-label="Date you climbed" className={cx(inputCls, 'min-w-0 flex-1')} value={day} min="1980-01-01" max={today} onChange={(e) => setDay(e.target.value)} />
+            </div>
+          )}
+
           <div role="group" aria-label="Climbing type" className="grid grid-cols-2 gap-2.5">
             {(['route', 'boulder'] as ClimbType[]).map((t) => {
               const on = f.type === t;
@@ -254,8 +270,8 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
             })}
           </div>
 
-          {!editing && !target && <PlanCard type={f.type} gymId={f.gymId} sessionId={active && active.gymId === f.gymId ? active.id : undefined} sessionClimbs={sessionClimbs} onPick={pickPlanned} />}
-          {!editing && !target && onlyWarmups && !session?.plan && <WarmupPlan type={f.type} sessionClimbs={sessionClimbs} onPick={pickWarmup} />}
+          {!editing && !target && !past && <PlanCard type={f.type} gymId={f.gymId} sessionId={active && active.gymId === f.gymId ? active.id : undefined} sessionClimbs={sessionClimbs} onPick={pickPlanned} />}
+          {!editing && !target && !past && onlyWarmups && !session?.plan && <WarmupPlan type={f.type} sessionClimbs={sessionClimbs} onPick={pickWarmup} />}
 
           <div className="flex flex-col gap-2.5">
             <div className="flex items-baseline justify-between"><Label>Grade</Label><span className="text-xs text-muted">{isB ? systemName('boulder') + (systemName('boulder') === 'Font' ? ' (Fontainebleau)' : '') : isYds() ? 'Yosemite Decimal System' : systemName('route')}</span></div>
@@ -429,7 +445,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
           )}
 
           <div className="sticky bottom-[calc(84px+var(--sa-bottom))] z-20 -mx-5 flex gap-2.5 border-t border-line bg-bg/95 px-5 py-3 backdrop-blur duo:bottom-[calc(77px+var(--sa-bottom))] duo:mx-0 duo:px-0 duo-up:bottom-[calc(77px+var(--sa-bottom))] lg:bottom-4 lg:mx-0 lg:rounded-2xl lg:border lg:px-3">
-            {!editing && !target && lastClimb && (
+            {!editing && !target && !past && lastClimb && (
               <IconButton type="button" label={'Log again: ' + showGrade(lastClimb.type, lastClimb.grade) + ' ' + outcomeLabel(lastClimb.outcome)} onClick={() => dup(lastClimb)} className="h-[58px] w-[58px] rounded-[18px] border border-line bg-surface">
                 <Repeat2 size={22} aria-hidden="true" />
               </IconButton>
@@ -443,7 +459,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
 
         <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-6 lg:self-start" aria-labelledby="session-list">
           <div className="flex items-baseline justify-between">
-            <h2 id="session-list" className="m-0 font-display text-[17px] font-extrabold">{editing || target ? 'That session' : 'This session'}</h2>
+            <h2 id="session-list" className="m-0 font-display text-[17px] font-extrabold">{editing || target ? 'That session' : past ? 'That day' : 'This session'}</h2>
             <span className="font-mono text-xs text-muted">{sessionClimbs.length} climbs · {sends} sends · {tries} tries</span>
           </div>
           {session && <p className="m-0 text-xs text-muted">{gymById(session.gymId)?.name} · started {fmtTime(session.startedAt)}</p>}
@@ -459,7 +475,7 @@ export function LogClimb({ editId, addTo }: { editId?: string; addTo?: string })
                   </span>
                 </div>
                 <IconButton label={'Edit ' + showGrade(c.type, c.grade)} onClick={() => navigate('/log/edit/' + c.id)}><Pencil size={16} aria-hidden="true" /></IconButton>
-                {!target && <IconButton label={'Duplicate ' + showGrade(c.type, c.grade)} onClick={() => dup(c)}><Copy size={16} aria-hidden="true" /></IconButton>}
+                {!target && !past && <IconButton label={'Duplicate ' + showGrade(c.type, c.grade)} onClick={() => dup(c)}><Copy size={16} aria-hidden="true" /></IconButton>}
                 <IconButton label={'Delete ' + showGrade(c.type, c.grade)} onClick={() => remove(c)} className="text-danger"><Trash2 size={16} aria-hidden="true" /></IconButton>
               </li>
             ))}

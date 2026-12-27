@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChartColumn, Flag, Plus, UserSearch } from 'lucide-react';
 import { Button } from './ui';
+import { navigate } from '../lib/router';
 import { PARTNERS_ON } from '../partners/api';
 
 const KEY = 'dynomark.tour';
@@ -44,6 +45,7 @@ export function Walkthrough() {
           {STEPS.map((s, i) => <span key={s.title} className={'h-2 rounded-full ' + (i === step ? 'w-6 bg-accent' : 'w-2 bg-line')} />)}
         </div>
         <Button variant="primary" size="lg" className="w-full" onClick={() => (last ? close() : setStep(step + 1))}>{last ? 'Start climbing' : 'Next'}</Button>
+        {last && <button type="button" onClick={() => { close(); navigate('/import'); }} className="min-h-11 px-2 text-[15px] font-semibold text-route underline">Bring climbs from another app</button>}
       </div>
     </div>
   );

@@ -30,12 +30,14 @@ export function parseCsv(text: string): string[][] {
   return out;
 }
 
-export type Field = 'date' | 'time' | 'grade' | 'type' | 'outcome' | 'attempts' | 'gym' | 'name' | 'notes' | 'color' | 'rope';
+export type Field = 'date' | 'time' | 'grade' | 'type' | 'lead' | 'outcome' | 'attempts' | 'gym' | 'name' | 'notes' | 'color' | 'rope';
 export const FIELDS: { id: Field; label: string; need?: boolean; alias: string[] }[] = [
   { id: 'date', label: 'Date', need: true, alias: ['date', 'day', 'climbed at', 'climb date', 'ascent date', 'logged at', 'created at', 'timestamp', 'datum', 'fecha'] },
   { id: 'grade', label: 'Grade', need: true, alias: ['grade', 'difficulty', 'rating', 'route grade', 'problem grade', 'my grade', 'grado', 'cotation', 'ascent grade'] },
   { id: 'type', label: 'Boulder or route', alias: ['type', 'climb type', 'discipline', 'route type', 'category', 'climbing type'] },
-  { id: 'outcome', label: 'Result', alias: ['outcome', 'result', 'style', 'ascent type', 'send type', 'tick type', 'lead style', 'status', 'sent'] },
+  // Listed before Result, so a "Lead Style" column is never taken for it.
+  { id: 'lead', label: 'Lead result (if separate)', alias: ['lead style'] },
+  { id: 'outcome', label: 'Result', alias: ['outcome', 'result', 'style', 'ascent type', 'send type', 'tick type', 'status', 'sent'] },
   { id: 'attempts', label: 'Attempts', alias: ['attempts', 'tries', 'attempt count', 'number of attempts', 'number of tries'] },
   { id: 'gym', label: 'Gym', alias: ['gym', 'location', 'gym name', 'crag', 'venue', 'place', 'area', 'wall location'] },
   { id: 'name', label: 'Climb name', alias: ['name', 'route', 'climb', 'problem', 'route name', 'climb name', 'title'] },
@@ -100,7 +102,8 @@ const FR = /^([3-9])([abc])?(\+)?$/i;
 /** The stored grade for a label in some system; null when it can't be placed (it is then kept as typed). */
 export function readGrade(raw: string, hint: ClimbType | null, route: RouteSystem, boulder: BoulderSystem): { type: ClimbType; grade: string; idx: number | null } {
   // "5.11a/b", "V4-5", "6b+ / 6c": the first one.
-  const g = raw.trim().replace(/^(font|fb|f)\s+/i, '').split(/\s*(?:\/|–|\bto\b)\s*/)[0].trim().replace(/\s+/g, '');
+  // "5.10c PG13", "5.9 R", "V4 X": the safety rating isn't part of the grade.
+  const g = raw.trim().replace(/\s+(PG-?13|R|X)$/i, '').replace(/^V-?easy$/i, 'VB').replace(/^(font|fb|f)\s+/i, '').split(/\s*(?:\/|–|\bto\b)\s*/)[0].trim().replace(/\s+/g, '');
   const at = (type: ClimbType, idx: number) => ({ type, grade: gradeLabelStd(type, idx), idx });
   const v = /^V(\d{1,2}|B)(?:[-+]|\+?-\d+)?$/i.exec(g);
   if (v) return at('boulder', v[1].toUpperCase() === 'B' ? 0 : Math.min(Number(v[1]), BOULDER_GRADES.length - 1));
@@ -169,12 +172,14 @@ export function readRows(rows: string[][], o: ImportOptions): { ok: ImportRow[];
     const hint = readType(cell(r, 'type')) ?? (o.defaultType === 'auto' ? null : o.defaultType);
     const g = readGrade(raw, hint, o.route, o.boulder);
     const n = parseInt(cell(r, 'attempts'), 10);
-    const outcome = readOutcome(cell(r, 'outcome'), g.type, Number.isFinite(n) ? n : 0);
+    const outcome = readOutcome(cell(r, 'lead') || cell(r, 'outcome'), g.type, Number.isFinite(n) ? n : 0);
     const first = outcome === 'flash' || outcome === 'onsight';
     const attempts = first ? 1 : Math.max(outcome === 'project' || outcome === 'repeat' ? 1 : 2, Math.min(200, Number.isFinite(n) && n > 0 ? n : 1));
     const color = cell(r, 'color');
     const rope = cell(r, 'rope') || cell(r, 'type') + ' ' + cell(r, 'outcome');
-    ok.push({ line, at, type: g.type, grade: g.grade, gradeIdx: g.idx, outcome, attempts, gym: cell(r, 'gym') || o.fallbackGym, name: cell(r, 'name').slice(0, 80) || undefined, notes: cell(r, 'notes').slice(0, 500) || undefined, color: color ? color[0].toUpperCase() + color.slice(1).toLowerCase() : undefined, rope: g.type === 'route' ? (/\blead\b/i.test(rope) ? 'lead' : /top.?rope|\btr\b|auto/i.test(rope) ? 'top-rope' : undefined) : undefined });
+    // A crag path ("State > Area > Crag"): the crag is the place.
+    const place = cell(r, 'gym').split('>').map((x) => x.trim()).filter(Boolean).pop() ?? '';
+    ok.push({ line, at, type: g.type, grade: g.grade, gradeIdx: g.idx, outcome, attempts, gym: place || o.fallbackGym, name: cell(r, 'name').slice(0, 80) || undefined, notes: cell(r, 'notes').slice(0, 500) || undefined, color: color ? color[0].toUpperCase() + color.slice(1).toLowerCase() : undefined, rope: g.type === 'route' ? (/\blead\b/i.test(rope) ? 'lead' : /top.?rope|\btr\b|auto/i.test(rope) ? 'top-rope' : undefined) : undefined });
   });
   return { ok, skipped };
 }

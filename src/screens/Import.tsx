@@ -70,6 +70,7 @@ export function Import() {
 
       <Card className="flex flex-col gap-3">
         <p className="m-0 text-sm text-muted">Bring your history from another app or a spreadsheet. Export it there as a CSV file, then choose it here. It needs a date and a grade for each climb; everything else is optional. The file is read on this device and not sent anywhere.</p>
+        <p className="m-0 text-sm text-muted">From Mountain Project: on the website, open your profile, then Ticks, then Export CSV.</p>
         <div><label className="relative inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl bg-accent px-4 text-[15px] font-semibold text-accent-ink"><FileUp size={18} aria-hidden="true" />{file ? 'Choose another file' : 'Choose CSV file'}<input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" className="sr-only-input" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void pick(f); }} /></label></div>
         {err && <p role="alert" className="m-0 text-sm text-danger">{err}</p>}
       </Card>
