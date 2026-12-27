@@ -1,5 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { AppData } from '../types';
+import { AMAZON } from './store';
 
 /**
  * The store's rating prompt (Apple or Google Play), asked at a happy moment: when the climber closes a project-send celebration.
@@ -15,7 +16,9 @@ import type { AppData } from '../types';
 const Review = registerPlugin<{ request(): Promise<void> }>('Review');
 
 /** The "Rate DYNOMARK" button opens the store page: Apple's pop-up may silently not appear, so it can't sit behind a button. */
-export const STORE_REVIEW_URL = Capacitor.getPlatform() === 'android'
+export const STORE_REVIEW_URL = AMAZON
+  ? 'https://www.amazon.com/gp/mas/dl/android?p=com.studiovektor.dynomark'
+  : Capacitor.getPlatform() === 'android'
   ? 'https://play.google.com/store/apps/details?id=com.studiovektor.dynomark'
   : 'https://apps.apple.com/app/id6838461384?action=write-review';
 
@@ -27,7 +30,8 @@ const MIN_INSTALL_DAYS = 3;
 const MIN_GAP_DAYS = 120;
 
 export function reviewDue(data: Pick<AppData, 'user' | 'sessions'>, now = Date.now(), store: Pick<Storage, 'getItem'> = localStorage): boolean {
-  if (data.user.isDemo) return false;
+  // Google's rating pop-up doesn't exist on Amazon devices; the "Rate DYNOMARK" button still works there.
+  if (AMAZON || data.user.isDemo) return false;
   if (data.sessions.filter((s) => !s.isDemo).length < MIN_SESSIONS) return false;
   try {
     const installed = Date.parse(JSON.parse(store.getItem(INSTALL_KEY) || '{}').at ?? '');

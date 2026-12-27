@@ -7,6 +7,7 @@ import { PARTNERS_ON } from '../partners/api';
 import { Button, Sheet } from '../components/ui';
 import { navigate } from './router';
 import type { AppData, ProPlan, ProState } from '../types';
+import { AMAZON } from './store';
 
 /**
  * DYNOMARK Pro: free core, paid long-range insights.
@@ -32,7 +33,7 @@ export interface PlanInfo {
   cta: (price: string, trial: number | null) => string;
   fine: (price: string, trial: number | null) => string;
 }
-const RENEWS = 'Renews automatically until you cancel. Cancel anytime in your App Store or Google Play settings at least 24 hours before renewal.';
+const RENEWS = 'Renews automatically until you cancel. Cancel anytime in your ' + (AMAZON ? 'Amazon account' : 'App Store or Google Play settings') + ' at least 24 hours before renewal.';
 /**
  * US prices as set in App Store Connect. In store builds the paywall replaces them with the store's own
  * local price strings and trial eligibility (lib/billing.ts storePrices), so the button and fine print match the charge.
@@ -125,10 +126,12 @@ export async function restore(): Promise<{ kind: 'restored'; status: StoreStatus
 }
 
 export const manageSubscriptionUrl = () =>
+  AMAZON ? 'https://www.amazon.com/gp/mas/your-account/myapps/yoursubscriptions' :
   /android/i.test(navigator.userAgent) ? 'https://play.google.com/store/account/subscriptions' : 'https://apps.apple.com/account/subscriptions';
 
 /** The purchase terms that apply: Apple's standard EULA on iPhone, Google Play's terms on Android. */
 export const purchaseTerms = () =>
+  AMAZON ? { label: 'Amazon terms', href: 'https://www.amazon.com/conditionsofuse' } :
   /android/i.test(navigator.userAgent)
     ? { label: 'Google Play terms', href: 'https://play.google.com/about/play-terms/' }
     : { label: 'Terms of use (EULA)', href: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' };

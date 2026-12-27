@@ -23,3 +23,8 @@
 # Readable crash reports (with the mapping file). Capacitor, the plugins, RevenueCat and Play services ship their own keep rules.
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# Amazon Appstore purchases (IAP SDK).
+-dontwarn com.amazon.**
+-keep class com.amazon.** {*;}
+-keepattributes *Annotation*

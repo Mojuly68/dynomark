@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import type { ProPlan } from '../types';
+import { AMAZON } from './store';
 
 /**
  * Store purchases through RevenueCat (App Store + Google Play).
@@ -17,7 +18,7 @@ export const ENTITLEMENT = 'dynomark_pro';
 
 const platform = Capacitor.getPlatform();
 const KEY: string | undefined =
-  platform === 'ios' ? import.meta.env.VITE_RC_APPLE_KEY : platform === 'android' ? import.meta.env.VITE_RC_GOOGLE_KEY : undefined;
+  platform === 'ios' ? import.meta.env.VITE_RC_APPLE_KEY : platform === 'android' ? (AMAZON ? import.meta.env.VITE_RC_AMAZON_KEY : import.meta.env.VITE_RC_GOOGLE_KEY) : undefined;
 
 /** True when real store purchases can be made in this build. */
 export const BILLING_READY = Capacitor.isNativePlatform() && !!KEY;
@@ -27,7 +28,7 @@ let rcReady: Promise<RC> | null = null;
 function rc(): Promise<RC> {
   if (!BILLING_READY) return Promise.reject(new Error('Store purchases are not available in this build'));
   rcReady ??= import('@revenuecat/purchases-capacitor').then(async (m) => {
-    await m.Purchases.configure({ apiKey: KEY! });
+    await m.Purchases.configure({ apiKey: KEY!, useAmazon: AMAZON });
     return m;
   });
   return rcReady;

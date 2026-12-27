@@ -3,6 +3,7 @@ import { Watch } from 'lucide-react';
 import { Card, H2 } from './ui';
 import { Capacitor } from '@capacitor/core';
 import { WATCH_ON, getWatchStatus, type WatchStatus } from '../lib/watch';
+import { AMAZON } from '../lib/store';
 
 const ANDROID = Capacitor.getPlatform() === 'android';
 
@@ -17,7 +18,7 @@ export function WatchStatusCard() {
     const t = setInterval(load, 4000);
     return () => { on = false; clearInterval(t); };
   }, []);
-  if (!WATCH_ON) return null;
+  if (!WATCH_ON || AMAZON) return null;
   // Android: the Wear OS app isn't on Google Play yet, so only people who have it see this.
   if (ANDROID && !s?.installed) return null;
   const line = s === undefined ? 'Checking…'
