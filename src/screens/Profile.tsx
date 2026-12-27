@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import { STORE_REVIEW_URL } from '../lib/review';
 import { showWalkthrough } from '../components/Walkthrough';
+import { problemLink } from '../lib/support';
 import { Camera, CheckCircle2, Download, FileUp, RotateCcw, Share, ShieldCheck, Smartphone, SquarePlus, Sparkles, Star } from 'lucide-react';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
@@ -135,6 +136,7 @@ export function Profile() {
           <button type="button" onClick={showWalkthrough} className="p-0 text-[13px] text-route underline">How DYNOMARK works</button>
           <a href="https://studio-vektor.com/send/privacy.html" target="_blank" rel="noopener noreferrer" className="text-route">Privacy policy</a>
           <a href="https://studio-vektor.com/send/support.html" target="_blank" rel="noopener noreferrer" className="text-route">Help and support</a>
+          <a href={problemLink()} target="_blank" rel="noopener noreferrer" className="text-route">Report a problem</a>
         </p>
       </Card>
 

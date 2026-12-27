@@ -8,6 +8,7 @@ import { addCustomGym } from '../store/actions';
 import { countryName, normText, placeLine, possibleDuplicates, useDirectory, type DirGym } from '../lib/gymdir';
 import { PRECISE_PLACE, currentPlace, locationMessage } from '../lib/location';
 import { useChooseGym } from './GymFinder';
+import { gymRequestLink } from '../lib/support';
 import type { Discipline, ID } from '../types';
 
 const CODES = 'AD AE AF AG AI AL AM AO AR AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MK ML MM MN MO MQ MR MS MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WS XK YE YT ZA ZM ZW'.split(' ');
@@ -72,6 +73,7 @@ export function AddGym({ open, name: startName, outdoor = false, onClose, onDone
           <div className="flex flex-col gap-2"><span className="text-[13px] text-muted">Climbing types</span><div className="flex flex-wrap gap-2">{(outdoor ? OUT_TYPES : TYPES).map((d) => <Chip key={d} selected={f.disc.includes(d)} onClick={() => setF({ ...f, disc: f.disc.includes(d) ? f.disc.filter((x) => x !== d) : [...f.disc, d] })}>{DISCIPLINE_LABEL[d]}</Chip>)}</div></div>
           {PRECISE_PLACE && <Button variant="ghost" disabled={busy} onClick={() => void here()}><LocateFixed size={18} aria-hidden="true" />{f.lat != null ? 'Position added' : busy ? 'Finding you…' : outdoor ? 'I’m here now: add its position' : 'I’m at the gym now: add its position'}</Button>}
           <p className="m-0 text-xs text-muted">{outdoor ? 'Saved on this phone only, for your own log. It isn’t added to the list other climbers see.' : 'Saved on this phone only, marked “not confirmed”. It isn’t added to the gym list other climbers see.'}</p>
+          {!outdoor && f.name.trim() && <a href={gymRequestLink(f)} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center text-[13px] font-semibold text-route underline">Email us this gym to add to the list</a>}
         </>
       )}
     </Sheet>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Pencil, Plus, Timer, Trash2, X } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useStore } from '../store/Store';
@@ -191,13 +191,28 @@ function Overview({ onEdit }: { onEdit: (id: string) => void }) {
   );
 }
 
+type Rest = { end: number; total: number };
+const REST_KEY = 'dynomark.rest';
+/** This workout's countdown, unless it ran out more than ten minutes ago. */
+function savedRest(id: string): Rest | null {
+  try {
+    const r = JSON.parse(localStorage.getItem(REST_KEY) ?? 'null');
+    return r && r.id === id && r.end > Date.now() - 600000 ? { end: r.end, total: r.total } : null;
+  } catch { return null; }
+}
+
 function Workout({ t }: { t: TrainingSession }) {
   const { data, update } = useStore();
   const toast = useToast();
   const now = useNow(250);
   const unit = data.settings.units;
   const exById = useMemo(() => new Map(data.exercises.map((e) => [e.id, e])), [data.exercises]);
-  const [rest, setRest] = useState<{ end: number; total: number } | null>(null);
+  // Kept outside this screen, so leaving Train (to log a climb, say) doesn't lose the countdown.
+  const [rest, setRestState] = useState<Rest | null>(() => savedRest(t.id));
+  const setRest = useCallback((r: Rest | null) => {
+    setRestState(r);
+    try { if (r) localStorage.setItem(REST_KEY, JSON.stringify({ ...r, id: t.id })); else localStorage.removeItem(REST_KEY); } catch { /* the countdown then lasts only while this screen is open */ }
+  }, [t.id]);
   const [picker, setPicker] = useState(false);
   const [confirm, setConfirm] = useState<'discard' | null>(null);
   const remaining = rest ? Math.max(0, Math.ceil((rest.end - now) / 1000)) : 0;
@@ -209,7 +224,7 @@ function Workout({ t }: { t: TrainingSession }) {
       void haptic('success');
       toast('Rest over. Next set.');
     }
-  }, [rest, remaining, toast]);
+  }, [rest, remaining, toast, setRest]);
 
   const prevFor = (exId: string) => {
     for (let i = data.training.length - 1; i >= 0; i--) {

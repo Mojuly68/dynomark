@@ -20,6 +20,7 @@ import { deleteCustomGym, rememberGym, setCurrentGym, setDefaultGym, setGymOverr
 import { href, navigate } from '../lib/router';
 import type { Discipline } from '../types';
 import { ProBadge, usePro, useUpsell } from '../lib/pro';
+import { gymRequestLink } from '../lib/support';
 
 const FACILITY: Record<string, string> = { moonboard: 'MoonBoard', kilter: 'Kilter Board', tension: 'Tension Board', spray: 'Spray wall', hangboard: 'Hangboard', campus: 'Campus board', training: 'Training area', fitness: 'Fitness equipment', sauna: 'Sauna' };
 /** Opens the phone's maps app. A town-level position isn't used: the name and place are searched instead. */
@@ -102,6 +103,7 @@ export function GymDetail({ id }: { id: string }) {
             {(g.facilities?.length ?? 0) > 0 && (<><dt className="text-muted">Facilities</dt><dd className="m-0">{g.facilities!.map((x) => FACILITY[x] ?? x).join(' · ')}</dd></>)}
             {g.amenities.length > 0 && (<><dt className="text-muted">Amenities</dt><dd className="m-0 text-muted">{g.amenities.join(' · ')}</dd></>)}
           </dl>
+          {g.custom && !g.outdoor && <a href={gymRequestLink({ name: g.name, city: g.city, region: g.region || g.state, cc: g.country, address: g.address, website: g.website })} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center text-[13px] font-semibold text-route underline">Email us this gym to add to the list</a>}
           {g.custom && editing && all.sessions.length === 0 && <Button size="sm" variant="danger" onClick={() => { update((d) => deleteCustomGym(d, id)); toast('Deleted ' + g.name); navigate('/gyms'); }}><Trash2 size={15} aria-hidden="true" />{g.outdoor ? 'Delete this place' : 'Delete this gym'}</Button>}
           {editing && (
             <div className="anim-fade flex flex-col gap-3 rounded-2xl border border-line bg-bg p-3.5">
