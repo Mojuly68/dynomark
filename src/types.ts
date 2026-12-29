@@ -229,6 +229,17 @@ export interface TrainingSession {
   isDemo?: boolean;
 }
 
+/** A max pull on a force gauge. Forces are stored in kg. */
+export interface StrengthTest {
+  id: ID;
+  at: ISODate;
+  hand: 'left' | 'right' | 'both';
+  peakKg: number;
+  /** Best three-second average, when the pull lasted that long. */
+  avgKg?: number;
+  bodyWeightKg?: number;
+}
+
 export interface Routine {
   id: ID;
   name: string;
@@ -291,6 +302,7 @@ export interface AppData {
   exercises: Exercise[];
   routines: Routine[];
   training: TrainingSession[];
+  strength?: StrengthTest[];
   goals?: Goal[];
   settings: Settings;
   activeSessionId: ID | null;

@@ -27,6 +27,7 @@ const GymStats = lazy(() => import('./screens/GymStats').then((m) => ({ default:
 const Compare = lazy(() => import('./screens/Compare').then((m) => ({ default: m.Compare })));
 const Projects = lazy(() => import('./screens/Projects').then((m) => ({ default: m.Projects })));
 const Training = lazy(() => import('./screens/Training').then((m) => ({ default: m.Training })));
+const Strength = lazy(() => import('./screens/Strength').then((m) => ({ default: m.Strength })));
 const Profile = lazy(() => import('./screens/Profile').then((m) => ({ default: m.Profile })));
 const Report = lazy(() => import('./screens/Report').then((m) => ({ default: m.Report })));
 const Pro = lazy(() => import('./screens/Pro').then((m) => ({ default: m.Pro })));
@@ -92,6 +93,7 @@ function Screens() {
   else if (a === 'gyms') { section = 'gyms'; el = <Gyms />; }
   else if (a === 'compare') { section = 'gyms'; el = <Compare a={query.get('a')} b={query.get('b')} />; }
   else if (a === 'projects') { section = 'projects'; el = <Projects focus={query.get('id')} />; }
+  else if (a === 'training' && b === 'strength') { section = 'training'; el = <Strength />; }
   else if (a === 'training') { section = 'training'; el = <Training />; }
   else if (a === 'backup') { section = 'profile'; el = <Backup />; }
   else if (a === 'import') { section = 'profile'; el = <Import />; }

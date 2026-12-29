@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, Pencil, Plus, Timer, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Check, ChevronDown, ChevronRight, Gauge, Pencil, Plus, Timer, Trash2, X } from 'lucide-react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useStore } from '../store/Store';
 import { useToast } from '../components/Toast';
@@ -16,6 +16,7 @@ import { usePalette } from '../lib/theme';
 import { LoadCalculator } from '../components/LoadCalculator';
 import { isHang, pctBodyWeight, toKg } from '../lib/load';
 import { haptic } from '../lib/native';
+import { href } from '../lib/router';
 import type { Exercise, Routine, TrainingEntry, TrainingSession } from '../types';
 import { LockLabel, usePro, useUpsell } from '../lib/pro';
 
@@ -104,6 +105,12 @@ function Overview({ onEdit }: { onEdit: (id: string) => void }) {
           ))}
         </div>
       </section>
+
+      <a href={href('/training/strength')} className="flex items-center gap-3 rounded-[18px] border border-line bg-surface p-3.5">
+        <Gauge size={22} className="shrink-0 text-blue" aria-hidden="true" />
+        <span className="flex flex-1 flex-col"><b className="font-display text-[17px] font-extrabold">Finger strength</b><span className="text-xs text-muted">Max pull with a Tindeq Progressor</span></span>
+        <ChevronRight size={18} aria-hidden="true" />
+      </a>
 
       <LoadCalculator key={data.settings.units + (data.user.weightKg ?? '')} />
 
