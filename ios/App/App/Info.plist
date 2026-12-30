@@ -63,6 +63,8 @@
 	<string>Records sound when you film an attempt from DYNOMARK.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Finds climbing gyms near you. Your location stays on this iPhone.</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>DYNOMARK opens your photos only when you pick one for your profile, a climb or a project.</string>
 	<key>NSUbiquitousContainers</key>

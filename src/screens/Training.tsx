@@ -16,6 +16,7 @@ import { usePalette } from '../lib/theme';
 import { LoadCalculator } from '../components/LoadCalculator';
 import { isHang, pctBodyWeight, toKg } from '../lib/load';
 import { haptic } from '../lib/native';
+import { liveRest } from '../lib/live';
 import { href } from '../lib/router';
 import type { Exercise, Routine, TrainingEntry, TrainingSession } from '../types';
 import { LockLabel, usePro, useUpsell } from '../lib/pro';
@@ -219,6 +220,7 @@ function Workout({ t }: { t: TrainingSession }) {
   const setRest = useCallback((r: Rest | null) => {
     setRestState(r);
     try { if (r) localStorage.setItem(REST_KEY, JSON.stringify({ ...r, id: t.id })); else localStorage.removeItem(REST_KEY); } catch { /* the countdown then lasts only while this screen is open */ }
+    liveRest(r ? Math.max(0, (r.end - Date.now()) / 1000) : 0);
   }, [t.id]);
   const [picker, setPicker] = useState(false);
   const [confirm, setConfirm] = useState<'discard' | null>(null);
@@ -253,6 +255,7 @@ function Workout({ t }: { t: TrainingSession }) {
 
   const finish = () => {
     if (doneSets === 0) { toast('Tick at least one set, or discard the workout'); return; }
+    if (rest) setRest(null);
     update((d) => finishTraining(d));
     toast('Workout saved: ' + doneSets + ' sets in ' + fmtDuration(Date.now() - new Date(t.startedAt).getTime()));
   };
@@ -301,7 +304,7 @@ function Workout({ t }: { t: TrainingSession }) {
 
       <ExercisePicker open={picker} onClose={() => setPicker(false)} onPick={addEntry} />
 
-      <Sheet open={confirm === 'discard'} onClose={() => setConfirm(null)} title="Discard workout?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Keep going</Button><Button variant="danger" className="flex-1" onClick={() => { update((d) => discardTraining(d)); setConfirm(null); toast('Workout discarded'); }}><X size={16} aria-hidden="true" />Discard</Button></div>}>
+      <Sheet open={confirm === 'discard'} onClose={() => setConfirm(null)} title="Discard workout?" footer={<div className="flex gap-2"><Button variant="ghost" className="flex-1" onClick={() => setConfirm(null)}>Keep going</Button><Button variant="danger" className="flex-1" onClick={() => { if (rest) setRest(null); update((d) => discardTraining(d)); setConfirm(null); toast('Workout discarded'); }}><X size={16} aria-hidden="true" />Discard</Button></div>}>
         <p className="m-0 text-sm text-muted">The {doneSets} completed sets in this workout won’t be saved.</p>
       </Sheet>
     </div>

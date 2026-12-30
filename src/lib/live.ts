@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { useStore } from '../store/Store';
-import { applyWatchItems, type WatchItem } from './watch';
+import { inboxRendered, saveInbox, type WatchItem } from './watch';
 import { gradeLabel, gradeLabelStd, gradesFor, isSend, outcomeLabel, showGrade } from './grades';
 import { streaks, totals } from './stats';
 import { startOfMonth, startOfWeek } from './dates';
@@ -27,6 +27,9 @@ const OFF = 'dynomark.live.off';
 export const liveOff = () => { try { return localStorage.getItem(OFF) === '1'; } catch { return false; } };
 export const setLiveOff = (v: boolean) => { try { if (v) localStorage.setItem(OFF, '1'); else localStorage.removeItem(OFF); } catch { /* full */ } };
 export const liveStatus = async () => { if (!LIVE_ON) return null; try { return await Live.status(); } catch { return null; } };
+
+/** Train's rest countdown, on the Lock Screen too while a climbing session is showing there. 0 = stopped. */
+export const liveRest = (seconds: number) => { if (LIVE_ON) Live.rest({ seconds }).catch(() => undefined); };
 
 /** The running session as the Lock Screen shows it; null when there is none. */
 export function liveState(d: AppData, gym: string | undefined) {
@@ -51,6 +54,7 @@ export function widgetState(d: AppData, now = new Date()) {
   return {
     weekStart: week.getTime(), weekClimbs: cs.length, weekSessions: d.sessions.filter((s) => new Date(s.startedAt) >= week).length, streak: streaks(d.sessions, now).current,
     topBoulder: gradeLabel('boulder', t.topBoulder), topRoute: gradeLabel('route', t.topRoute),
+    monthEnd: new Date(month.getFullYear(), month.getMonth() + 1, 1).getTime(),
     hasGym: !!(d.settings.currentGymId ?? d.sessions.at(-1)?.gymId),
     boulderLabels: labels('boulder'), routeLabels: labels('route'), boulderGrades: gradesFor('boulder'), routeGrades: gradesFor('route'),
   };
@@ -67,24 +71,29 @@ export function useLiveSession() {
   const widgetJson = LIVE_ON ? JSON.stringify(widgetState(data)) : '';
   const liveRef = useRef(liveJson);
   liveRef.current = liveJson;
+  useEffect(() => { inboxRendered(); }, [data]);
 
   useEffect(() => {
     if (!LIVE_ON) return;
-    let busy = false;
+    let busy = false, again = false;
     const drain = async () => {
-      if (busy) return;
+      // A second tap on the Lock Screen can arrive while the first is still being saved.
+      if (busy) { again = true; return; }
       busy = true;
-      try {
-        const { items } = await Live.pending();
-        if (items?.length) {
-          const r = applyWatchItems(ref.current, items);
-          if (r.data !== ref.current) replace(r.data);
-          if (r.done.length) await Live.ack({ ids: r.done });
-        }
-        // A session may have been started while the Lock Screen card couldn't be (app in the background).
-        await Live.update(liveRef.current ? { json: liveRef.current } : {});
-      } catch { /* older build */ }
+      do {
+        again = false;
+        try {
+          const { items } = await Live.pending();
+          if (items?.length) {
+            const done = saveInbox(ref.current, items, replace);
+            if (done.length) await Live.ack({ ids: done });
+          }
+        } catch { /* older build */ }
+      } while (again);
       busy = false;
+      // A session may have been started while the Lock Screen card couldn't be (app in the background). Sent once the
+      // screen has caught up with what was just saved, so an older count never goes back to the Lock Screen.
+      setTimeout(() => { Live.update(liveRef.current ? { json: liveRef.current } : {}).catch(() => undefined); }, 300);
     };
     void drain();
     const handles: (PluginListenerHandle | undefined)[] = [];

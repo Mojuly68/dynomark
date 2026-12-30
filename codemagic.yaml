@@ -15,6 +15,7 @@ workflows:
         provisioning_profiles:
           - dynomark_app_store            # com.studiovektor.dynomark (with iCloud, 1.5+)
           - dynomark_watch_app_store      # com.studiovektor.dynomark.watchkitapp
+          - dynomark_widgets_app_store    # com.studiovektor.dynomark.widgets (1.8+)
         certificates:
           - dynomark_distribution
       vars:

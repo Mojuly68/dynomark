@@ -76,6 +76,19 @@ export function applyWatchItems(d: AppData, items: WatchItem[], now = new Date()
   return { data, done };
 }
 
+// The watch and the iPhone (Siri, Lock Screen buttons) each have their own inbox, read on their own. The second one
+// has to build on what the first just saved, not on the data of the last render, or the first one's climbs are lost.
+let saved: { from: AppData; to: AppData } | null = null;
+/** The screen has caught up: its data is the newest again. */
+export const inboxRendered = () => { saved = null; };
+/** Save inbox items on top of the newest data. Returns the ids to acknowledge. */
+export function saveInbox(current: AppData, items: WatchItem[], replace: (d: AppData) => void, now = new Date()): string[] {
+  const base = saved?.from === current ? saved.to : current;
+  const r = applyWatchItems(base, items, now);
+  if (r.data !== base) { saved = { from: current, to: r.data }; replace(r.data); }
+  return r.done;
+}
+
 export function watchContext(d: AppData, gymName: string | undefined, now = new Date(), outdoor = false) {
   const s = d.activeSessionId ? d.sessions.find((x) => x.id === d.activeSessionId) : undefined;
   const cs = s ? d.climbs.filter((c) => c.sessionId === s.id) : [];
@@ -113,6 +126,7 @@ export function useWatchSync() {
   const json = WATCH_ON ? JSON.stringify(watchContext(data, place?.name, undefined, !!place?.outdoor)) : '';
   const jsonRef = useRef(json);
   jsonRef.current = json;
+  useEffect(() => { inboxRendered(); }, [data]);
 
   useEffect(() => {
     if (!WATCH_ON) return;
@@ -123,9 +137,8 @@ export function useWatchSync() {
       try {
         const { items } = await WatchBridge.pending();
         if (items?.length) {
-          const r = applyWatchItems(ref.current, items);
-          if (r.data !== ref.current) replace(r.data);
-          if (r.done.length) await WatchBridge.ack({ ids: r.done });
+          const done = saveInbox(ref.current, items, replace);
+          if (done.length) await WatchBridge.ack({ ids: done });
         }
       } catch { /* plugin missing (older build) or watch not set up */ }
       // Send the context again too: the link may have come up since the last change.
